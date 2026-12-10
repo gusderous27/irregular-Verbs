@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verbos en Familia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+html{color-scheme:light}body{margin:0}
+/* una columna de celular: inicio con familias, y tarjeta de práctica */
+:root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,.verb,.form{font-family:'Space Grotesk',system-ui,sans-serif;margin:0}
+h1{font-size:26px}h2{font-size:15px;margin-top:6px}
+p{margin:0}.mute{color:var(--mute);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:48px}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.seg button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-weight:600}
+.fam{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%}
+.fam span{display:flex;justify-content:space-between;gap:8px}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 18px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.verb{font-size:44px;overflow-wrap:anywhere}
+.slot{border-top:1px dashed var(--line);padding-top:10px}.slot small{color:var(--mute);display:block}
+.form{font-size:28px;min-height:40px}
+.slot input{width:100%;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:20px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const FAM=[
+["No cambian","cost|cost|cost|costar;cut|cut|cut|cortar;hit|hit|hit|golpear;hurt|hurt|hurt|lastimar;put|put|put|poner;read|read|read|leer (el pasado suena “red”);shut|shut|shut|cerrar"],
+["Vuelven a la base","become|became|become|convertirse;come|came|come|venir;run|ran|run|correr"],
+["i · a · u","begin|began|begun|empezar;drink|drank|drunk|beber;ring|rang|rung|sonar;sing|sang|sung|cantar;swim|swam|swum|nadar"],
+["-ew y -own / -awn","blow|blew|blown|soplar;draw|drew|drawn|dibujar;fly|flew|flown|volar;grow|grew|grown|crecer;know|knew|known|saber, conocer;throw|threw|thrown|lanzar"],
+["Pasado con o, participio con -n","break|broke|broken|romper;choose|chose|chosen|elegir;forget|forgot|forgotten|olvidar;get|got|gotten/got|conseguir;speak|spoke|spoken|hablar;steal|stole|stolen|robar;tear|tore|torn|desgarrar;wake up|woke up|woken up|despertarse;wear|wore|worn|usar ropa"],
+["Participio con -n / -en","bite|bit|bitten|morder;drive|drove|driven|manejar;eat|ate|eaten|comer;fall|fell|fallen|caer;give|gave|given|dar;hide|hid|hidden|esconder;ride|rode|ridden|andar en bici o a caballo;see|saw|seen|ver;shake|shook|shaken|sacudir;take|took|taken|tomar;write|wrote|written|escribir"],
+["-ought / -aught","bring|brought|brought|traer;buy|bought|bought|comprar;catch|caught|caught|atrapar;fight|fought|fought|pelear;teach|taught|taught|enseñar;think|thought|thought|pensar"],
+["d pasa a t","bend|bent|bent|doblar;build|built|built|construir;lend|lent|lent|prestar;send|sent|sent|enviar;spend|spent|spent|gastar"],
+["Terminan en t","feel|felt|felt|sentir;keep|kept|kept|guardar, mantener;leave|left|left|irse, dejar;lose|lost|lost|perder;sleep|slept|slept|dormir"],
+["Pasado = participio","feed|fed|fed|alimentar;find|found|found|encontrar;hang|hung|hung|colgar;have|had|had|tener;hear|heard|heard|oír;hold|held|held|sostener;make|made|made|hacer, fabricar;meet|met|met|conocer, reunirse;pay|paid|paid|pagar;say|said|said|decir;sell|sold|sold|vender;sit|sat|sat|sentarse;stand|stood|stood|estar de pie;tell|told|told|contar;understand|understood|understood|entender;win|won|won|ganar"],
+["Las rebeldes","be|was/were|been|ser, estar;do|did|done|hacer;go|went|gone|ir"]
+].map(([name,s],f)=>({name,f,verbs:s.split(";").map(x=>{const[b,p,pp,es]=x.split("|");return{b,p,pp,es,f}})}));
+const ALL=FAM.flatMap(f=>f.verbs), ORDER=[2,0,1,3,4,5,6,7,8,9,10], GAP=[1,3,7,14,30];
+const KEY="verbos-familia-v1";
+let prog={}, mode="voz", S=null;
+try{prog=JSON.parse(localStorage.getItem(KEY))||{};mode=localStorage.getItem(KEY+"m")||"voz"}catch(e){}
+const app=document.getElementById("app");
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const due=()=>ALL.filter(v=>prog[v.b]&&prog[v.b].due<=day());
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null));return e}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+function home(){S=null;
+  const d=due(), next=ORDER.map(i=>FAM[i]).find(f=>f.verbs.some(v=>!prog[v.b]));
+  const learned=ALL.filter(v=>prog[v.b]&&prog[v.b].box>=3).length;
+  const seg=(m,t)=>el("button",{"aria-pressed":mode===m,onclick:()=>{mode=m;try{localStorage.setItem(KEY+"m",m)}catch(e){}home()}},t);
+  app.replaceChildren(
+    el("h1",{},"Verbos en Familia"),
+    el("p",{class:"mute"},`${learned} de ${ALL.length} verbos afianzados`),
+    el("div",{class:"row seg"},seg("voz","Decir en voz alta"),seg("escribir","Escribir")),
+    d.length?el("button",{class:"main",onclick:()=>start(d)},`Repasar lo de hoy (${d.length})`):null,
+    next?el("button",{class:d.length?"":"main",onclick:()=>start(next.verbs)},`Familia nueva: ${next.name}`):null,
+    !d.length&&!next?el("p",{},"Hoy no queda nada pendiente. Podés practicar cualquier familia."):null,
+    el("button",{onclick:()=>start(ALL)},"Mezcla de los 76"),
+    el("h2",{},"Familias"),
+    ...ORDER.map(i=>{const f=FAM[i],pts=f.verbs.reduce((a,v)=>a+Math.min(prog[v.b]?.box||0,3),0),pct=Math.round(pts/(f.verbs.length*3)*100);
+      const fill=el("i");fill.style.width=pct+"%";
+      return el("button",{class:"fam",onclick:()=>start(f.verbs)},el("span",{},el("b",{},f.name),el("small",{class:"mute"},`${f.verbs.length} verbos · ${pct}%`)),el("div",{class:"bar"},fill))}),
+    el("p",{class:"mute"},"Un verbo queda afianzado cuando lo acertás en tres repasos programados. Vuelve a los 1, 3, 7, 14 y 30 días. Si fallás, vuelve mañana.")
+  );
+}
+function start(list){const q=[...list];for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
+  S={q,total:q.length,done:0,missed:new Set()};card();scrollTo(0,0)}
+function grade(v,good){const r=prog[v.b];
+  if(!good){S.missed.add(v.b);prog[v.b]={box:0,due:day(1),t:Date.now()};S.q.splice(Math.min(3,S.q.length),0,v)}
+  else{S.done++;if(!S.missed.has(v.b)&&(!r||r.due<=day())){const box=Math.min((r?.box||0)+1,5);prog[v.b]={box,due:day(GAP[box-1]),t:Date.now()}}}
+  save();card()}
+const SAY={read:"read, red, red",tear:"tare, tore, torn"};
+function speak(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[v.b]||`${v.b}, ${v.p.replace("/"," or ")}, ${v.pp.replace("/"," or ")}`);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g," ");
+const match=(typed,ans)=>{const parts=norm(typed).split(/\s*(?:\/|,|\bor\b)\s*/).filter(Boolean);return parts.length>0&&parts.every(p=>ans.split("/").includes(p))};
+
+function card(){
+  const v=S.q.shift();
+  if(!v){app.replaceChildren(el("div",{class:"card"},el("h1",{},"Sesión terminada"),el("p",{},`${S.total-S.missed.size} de ${S.total} a la primera.`),
+    el("p",{class:"mute"},S.missed.size?"Para repasar mañana: "+[...S.missed].join(", "):"Sin errores.")),
+    el("button",{class:"main",onclick:home},"Volver al inicio"));return}
+  const write=mode==="escribir";
+  const mk=(label,id)=>{const box=write?el("input",{id,autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":label}):el("div",{class:"form"},"· · ·");return[el("div",{class:"slot"},el("small",{},label),box),box]};
+  const[s1,a]=mk("Pasado","past"),[s2,b]=mk("Participio","part");
+  const actions=el("div",{class:"row"});
+  const listen=()=>"speechSynthesis"in window?el("button",{onclick:()=>speak(v)},"Escuchar"):null;
+  function reveal(){
+    if(!write){a.textContent=v.p;b.textContent=v.pp;
+      actions.replaceChildren(el("button",{class:"bad",onclick:()=>grade(v,false)},"Fallé"),el("button",{class:"ok",onclick:()=>grade(v,true)},"La sabía"));
+    }else{const r1=match(a.value,v.p),r2=match(b.value,v.pp);
+      [[a,r1,v.p],[b,r2,v.pp]].forEach(([inp,ok,ans])=>{inp.readOnly=true;inp.after(el("div",{class:"form "+(ok?"ok":"bad")},(ok?"✓ ":"✗ ")+ans))});
+      const nx=el("button",{class:"main",onclick:()=>grade(v,r1&&r2)},"Siguiente");actions.replaceChildren(nx);nx.focus()}
+    const l=listen();if(l)actions.prepend(l)}
+  const go=el("button",{class:"main",onclick:reveal},write?"Comprobar":"Mostrar respuesta");actions.append(go);
+  if(write){a.onkeydown=e=>{if(e.key==="Enter")b.focus()};b.onkeydown=e=>{if(e.key==="Enter"&&!b.readOnly){e.preventDefault();reveal()}}}
+  app.replaceChildren(
+    el("div",{class:"row"},el("button",{onclick:home},"Salir"),el("p",{class:"mute"},`${S.done} de ${S.total} · ${FAM[v.f].name}`)),
+    el("div",{class:"card"},el("div",{},el("div",{class:"verb"},v.b),el("p",{class:"mute"},v.es)),s1,s2),
+    actions);
+  if(write)a.focus();
+}
+home();
+</script>
+</body>
+</html>
