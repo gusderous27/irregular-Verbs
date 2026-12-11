@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}</style>
+</head>
+<body>
+<title>Have Been o No</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* columna de celular: guía arriba, actividades, tarjeta de ejercicio */
+:root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,.q{font-family:'Space Grotesk',system-ui,sans-serif;margin:0}
+h1{font-size:26px}h2{font-size:16px}p{margin:0}.mute{color:var(--mute);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;min-height:46px}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-weight:600}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.act{text-align:left;width:100%}.act b{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.q{font-size:22px;line-height:1.35}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.words>*{flex:0 0 auto}
+.col{display:flex;flex-direction:column;gap:8px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:18px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.line{min-height:52px;border-bottom:2px dashed var(--line);padding-bottom:8px}
+</style>
+<main id="app"></main>
+<script>
+/* pre | pista | post | aux | verbo conjugado | base | tipo | español | por qué */
+const BANK=`I|read|three chapters today.|have|read|read|S|Hoy leí tres capítulos.|Decís cuántos (three chapters): resultado.
+I|read|for two hours and my eyes hurt.|have|reading|read|C|Hace dos horas que leo y me duelen los ojos.|Importa la duración de la actividad.
+She|write|five emails this morning.|has|written|write|S|Ella escribió cinco mails esta mañana.|Cantidad terminada: five emails.
+She|write|emails all morning.|has|writing|write|C|Estuvo escribiendo mails toda la mañana.|“All morning” marca la actividad en curso.
+We|know|each other since 2019.|have|known|know|S|Nos conocemos desde 2019.|“Know” es verbo de estado: no usa -ing.
+He|work|on that harness since 7 a.m.|has|working|work|C|Está trabajando en ese arnés desde las 7.|Empezó antes y sigue: since 7 a.m.
+They|build|four units so far.|have|built|build|S|Llevan armadas cuatro unidades.|“So far” con un número: resultado.
+You're out of breath. |you / run|?|Have you|running|run|C|¿Estuviste corriendo?|Se ve el efecto de una actividad reciente.
+I|never / be|to New York.|have never|been|be|S|Nunca estuve en Nueva York.|Experiencia de vida: never.
+It|rain|all day and it's still coming down.|has|raining|rain|C|Llovió todo el día y sigue.|Sigue pasando ahora.
+I|lose|my keys. I can't get in.|have|lost|lose|S|Perdí las llaves. No puedo entrar.|Hecho puntual con resultado ahora.
+How long |you / wait|?|have you|waiting|wait|C|¿Hace cuánto que esperás?|“How long” con una actividad en curso.
+How many orders |you / deliver|today?|have you|delivered|deliver|S|¿Cuántos pedidos entregaste hoy?|“How many” pregunta por cantidad.
+She|already / finish|the report.|has already|finished|finish|S|Ya terminó el informe.|“Already”: acción completa.
+My hands are dirty because I|fix|my bike.|have|fixing|fix|C|Tengo las manos sucias porque estuve arreglando la bici.|El efecto visible viene de la actividad.
+I|fix|my bike, so now we can go.|have|fixed|fix|S|Arreglé la bici, ya podemos ir.|La tarea está terminada.
+He|have|that car for ten years.|has|had|have|S|Tiene ese auto hace diez años.|“Have” de posesión es estado: sin -ing.
+I|study|English a lot lately.|have|studying|study|C|Últimamente estuve estudiando mucho inglés.|“Lately”: actividad repetida en estos días.
+We|just / arrive|.|have just|arrived|arrive|S|Recién llegamos.|“Just” con un hecho puntual.
+They|argue|for an hour. Somebody stop them.|have|arguing|argue|C|Hace una hora que discuten.|Duración de algo que sigue.
+I|see|that movie twice.|have|seen|see|S|Vi esa película dos veces.|Cuenta veces: twice.
+Sorry I'm sweaty. I|exercise|.|have|exercising|exercise|C|Perdón la transpiración, estuve entrenando.|Actividad reciente que dejó huella.
+He|not / call|me yet.|hasn't|called|call|S|Todavía no me llamó.|“Yet”: se espera que ocurra.
+How long |she / learn|to drive?|has she|learning|learn|C|¿Hace cuánto que aprende a manejar?|Proceso que continúa.
+I|always / love|planes.|have always|loved|love|S|Siempre me encantaron los aviones.|“Love” es verbo de estado.
+The baby|sleep|since noon.|has|sleeping|sleep|C|El bebé duerme desde el mediodía.|Continúa desde un momento hasta ahora.`
+.split("\n").map(l=>{const[pre,hint,post,aux,form,base,t,es,why]=l.split("|");return{pre:pre.trim(),hint,post,aux,form,base,t,es,why}});
+const PART={read:"read",write:"written",know:"known",work:"worked",build:"built",run:"run",be:"been",rain:"rained",lose:"lost",wait:"waited",deliver:"delivered",finish:"finished",fix:"fixed",have:"had",study:"studied",arrive:"arrived",argue:"argued",see:"seen",exercise:"exercised",call:"called",learn:"learned",love:"loved",sleep:"slept"};
+const ING={read:"reading",write:"writing",know:"knowing",work:"working",build:"building",run:"running",be:"being",rain:"raining",lose:"losing",wait:"waiting",deliver:"delivering",finish:"finishing",fix:"fixing",have:"having",study:"studying",arrive:"arriving",argue:"arguing",see:"seeing",exercise:"exercising",call:"calling",learn:"learning",love:"loving",sleep:"sleeping"};
+/* oración | correcta | mala | mala | por qué */
+const ERR=`I have been knowing him for years.|I have known him for years.|I have knowing him for years.|“Know” es de estado: va en simple.
+She has been written three reports.|She has written three reports.|She has been writing three reports.|Con cantidad terminada va el simple, sin “been”.
+He have worked here since May.|He has worked here since May.|He have been working here since May.|Con he, she, it va “has”.
+I have working all night.|I have been working all night.|I have been work all night.|Antes del -ing siempre va “been”.
+We have been waited for an hour.|We have been waiting for an hour.|We have waiting for an hour.|Continuous: have been + verbo con -ing.
+I have saw that movie.|I have seen that movie.|I have been saw that movie.|Después de have va el participio: seen.
+How long are you been studying?|How long have you been studying?|How long you have been studying?|Se usa have, y en preguntas va antes del sujeto.
+They has been playing since noon.|They have been playing since noon.|They have been played since noon.|Con they va “have”.
+I've been drinking three coffees today.|I've drunk three coffees today.|I've drank three coffees today.|Contás tazas: simple, con participio “drunk”.
+She has been having that phone for a year.|She has had that phone for a year.|She has have that phone for a year.|Posesión: have had.`
+.split("\n").map(l=>{const[q,good,b1,b2,why]=l.split("|");return{q,good,opts:[good,b1,b2],why}});
+
+const ACTS=[["elegir","¿Simple o continuous?","Elegí cuál va según la situación"],["armar","Armá la forma","Have o has, con been o sin, y la terminación"],["escribir","Completá escribiendo","Sin opciones, como al hablar"],["ordenar","Ordená la oración","Del español al inglés"],["error","Cazá el error","Encontrá la versión correcta"]];
+const KEY="have-been-v1";let best={},S=null;
+try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const app=document.getElementById("app");
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith("on"))e[k]=v;else if(k==="disabled"){e.disabled=v}else e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null));return e}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const verb=x=>x.aux+(x.t==="C"?" been ":" ")+x.form;
+const full=x=>{const v=verb(x),q=/^(have|has) /i.test(x.aux)&&x.post.endsWith("?");
+  let s=q?(x.pre?x.pre+" ":"")+v+(x.post==="?"?"?":" "+x.post):x.pre+" "+v+(x.post==="."?".":" "+x.post);
+  return s.charAt(0).toUpperCase()+s.slice(1)};
+const sentence=x=>el("p",{class:"q"},`${x.pre} ______ (${x.hint})${/^[.?]/.test(x.post)?"":" "}${x.post}`);
+
+function home(){S=null;app.replaceChildren(
+  el("a",{href:"index.html",class:"mute"},"← Menú"),
+el("h1",{},"Have Been o No"),
+  el("div",{class:"card"},
+    el("h2",{},"Simple: have / has + participio"),el("p",{},"Importa el resultado: cuánto, cuántas veces, ya está hecho."),el("p",{class:"mute"},"I've read three chapters."),
+    el("h2",{},"Continuous: have / has + been + verbo-ing"),el("p",{},"Importa la actividad: cuánto tiempo lleva, o dejó huella."),el("p",{class:"mute"},"I've been reading for an hour."),
+    el("p",{class:"mute"},"Los verbos de estado (know, love, be, have de posesión) van en simple.")),
+  ...ACTS.map(([id,name,desc])=>el("button",{class:"act",onclick:()=>start(id)},el("b",{},name),el("span",{class:"mute"},desc+(best[id]!=null?` · mejor: ${best[id]} de 8`:"")))))}
+function start(id){const pool=id==="error"?ERR:id==="ordenar"?BANK.filter(x=>full(x).split(" ").length<=10):BANK;
+  S={id,q:mix(pool).slice(0,8),n:0,good:0};card();scrollTo(0,0)}
+function card(){
+  const x=S.q[S.n];
+  if(!x){if(!(best[S.id]>=S.good))best[S.id]=S.good;try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push();
+    const id=S.id;app.replaceChildren(el("div",{class:"card"},el("h1",{},`${S.good} de ${S.q.length}`),el("p",{},"Ronda terminada.")),
+    el("button",{class:"main",onclick:()=>start(id)},"Otra ronda"),el("button",{onclick:home},"Cambiar actividad"));return}
+  const box=el("div",{class:"card"}),foot=el("div",{class:"col"});
+  const done=(ok,answer,why,es)=>{if(ok)S.good++;box.querySelectorAll("button,input").forEach(b=>b.disabled=true);
+    const next=el("button",{class:"main",onclick:()=>{S.n++;card()}},"Siguiente");
+    foot.replaceChildren(el("div",{class:"card",role:"status"},el("h2",{class:ok?"ok":"bad"},ok?"✓ Correcto":"✗ Era así"),el("p",{class:"q"},answer),es?el("p",{class:"mute"},es):null,el("p",{},why)),next)};
+  const finish=ok=>done(ok,full(x),x.why,x.es);
+  if(S.id==="elegir"){
+    box.append(sentence(x),el("div",{class:"col"},...["S","C"].map(t=>el("button",{onclick:()=>finish(t===x.t)},x.aux+(t==="C"?" been "+ING[x.base]:" "+PART[x.base])))));
+  }else if(S.id==="armar"){
+    const other=x.aux.replace(/\b(have|has)(n't)?/i,(m,w,n)=>{const r=w.toLowerCase()==="have"?"has":"have";return(w[0]===w[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r)+(n||"")});
+    const groups=[mix([x.aux,other]),["sin been","been"],mix([...new Set([x.base,PART[x.base],ING[x.base]])])],pick=[];
+    const check=el("button",{class:"main",disabled:true,onclick:()=>finish(pick[0]===x.aux&&(pick[1]==="been")===(x.t==="C")&&pick[2]===x.form)},"Comprobar");
+    box.append(sentence(x),...groups.map((g,i)=>{const r=el("div",{class:"row"});g.forEach(o=>r.append(el("button",{"aria-pressed":"false",onclick:e=>{pick[i]=o;[...r.children].forEach(c=>c.setAttribute("aria-pressed",c===e.currentTarget));check.disabled=!(pick[0]&&pick[1]&&pick[2])}},o)));return r}));
+    foot.append(check);
+  }else if(S.id==="escribir"){
+    const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/haven't/g,"have not").replace(/hasn't/g,"has not").replace(/'ve/g," have").replace(/'s\b/g," has").replace(/[.?]/g,"").replace(/\s+/g," ").trim();
+    const inp=el("input",{id:"ans",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Tu respuesta",placeholder:"Lo que va en el espacio"});
+    const go=()=>{if(inp.value.trim())finish(norm(inp.value)===norm(verb(x)))};
+    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+    box.append(sentence(x),inp);foot.append(el("button",{class:"main",onclick:go},"Comprobar"));
+  }else if(S.id==="ordenar"){
+    const words=full(x).split(" "),line=el("div",{class:"row words line"}),bank=el("div",{class:"row words"});
+    const check=el("button",{class:"main",disabled:true,onclick:()=>finish([...line.children].map(c=>c.textContent).join(" ")===words.join(" "))},"Comprobar");
+    mix(words).forEach(w=>{const b=el("button",{onclick:()=>{(b.parentNode===bank?line:bank).append(b);check.disabled=bank.children.length>0}},w);bank.append(b)});
+    box.append(el("p",{class:"q"},x.es),line,bank);foot.append(check);
+  }else{
+    box.append(el("p",{class:"mute"},"Esta oración está mal:"),el("p",{class:"q"},x.q),el("div",{class:"col"},...mix(x.opts).map(o=>el("button",{onclick:()=>done(o===x.good,x.good,x.why)},o))));
+  }
+  app.replaceChildren(el("div",{class:"row"},el("button",{onclick:home},"Salir"),el("p",{class:"mute"},`${S.n+1} de ${S.q.length}`)),box,foot);
+}
+window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(!S)home()};
+home();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+</body>
+</html>

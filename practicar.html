@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hacé tus oraciones</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:20px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:34px}.mute,a{color:var(--mute);font-size:14px}
+button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+button{cursor:pointer;min-height:46px}button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+button[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-weight:600}
+input,textarea{width:100%}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card input{background:var(--bg)}.slot{min-width:92px;min-height:40px;padding:6px 10px;border-style:dashed}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const V=[["cost", "cost", "cost", "costar", 1], ["cut", "cut", "cut", "cortar", 1], ["hit", "hit", "hit", "golpear", 1], ["hurt", "hurt", "hurt", "lastimar", 1], ["put", "put", "put", "poner", 1], ["read", "read", "read", "leer (el pasado suena “red”)", 1], ["shut", "shut", "shut", "cerrar", 1], ["become", "became", "become", "convertirse", 1], ["come", "came", "come", "venir", 1], ["run", "ran", "run", "correr", 1], ["begin", "began", "begun", "empezar", 1], ["drink", "drank", "drunk", "beber", 1], ["ring", "rang", "rung", "sonar", 1], ["sing", "sang", "sung", "cantar", 1], ["swim", "swam", "swum", "nadar", 1], ["blow", "blew", "blown", "soplar", 1], ["draw", "drew", "drawn", "dibujar", 1], ["fly", "flew", "flown", "volar", 1], ["grow", "grew", "grown", "crecer", 1], ["know", "knew", "known", "saber, conocer", 1], ["throw", "threw", "thrown", "lanzar", 1], ["break", "broke", "broken", "romper", 1], ["choose", "chose", "chosen", "elegir", 1], ["forget", "forgot", "forgotten", "olvidar", 1], ["get", "got", "gotten/got", "conseguir", 1], ["speak", "spoke", "spoken", "hablar", 1], ["steal", "stole", "stolen", "robar", 1], ["tear", "tore", "torn", "desgarrar", 1], ["wake up", "woke up", "woken up", "despertarse", 1], ["wear", "wore", "worn", "usar ropa", 1], ["bite", "bit", "bitten", "morder", 1], ["drive", "drove", "driven", "manejar", 1], ["eat", "ate", "eaten", "comer", 1], ["fall", "fell", "fallen", "caer", 1], ["give", "gave", "given", "dar", 1], ["hide", "hid", "hidden", "esconder", 1], ["ride", "rode", "ridden", "andar en bici o a caballo", 1], ["see", "saw", "seen", "ver", 1], ["shake", "shook", "shaken", "sacudir", 1], ["take", "took", "taken", "tomar", 1], ["write", "wrote", "written", "escribir", 1], ["bring", "brought", "brought", "traer", 1], ["buy", "bought", "bought", "comprar", 1], ["catch", "caught", "caught", "atrapar", 1], ["fight", "fought", "fought", "pelear", 1], ["teach", "taught", "taught", "enseñar", 1], ["think", "thought", "thought", "pensar", 1], ["bend", "bent", "bent", "doblar", 1], ["build", "built", "built", "construir", 1], ["lend", "lent", "lent", "prestar", 1], ["send", "sent", "sent", "enviar", 1], ["spend", "spent", "spent", "gastar", 1], ["feel", "felt", "felt", "sentir", 1], ["keep", "kept", "kept", "guardar, mantener", 1], ["leave", "left", "left", "irse, dejar", 1], ["lose", "lost", "lost", "perder", 1], ["sleep", "slept", "slept", "dormir", 1], ["feed", "fed", "fed", "alimentar", 1], ["find", "found", "found", "encontrar", 1], ["hang", "hung", "hung", "colgar", 1], ["have", "had", "had", "tener", 1], ["hear", "heard", "heard", "oír", 1], ["hold", "held", "held", "sostener", 1], ["make", "made", "made", "hacer, fabricar", 1], ["meet", "met", "met", "conocer, reunirse", 1], ["pay", "paid", "paid", "pagar", 1], ["say", "said", "said", "decir", 1], ["sell", "sold", "sold", "vender", 1], ["sit", "sat", "sat", "sentarse", 1], ["stand", "stood", "stood", "estar de pie", 1], ["tell", "told", "told", "contar", 1], ["understand", "understood", "understood", "entender", 1], ["win", "won", "won", "ganar", 1], ["do", "did", "done", "hacer", 1], ["go", "went", "gone", "ir", 1], ["work", "worked", "worked", "trabajar", 0], ["study", "studied", "studied", "estudiar", 0], ["stop", "stopped", "stopped", "parar", 0], ["watch", "watched", "watched", "mirar", 0], ["play", "played", "played", "jugar", 0], ["walk", "walked", "walked", "caminar", 0], ["talk", "talked", "talked", "charlar", 0], ["call", "called", "called", "llamar", 0], ["help", "helped", "helped", "ayudar", 0], ["clean", "cleaned", "cleaned", "limpiar", 0], ["cook", "cooked", "cooked", "cocinar", 0], ["open", "opened", "opened", "abrir", 0], ["close", "closed", "closed", "cerrar", 0], ["start", "started", "started", "empezar", 0], ["finish", "finished", "finished", "terminar", 0], ["need", "needed", "needed", "necesitar", 0], ["want", "wanted", "wanted", "querer", 0], ["like", "liked", "liked", "gustar", 0], ["live", "lived", "lived", "vivir", 0], ["move", "moved", "moved", "mover", 0], ["use", "used", "used", "usar", 0], ["try", "tried", "tried", "intentar", 0], ["carry", "carried", "carried", "llevar", 0], ["plan", "planned", "planned", "planear", 0], ["drop", "dropped", "dropped", "dejar caer", 0], ["check", "checked", "checked", "revisar", 0], ["fix", "fixed", "fixed", "arreglar", 0], ["learn", "learned", "learned", "aprender", 0], ["listen", "listened", "listened", "escuchar", 0], ["arrive", "arrived", "arrived", "llegar", 0]],SETS=[["do", ["I ___ my exercises every morning.", "She ___ the inspection on Fridays.", "We ___ the training yesterday.", "I have already ___ my homework."]], ["go", ["They ___ to the gym on Mondays.", "He ___ to work by car.", "I ___ to Miami last week.", "She has ___ home."]], ["make", ["I ___ coffee every day.", "He ___ great pizza.", "We ___ a mistake yesterday.", "They have ___ a lot of progress."]], ["take", ["You ___ the bus to work.", "It ___ ten minutes.", "I ___ a photo last night.", "She has ___ the course twice."]], ["see", ["I ___ planes from my window.", "He ___ his friends on Sundays.", "We ___ that movie last year.", "Have you ever ___ a rocket launch?"]], ["eat", ["We ___ dinner at eight.", "She ___ fruit every day.", "I ___ a burger yesterday.", "He has never ___ sushi."]], ["write", ["I ___ emails at work.", "He ___ songs.", "She ___ the report last Monday.", "I have ___ three pages."]], ["speak", ["They ___ Spanish at home.", "She ___ three languages.", "I ___ to my boss this morning.", "Have you ___ with him yet?"]], ["drive", ["I ___ to work every day.", "He ___ a truck.", "We ___ to Orlando last month.", "She has never ___ in snow."]], ["give", ["I ___ safety talks.", "He ___ good advice.", "They ___ me a helmet yesterday.", "She has ___ me her number."]], ["get", ["I ___ up early.", "She ___ home at six.", "I ___ your message last night.", "He has ___ a new job."]], ["work", ["I ___ in Clearwater.", "He ___ at night.", "We ___ late yesterday.", "They have ___ here since May."]], ["study", ["I ___ English every day.", "She ___ in the evenings.", "He ___ safety in Argentina.", "We have ___ this before."]], ["stop", ["You ___ at every red light.", "The bus ___ here.", "The rain ___ an hour ago.", "The machine has ___ again."]], ["watch", ["We ___ football on Sundays.", "She ___ videos at lunch.", "I ___ the game last night.", "Have you ___ my new video?"]]];
+const app=document.getElementById("app");let filter="todos";
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e}
+const pick=a=>a[Math.random()*a.length|0],mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function third(b){const[h,...r]=b.split(" ");const t=h==="have"?"has":/(s|x|z|ch|sh|o)$/.test(h)?h+"es":/[^aeiou]y$/.test(h)?h.slice(0,-1)+"ies":h+"s";return[t,...r].join(" ")}
+const forms=v=>[v[0],third(v[0]),v[1],v[2]];
+const NAMES=["Presente (I, you, we, they)","Presente (he, she, it)","Pasado","Participio (con have o has)"];
+const top_=()=>el("a",{href:"index.html"},"← Menú");
+
+const done=()=>{try{return JSON.parse(localStorage.getItem("oraciones-v1"))||{}}catch(e){return{}}};
+function mark(v){try{localStorage.setItem("oraciones-v1",JSON.stringify({...done(),[v]:1}))}catch(e){}window.cuenta?.push()}
+let atHome=true;window.onSync=()=>{if(atHome)home()};
+function home(){atHome=true;app.replaceChildren(top_(),el("h1",{},"Hacé tus oraciones"),el("p",{class:"mute"},`Verbos practicados: ${Object.keys(done()).length} de ${V.length}`),
+  el("button",{class:"main",onclick:()=>place()},"Ubicá la forma"),
+  el("p",{class:"mute"},"Mové do, does, did o done a la oración que corresponde."),
+  el("button",{class:"main",onclick:()=>create()},"Escribí las tuyas"),
+  el("p",{class:"mute"},"Te toca un verbo y armás cuatro oraciones."),
+  el("div",{class:"card"},el("b",{},"Regulares: pasado y participio con -ed"),
+    el("p",{class:"mute"},"work → worked · like → liked (solo -d) · study → studied (y → ied) · stop → stopped (dobla la consonante)")))}
+
+let last;
+function place(){atHome=false;let set;do{set=pick(SETS)}while(set===last);last=set;
+  const v=V.find(x=>x[0]===set[0]),f=forms(v),order=mix([0,1,2,3]),placed={};let sel=null;
+  const bank=el("div",{class:"row"}),list=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),out=el("p",{role:"status"});
+  const chips=mix([0,1,2,3]).map(i=>({text:f[i]}));
+  const slots={};
+  function draw(){bank.replaceChildren(...chips.filter(c=>!Object.values(placed).includes(c)).map(c=>el("button",{"aria-pressed":sel===c,onclick:()=>{sel=c;draw()}},c.text)));
+    order.forEach(i=>slots[i].textContent=placed[i]?placed[i].text:"")}
+  order.forEach(i=>{const[a,b]=set[1][i].split("___");
+    slots[i]=el("button",{class:"slot","aria-label":"Hueco",onclick:()=>{if(placed[i]){delete placed[i]}else if(sel){placed[i]=sel;sel=null}draw()}});
+    list.append(el("div",{class:"card"},el("p",{},a,slots[i],b)))});
+  const check=el("button",{class:"main",onclick:()=>{if(Object.keys(placed).length<4){out.textContent="Completá los cuatro huecos.";return}
+    let n=0;order.forEach(i=>{const ok=placed[i].text===f[i];n+=ok;slots[i].className="slot "+(ok?"ok":"bad");slots[i].textContent=ok?"✓ "+f[i]:"✗ "+placed[i].text+" → "+f[i];slots[i].onclick=null});
+    out.textContent=`${n} de 4.`;mark(v[0]);check.textContent="Otro verbo";check.onclick=()=>place()}},"Comprobar");
+  app.replaceChildren(el("button",{onclick:home},"Volver"),el("h2",{},v[0]),el("p",{class:"mute"},v[3]+" · tocá una palabra y después su hueco"),bank,list,out,check);draw();scrollTo(0,0)}
+
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function review(text,i,v,f){const s=" "+text.toLowerCase().replace(/[’]/g,"'").replace(/[.,!?]/g," ")+" ";
+  const opts=f[i].split("/"),hit=opts.find(o=>{const[h,...r]=o.split(" ");return new RegExp("\\b"+h+"\\b").test(s)&&r.every(w=>s.includes(" "+w+" "))});
+  if(!hit)return[false,`No encuentro “${f[i]}”.`];
+  const h=hit.split(" ")[0];
+  if(i===0&&new RegExp("\\b(he|she|it) "+h+"\\b").test(s))return[false,`Con he, she, it va “${f[1]}”.`];
+  const aux="(have|has|had|haven't|hasn't|hadn't|\\w+'ve|\\w+'s)";
+  if(i===2&&new RegExp("\\b"+aux+"( \\w+)? "+h+"\\b").test(s))return[false,"Con have o has es present perfect. Para el pasado, sacá el auxiliar."];
+  if(i===3&&!new RegExp("\\b(have|has|had|haven't|hasn't|hadn't|\\w+'ve|\\w+'s)\\b.*\\b"+h+"\\b").test(s))return[false,"Falta have, has o had antes del participio."];
+  if(s.trim().split(/\s+/).length<3)return[false,"Hacela un poco más larga."];
+  return[true,"La forma está bien usada."]}
+
+function create(){atHome=false;const pool=V.filter(v=>filter==="todos"||(filter==="irregulares")===!!v[4]),v=pick(pool),f=forms(v);
+  const inputs=[],notes=[];
+  const cards=NAMES.map((n,i)=>{const inp=el("input",{id:"s"+i,"aria-label":n,autocomplete:"off",spellcheck:"false",placeholder:"Tu oración"}),note=el("p",{});inputs.push(inp);notes.push(note);
+    return el("div",{class:"card"},el("b",{},f[i]),el("span",{class:"mute"},n),inp,note)});
+  const status=el("p",{role:"status"});
+  const check=el("button",{class:"main",onclick:async()=>{
+    const rows=inputs.map((x,i)=>({i,t:x.value.trim()}));notes.forEach(n=>n.replaceChildren());
+    const used=rows.filter(r=>r.t);if(!used.length){status.textContent="Escribí al menos una oración.";return}
+    const line=(i,ok,m)=>notes[i].append(el("span",{class:ok?"ok":"bad",style:"display:block"},(ok?"✓ ":"✗ ")+m));
+    const forma={};used.forEach(r=>{forma[r.i]=review(r.t,r.i,v,f);line(r.i,...forma[r.i])});
+    let pos=0;used.forEach(r=>{r.from=pos;pos+=r.t.length+2});
+    mark(v[0]);check.disabled=true;status.textContent="Corrigiendo la gramática…";
+    try{const res=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({language:"en-US",text:used.map(r=>r.t).join("\n\n")})});
+      if(!res.ok)throw new Error(res.status);
+      const found=(await res.json()).matches.filter(m=>!["UPPERCASE_SENTENCE_START","PUNCTUATION_PARAGRAPH_END"].includes(m.rule.id));
+      used.forEach(r=>{const mine=found.filter(m=>m.offset>=r.from&&m.offset<r.from+r.t.length);
+        mine.forEach(m=>{const bad=r.t.substr(m.offset-r.from,m.length),fix=m.replacements.slice(0,3).map(x=>x.value).join(" / ");line(r.i,false,`“${bad}”${fix?" → "+fix:""}. ${m.message}`)});
+        if(!mine.length&&forma[r.i][0])line(r.i,true,"No se encontraron errores de gramática.")});
+      status.textContent="";
+    }catch(e){status.textContent="No se pudo usar el corrector de gramática. Solo se revisó la forma del verbo. Probá de nuevo en un minuto."}
+    check.disabled=false}},"Corregir");
+  const box=el("textarea",{rows:"6",readonly:"","aria-label":"Texto para copiar"});box.hidden=true;
+  const copy=el("button",{onclick:async()=>{const t=`Corregime estas oraciones en inglés con el verbo "${v[0]}" y explicame los errores en español:\n`+inputs.map((x,i)=>`${f[i]}: ${x.value||"(vacía)"}`).join("\n");
+    try{await navigator.clipboard.writeText(t);copy.textContent="Copiado. Pegalo en Claude"}catch(e){box.hidden=false;box.value=t;box.select()}}},"Copiar para que Claude las corrija");
+  const seg=el("div",{class:"row"},...["todos","irregulares","regulares"].map(k=>el("button",{"aria-pressed":filter===k,onclick:()=>{filter=k;create()}},k)));
+  app.replaceChildren(el("button",{onclick:home},"Volver"),seg,el("h2",{},v[0]),el("p",{class:"mute"},v[3]),...cards,
+    check,status,el("p",{class:"mute"},"Al corregir, tus oraciones se envían a LanguageTool. No escribas datos personales. Puede dejar pasar errores. ",
+      el("a",{href:"https://languagetool.org",target:"_blank"},"Corrector: LanguageTool"),". ",el("a",{href:"https://languagetool.org/legal/privacy",target:"_blank"},"Privacidad")),copy,box,
+    el("button",{onclick:()=>create()},"Otro verbo"));scrollTo(0,0)}
+home();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+</body>
+</html>
