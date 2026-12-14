@@ -7,7 +7,7 @@
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
-<title>Have Been o No</title>
+<title>Present Perfect</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* columna de celular: guía arriba, actividades, tarjeta de ejercicio */
@@ -89,15 +89,18 @@ const full=x=>{const v=verb(x),q=/^(have|has) /i.test(x.aux)&&x.post.endsWith("?
   return s.charAt(0).toUpperCase()+s.slice(1)};
 const sentence=x=>el("p",{class:"q"},`${x.pre} ______ (${x.hint})${/^[.?]/.test(x.post)?"":" "}${x.post}`);
 
-window.atras=()=>{if(S){home();return true}};
+const ICON={elegir:"⚖️",armar:"🧩",escribir:"⌨️",ordenar:"🔀",error:"🔎"};
+const tile=(ic,name,desc,fn)=>el("button",{class:"tile",type:"button",onclick:fn},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},name),el("span",{},desc));
+window.atras=()=>{if(S){const id=S.id;home();window.adelante=()=>start(id);return true}};
 function home(){S=null;app.replaceChildren(
-el("h1",{},"Have Been o No"),
+el("h1",{},"Present Perfect"),
   el("div",{class:"card"},
     el("h2",{},"Simple: have / has + participio"),el("p",{},"Importa el resultado: cuánto, cuántas veces, ya está hecho."),el("p",{class:"mute"},"I've read three chapters."),
     el("h2",{},"Continuous: have / has + been + verbo-ing"),el("p",{},"Importa la actividad: cuánto tiempo lleva, o dejó huella."),el("p",{class:"mute"},"I've been reading for an hour."),
     el("p",{class:"mute"},"Los verbos de estado (know, love, be, have de posesión) van en simple.")),
-  ...ACTS.map(([id,name,desc])=>el("button",{class:"act",onclick:()=>start(id)},el("b",{},name),el("span",{class:"mute"},desc+(best[id]!=null?` · mejor: ${best[id]} de 8`:"")))))}
-function start(id){const pool=id==="error"?ERR:id==="ordenar"?BANK.filter(x=>full(x).split(" ").length<=10):BANK;
+  el("h2",{},"Actividades"),
+  el("div",{class:"tiles"},...ACTS.map(([id,name,desc])=>tile(ICON[id]||"🎯",name,desc+(best[id]!=null?` · mejor: ${best[id]} de 8`:""),()=>start(id)))))}
+function start(id){window.adelante=null;const pool=id==="error"?ERR:id==="ordenar"?BANK.filter(x=>full(x).split(" ").length<=10):BANK;
   S={id,q:mix(pool).slice(0,8),n:0,good:0};card();scrollTo(0,0)}
 function card(){
   const x=S.q[S.n];

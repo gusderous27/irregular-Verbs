@@ -34,18 +34,17 @@ const NAMES=["Presente (I, you, we, they)","Presente (he, she, it)","Pasado","Pa
 
 const done=()=>{try{return JSON.parse(localStorage.getItem("oraciones-v1"))||{}}catch(e){return{}}};
 function mark(v){try{localStorage.setItem("oraciones-v1",JSON.stringify({...done(),[v]:1}))}catch(e){}window.cuenta?.push()}
-window.atras=()=>{if(!atHome){home();return true}};
-let atHome=true;window.onSync=()=>{if(atHome)home()};
+const tile=(ic,name,desc,fn)=>el("button",{class:"tile",type:"button",onclick:fn},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},name),el("span",{},desc));
+window.atras=()=>{if(!atHome){window.adelante=lastAct;home();return true}};
+let atHome=true,lastAct;window.onSync=()=>{if(atHome)home()};
 function home(){atHome=true;app.replaceChildren(el("h1",{},"Verbos en oraciones"),el("p",{class:"mute"},`Verbos practicados: ${Object.keys(done()).length} de ${V.length}`),
-  el("button",{class:"main",onclick:()=>place()},"Ubicá la forma"),
-  el("p",{class:"mute"},"Mové do, does, did o done a la oración que corresponde."),
-  el("button",{class:"main",onclick:()=>create()},"Escribí las tuyas"),
-  el("p",{class:"mute"},"Te toca un verbo y armás cuatro oraciones."),
+  el("h2",{style:"font-size:17px"},"Actividades"),
+  el("div",{class:"tiles"},tile("🧩","Ubicá la forma","Mové do, does, did o done a la oración que corresponde.",()=>place()),tile("✍️","Escribí las tuyas","Te toca un verbo y armás cuatro oraciones.",()=>create())),
   el("div",{class:"card"},el("b",{},"Regulares: pasado y participio con -ed"),
     el("p",{class:"mute"},"work → worked · like → liked (solo -d) · study → studied (y → ied) · stop → stopped (dobla la consonante)")))}
 
 let last;
-function place(){atHome=false;let set;do{set=pick(SETS)}while(set===last);last=set;
+function place(){atHome=false;lastAct=place;window.adelante=null;let set;do{set=pick(SETS)}while(set===last);last=set;
   const v=V.find(x=>x[0]===set[0]),f=forms(v),order=mix([0,1,2,3]),placed={};let sel=null;
   const bank=el("div",{class:"row"}),list=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),out=el("p",{role:"status"});
   const chips=mix([0,1,2,3]).map(i=>({text:f[i]}));
@@ -72,7 +71,7 @@ function review(text,i,v,f){const s=" "+text.toLowerCase().replace(/[’]/g,"'")
   if(s.trim().split(/\s+/).length<3)return[false,"Hacela un poco más larga."];
   return[true,"La forma está bien usada."]}
 
-function create(){atHome=false;const pool=V.filter(v=>filter==="todos"||(filter==="irregulares")===!!v[4]),v=pick(pool),f=forms(v);
+function create(){atHome=false;lastAct=create;window.adelante=null;const pool=V.filter(v=>filter==="todos"||(filter==="irregulares")===!!v[4]),v=pick(pool),f=forms(v);
   const inputs=[],notes=[];
   const cards=NAMES.map((n,i)=>{const inp=el("input",{id:"s"+i,"aria-label":n,autocomplete:"off",spellcheck:"false",placeholder:"Tu oración"}),note=el("p",{});inputs.push(inp);notes.push(note);
     return el("div",{class:"card"},el("b",{},f[i]),el("span",{class:"mute"},n),inp,note)});

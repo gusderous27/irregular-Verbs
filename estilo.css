@@ -37,7 +37,7 @@ a{color:var(--primary-d)}
 header.top{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:0 1px 0 var(--line);padding-top:env(safe-area-inset-top,0px)}
 .hrow{max-width:552px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;color:var(--ink)}
-.iso{flex:none;width:38px;height:38px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center;font:700 19px/1 var(--fd);letter-spacing:.5px}
+.iso{flex:none;width:38px;height:38px;display:block;border-radius:10px;overflow:hidden}.iso svg{display:block;width:100%;height:100%}
 .brand>span:last-child{min-width:0}
 .brand b{display:block;font:700 17px/1.05 var(--fd);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
@@ -48,9 +48,12 @@ header.top{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:0 
 
 /* barra inferior */
 nav.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.nrow{max-width:552px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
+.nrow{max-width:552px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .nb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;text-decoration:none;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
 .nb .i{font-size:24px;line-height:1}
+button.nb{background:none;border:0;border-top:3px solid transparent;border-radius:0;min-height:0;font:inherit;cursor:pointer}
+button.nb:hover:not(:disabled){border-color:transparent;border-top-color:transparent}
+button.nb:active{color:var(--primary-d)}
 .fila{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}.fila:first-child{border-top:0}.fila b{font-weight:600}.fila span{color:var(--muted);text-align:right}
 .cred{color:var(--muted);font-size:12.5px;line-height:1.5}
 .nb .t{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;text-align:center;line-height:1.1}
@@ -85,6 +88,10 @@ details.guide{box-shadow:var(--shadow);border-radius:var(--r)}
 .tile b{font:700 21px/1.05 var(--fd);text-transform:uppercase;letter-spacing:.4px}
 .tile span{color:var(--muted);font-size:13px;line-height:1.35}
 .tile:hover{border-color:var(--tc)}
+button.tile{text-align:left;font:inherit;font-weight:400;min-height:0;cursor:pointer;width:100%}
+button.tile:hover:not(:disabled){border-color:var(--line);border-left-color:var(--tc)}
+.tiles>.tile:nth-child(8n+1){--tc:var(--c1)}.tiles>.tile:nth-child(8n+2){--tc:var(--c2)}.tiles>.tile:nth-child(8n+3){--tc:var(--c3)}.tiles>.tile:nth-child(8n+4){--tc:var(--c4)}
+.tiles>.tile:nth-child(8n+5){--tc:var(--c5)}.tiles>.tile:nth-child(8n+6){--tc:var(--c6)}.tiles>.tile:nth-child(8n+7){--tc:var(--c7)}.tiles>.tile:nth-child(8n+8){--tc:var(--c8)}
 .stats{display:flex;gap:12px;padding:14px 16px}
 .stats div{flex:1;text-align:center}.stats b{display:block;font:700 30px/1 var(--fd);color:var(--primary-d)}.stats small{color:var(--muted);font-size:12px}
 .acc{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
@@ -93,7 +100,7 @@ details.guide{box-shadow:var(--shadow);border-radius:var(--r)}
 
 /* pantalla de entrada */
 .authwrap{max-width:400px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));text-align:center}
-.authwrap .iso{width:64px;height:64px;border-radius:18px;font-size:32px;margin:0 auto}
+.authwrap .iso{width:76px;height:76px;border-radius:18px;margin:0 auto;box-shadow:var(--shadow)}
 .authwrap h1{font-size:38px}
 .authwrap .slogan{color:var(--muted);margin:-6px 0 6px}
 .authbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:12px;font-weight:600;font-size:16px;border:1px solid var(--line);cursor:pointer}
@@ -109,4 +116,3 @@ details.guide{box-shadow:var(--shadow);border-radius:var(--r)}
 
 [hidden]{display:none!important}
 .acciones{display:flex;flex-direction:column;gap:14px}
-header.sub .iso{display:none}

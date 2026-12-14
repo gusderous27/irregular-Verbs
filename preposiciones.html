@@ -193,7 +193,9 @@ const ACTS=[
 ["verbo","Verbo y preposición","Conjugá el verbo y elegí la preposición",8],
 ["libre","Escribí las tuyas","Te toca un verbo y una expresión de tiempo o lugar",5]];
 
-window.atras=()=>{if(S){home();return true}};
+const ICON={elegir:"🎯",traducir:"🌐",armar:"🧩",escribir:"✍️",verbo:"🔁",libre:"💬"};
+const tile=(ic,name,desc,fn)=>el("button",{class:"tile",type:"button",onclick:fn},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},name),el("span",{},desc));
+window.atras=()=>{if(S){const id=S.id;home();window.adelante=()=>start(id);return true}};
 function home(open=[]){S=null;
   app.replaceChildren(
     el("h1",{},"Preposiciones (in, on, at)"),
@@ -204,10 +206,10 @@ function home(open=[]){S=null;
       ...rows.map(r=>el("div",{class:"gr"},el("b",{},r[0]),el("p",{class:"en"},r[1]),el("p",{class:"mute"},r[2]),r[3]?el("p",{class:"note"},r[3]):null)));
       if(open.includes(p))d.open=true;return d}),
     el("h2",{},"Actividades"),
-    ...ACTS.map(([id,name,desc,n])=>el("button",{class:"act",onclick:()=>start(id)},el("b",{},name),el("span",{class:"mute"},desc+(best[id]!=null?` · mejor: ${best[id]} de ${n}`:"")))),
+    el("div",{class:"tiles"},...ACTS.map(([id,name,desc,n])=>tile(ICON[id]||"🎯",name,desc+(best[id]!=null?` · mejor: ${best[id]} de ${n}`:""),()=>start(id)))),
     priv());
 }
-function start(id){const n=ACTS.find(a=>a[0]===id)[3];
+function start(id){window.adelante=null;const n=ACTS.find(a=>a[0]===id)[3];
   const q=id==="elegir"?mix(ELE).slice(0,n):id==="verbo"?mix(VP).slice(0,n):id==="libre"?Array.from({length:n},newPrompt):mix(TR).slice(0,n);
   S={id,q,n:0,good:0};card();scrollTo(0,0)}
 function end(){const id=S.id,n=S.q.length,g=S.good;
