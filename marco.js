@@ -48,7 +48,7 @@
     else L.push(["racha","🌱",T("n.racha0"),null,0]);
     if(e.due>0)L.push(["due:"+e.due,"🔁",e.due===1?T("n.repasar1"):T("n.repasarN",{n:e.due}),"verbos.html",1]);
     else if(e.afi>0)L.push(["aldia","✅",T("n.alDia"),null,0]);
-    if(e.afi>0)L.push(["afi:"+e.afi,"🏅",T("n.afianzados",{n:e.afi,p:Math.round(e.afi/76*100)}),null,0]);
+    if(e.afi>0)L.push(["afi:"+e.afi,"🏅",T("n.afianzados",{n:e.afi,p:Math.round(e.afi/98*100)}),null,0]);
     const o=rdA();return{L:L.filter(x=>!o.quitado.includes(x[0])),o}}
   const panel=h("div","npanel");panel.hidden=true;panel.setAttribute("role","region");panel.setAttribute("aria-label",T("avisos"));
   function badge(){const{L,o}=avisos();const n=L.filter(x=>x[4]&&!o.visto.includes(x[0])).length;dot.textContent=n;dot.hidden=!n}
