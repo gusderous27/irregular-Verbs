@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>In, on, at</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e;--pin:#c2185b;--pon:#6a3fb0;--pat:#2b62b0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;--pin:#ff7aa8;--pon:#b99bff;--pat:#7fb0ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:20px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:17px}
+.mute,a{color:var(--mute);font-size:14px}
+.q{font-size:21px;line-height:1.4;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+button{cursor:pointer;min-height:46px}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+button[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-weight:600}
+button:disabled{cursor:default;opacity:.55}
+input{width:100%;font-size:18px}input:disabled{opacity:.7}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.words>*{flex:0 0 auto}
+.col{display:flex;flex-direction:column;gap:8px}.col button{text-align:left}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.act{text-align:left;width:100%;display:flex;flex-direction:column;gap:2px}
+.line{min-height:52px;border-bottom:2px dashed var(--line);padding-bottom:8px}
+.blank{border-bottom:2px solid var(--accent);padding:0 6px;font-weight:700}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+details.guide{background:var(--card);border:1px solid var(--line);border-radius:14px}
+details.guide summary{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:baseline;min-height:48px}
+.pp{font-size:28px;font-weight:700}
+.in .pp{color:var(--pin)}.on .pp{color:var(--pon)}.at .pp{color:var(--pat)}
+.gr{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.gr .en{font-weight:600;overflow-wrap:anywhere}
+.note{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:4px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const V=[["cost", "cost", "cost", "costar", 1], ["cut", "cut", "cut", "cortar", 1], ["hit", "hit", "hit", "golpear", 1], ["hurt", "hurt", "hurt", "lastimar", 1], ["put", "put", "put", "poner", 1], ["read", "read", "read", "leer (el pasado suena “red”)", 1], ["shut", "shut", "shut", "cerrar", 1], ["become", "became", "become", "convertirse", 1], ["come", "came", "come", "venir", 1], ["run", "ran", "run", "correr", 1], ["begin", "began", "begun", "empezar", 1], ["drink", "drank", "drunk", "beber", 1], ["ring", "rang", "rung", "sonar", 1], ["sing", "sang", "sung", "cantar", 1], ["swim", "swam", "swum", "nadar", 1], ["blow", "blew", "blown", "soplar", 1], ["draw", "drew", "drawn", "dibujar", 1], ["fly", "flew", "flown", "volar", 1], ["grow", "grew", "grown", "crecer", 1], ["know", "knew", "known", "saber, conocer", 1], ["throw", "threw", "thrown", "lanzar", 1], ["break", "broke", "broken", "romper", 1], ["choose", "chose", "chosen", "elegir", 1], ["forget", "forgot", "forgotten", "olvidar", 1], ["get", "got", "gotten/got", "conseguir", 1], ["speak", "spoke", "spoken", "hablar", 1], ["steal", "stole", "stolen", "robar", 1], ["tear", "tore", "torn", "desgarrar", 1], ["wake up", "woke up", "woken up", "despertarse", 1], ["wear", "wore", "worn", "usar ropa", 1], ["bite", "bit", "bitten", "morder", 1], ["drive", "drove", "driven", "manejar", 1], ["eat", "ate", "eaten", "comer", 1], ["fall", "fell", "fallen", "caer", 1], ["give", "gave", "given", "dar", 1], ["hide", "hid", "hidden", "esconder", 1], ["ride", "rode", "ridden", "andar en bici o a caballo", 1], ["see", "saw", "seen", "ver", 1], ["shake", "shook", "shaken", "sacudir", 1], ["take", "took", "taken", "tomar", 1], ["write", "wrote", "written", "escribir", 1], ["bring", "brought", "brought", "traer", 1], ["buy", "bought", "bought", "comprar", 1], ["catch", "caught", "caught", "atrapar", 1], ["fight", "fought", "fought", "pelear", 1], ["teach", "taught", "taught", "enseñar", 1], ["think", "thought", "thought", "pensar", 1], ["bend", "bent", "bent", "doblar", 1], ["build", "built", "built", "construir", 1], ["lend", "lent", "lent", "prestar", 1], ["send", "sent", "sent", "enviar", 1], ["spend", "spent", "spent", "gastar", 1], ["feel", "felt", "felt", "sentir", 1], ["keep", "kept", "kept", "guardar, mantener", 1], ["leave", "left", "left", "irse, dejar", 1], ["lose", "lost", "lost", "perder", 1], ["sleep", "slept", "slept", "dormir", 1], ["feed", "fed", "fed", "alimentar", 1], ["find", "found", "found", "encontrar", 1], ["hang", "hung", "hung", "colgar", 1], ["have", "had", "had", "tener", 1], ["hear", "heard", "heard", "oír", 1], ["hold", "held", "held", "sostener", 1], ["make", "made", "made", "hacer, fabricar", 1], ["meet", "met", "met", "conocer, reunirse", 1], ["pay", "paid", "paid", "pagar", 1], ["say", "said", "said", "decir", 1], ["sell", "sold", "sold", "vender", 1], ["sit", "sat", "sat", "sentarse", 1], ["stand", "stood", "stood", "estar de pie", 1], ["tell", "told", "told", "contar", 1], ["understand", "understood", "understood", "entender", 1], ["win", "won", "won", "ganar", 1], ["do", "did", "done", "hacer", 1], ["go", "went", "gone", "ir", 1], ["work", "worked", "worked", "trabajar", 0], ["study", "studied", "studied", "estudiar", 0], ["stop", "stopped", "stopped", "parar", 0], ["watch", "watched", "watched", "mirar", 0], ["play", "played", "played", "jugar", 0], ["walk", "walked", "walked", "caminar", 0], ["talk", "talked", "talked", "charlar", 0], ["call", "called", "called", "llamar", 0], ["help", "helped", "helped", "ayudar", 0], ["clean", "cleaned", "cleaned", "limpiar", 0], ["cook", "cooked", "cooked", "cocinar", 0], ["open", "opened", "opened", "abrir", 0], ["close", "closed", "closed", "cerrar", 0], ["start", "started", "started", "empezar", 0], ["finish", "finished", "finished", "terminar", 0], ["need", "needed", "needed", "necesitar", 0], ["want", "wanted", "wanted", "querer", 0], ["like", "liked", "liked", "gustar", 0], ["live", "lived", "lived", "vivir", 0], ["move", "moved", "moved", "mover", 0], ["use", "used", "used", "usar", 0], ["try", "tried", "tried", "intentar", 0], ["carry", "carried", "carried", "llevar", 0], ["plan", "planned", "planned", "planear", 0], ["drop", "dropped", "dropped", "dejar caer", 0], ["check", "checked", "checked", "revisar", 0], ["fix", "fixed", "fixed", "arreglar", 0], ["learn", "learned", "learned", "aprender", 0], ["listen", "listened", "listened", "escuchar", 0], ["arrive", "arrived", "arrived", "llegar", 0]]; // [base, pasado, participio, español, 1 si es irregular]
+const app=document.getElementById("app"),KEY="prep-v1";
+let best={},S=null;
+try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+
+/* ---------- utilidades ---------- */
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith("on"))e[k]=v;else if(k==="disabled"){e.disabled=!!v}else e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null&&k!==false));return e}
+const mix=a=>[...a].map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const pick=a=>a[Math.random()*a.length|0];
+const norm=s=>s.toLowerCase().replace(/[’‘´`]/g,"'").replace(/[.,!?¿¡;:]/g," ").replace(/\s+/g," ").trim();
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const has=(nt,f)=>new RegExp("(^| )"+esc(norm(f))+"( |$)").test(nt);
+function third(b){const[h,...r]=b.split(" ");const t=h==="have"?"has":/(s|x|z|ch|sh|o)$/.test(h)?h+"es":/[^aeiou]y$/.test(h)?h.slice(0,-1)+"ies":h+"s";return[t,...r].join(" ")}
+const info=b=>{const v=V.find(z=>z[0]===b);return v?`${v[0]} · ${v[1]} · ${v[2]} (${v[4]?"irregular":"regular"})`:""};
+
+/* ---------- guía ---------- */
+const GUIDE=[
+["in","Períodos largos y lugares delimitados",[
+ ["Lugares delimitados","in Miami · in the kitchen · in Argentina","en Miami · en la cocina · en Argentina"],
+ ["Estaciones","in summer · in the winter · in autumn · in spring","en verano · en invierno · en otoño · en primavera"],
+ ["Partes del día","in the morning · in the afternoon · in the evening","por la mañana · por la tarde · por la tarde-noche"],
+ ["Meses","in May · in October · in December","en mayo · en octubre · en diciembre"],
+ ["Dentro de un número de días, semanas, meses o años","in 3 days · in 5 weeks · in a month · in 10 years","dentro de 3 días · dentro de 5 semanas · dentro de un mes · dentro de 10 años"],
+ ["Años (extra)","in 2026","en 2026"]]],
+["on","Días, fechas y pisos",[
+ ["Días de la semana","on Monday · on Friday","el lunes · el viernes"],
+ ["Días con fecha","on April 1st · on my birthday","el 1 de abril · en mi cumpleaños"],
+ ["Fin de semana","on the weekend (inglés americano) · at the weekend (inglés europeo)","el fin de semana","Las dos formas existen. Cambia según el país."],
+ ["Pisos de un edificio y partes de una habitación","on the second floor · on the wall","en el segundo piso · en la pared"]]],
+["at","Momentos exactos y lugares habituales",[
+ ["Horas","at 2 pm · at 10 am","a las 2 pm · a las 10 am"],
+ ["Días festivos, sin “day”","at Christmas · at Easter","en Navidad · en Pascua","Con la palabra day va on: on Christmas Day."],
+ ["Night, noon, midnight (y dawn)","at night · at noon · at midnight · at dawn","por la noche · al mediodía · a medianoche · al amanecer"],
+ ["Church, school, work, home","at church · at school · at work · at home","en la iglesia · en la escuela · en el trabajo · en casa"]]]];
+
+/* ---------- ejercicios: elegir ---------- */
+const WHY={
+ delim:"Lugares delimitados: in.",est:"Estaciones: in.",pdia:"Partes del día (morning, afternoon, evening): in.",mes:"Meses: in.",
+ num:"Dentro de un número de días, semanas, meses o años: in.",anio:"Años: in.",
+ dia:"Días de la semana: on.",fecha:"Días con fecha: on.",piso:"Pisos de un edificio y partes de una habitación: on.",
+ fds:"Fin de semana: on en inglés americano, at en inglés europeo. Las dos valen.",cday:"Con la palabra day va on.",
+ hora:"Horas: at.",fest:"Días festivos sin “day”: at.",nmm:"Night, noon, midnight: at.",dawn:"Dawn (amanecer) va con at, igual que night, noon y midnight.",lugar:"Church, school, work, home: at."};
+const ELE=[
+["I would like to see you ___ Christmas, ___ Monday ___ 5 pm.",["at","on","at"],["fest","dia","hora"]],
+["I'm so excited, I love the snow ___ the winter.",["in"],["est"]],
+["So, I'll see you ___ work, ___ the second floor.",["at","on"],["lugar","piso"]],
+["I'm so excited. I'll see you ___ dawn, right?",["at"],["dawn"]],
+["They finished their work ___ the morning.",["in"],["pdia"]],
+["I'll see you ___ night, right?",["at"],["nmm"]],
+["I'm so excited. I'll see you ___ midnight, right?",["at"],["nmm"]],
+["I'll be with you ___ the morning.",["in"],["pdia"]],
+["My birthday is ___ December.",["in"],["mes"]],
+["I'll see you ___ May.",["in"],["mes"]],
+["I'll see you ___ 3 days.",["in"],["num"]],
+["I'll see you ___ a year.",["in"],["num"]],
+["I'll see you ___ 3 weeks.",["in"],["num"]],
+["We celebrate ___ April 1st.",["on"],["fecha"]],
+["I'll see you ___ my birthday.",["on"],["fecha"]],
+["What do you do ___ the weekend?",["on|at"],["fds"]],
+["The class starts ___ 2 pm.",["at"],["hora"]],
+["I saw you ___ Christmas.",["at"],["fest"]],
+["I'll see you ___ Easter.",["at"],["fest"]],
+["I'll see you ___ Monday, ___ 10 am, and I'll see Mary ___ Christmas.",["on","at","at"],["dia","hora","fest"]],
+["My family goes to the beach ___ summer.",["in"],["est"]],
+["We will meet ___ Christmas Day.",["on"],["cday"]],
+["She is ___ church.",["at"],["lugar"]],
+["The kids are ___ school.",["at"],["lugar"]],
+["I'm ___ home.",["at"],["lugar"]],
+["The picture is ___ the wall.",["on"],["piso"]],
+["My office is ___ the third floor.",["on"],["piso"]],
+["We live ___ Miami.",["in"],["delim"]],
+["My mom lives ___ Argentina.",["in"],["delim"]],
+["I'll see you ___ the afternoon.",["in"],["pdia"]],
+["We met ___ 2024.",["in"],["anio"]],
+["I'll see you ___ Friday ___ noon.",["on","at"],["dia","nmm"]],
+["He works ___ night and sleeps ___ the morning.",["at","in"],["nmm","pdia"]],
+["The party is ___ Saturday ___ 8 pm.",["on","at"],["dia","hora"]]];
+
+/* ---------- ejercicios: traducir (en, es, wrong, prep, v, why) ---------- */
+const TR=[
+{en:"They finished their work in the morning.",es:"Ellos terminaron su trabajo en la mañana.",wrong:["Ellos terminan su trabajo en la mañana.","Ellos terminaron su trabajo en la noche."],prep:"in the morning",v:"finished",why:"Partes del día (morning, afternoon, evening): in. Finished es el pasado de finish."},
+{en:"I'll see you at night, right?",es:"Te veré por la noche, ¿cierto?",wrong:["Te vi por la noche, ¿cierto?","Te veré por la mañana, ¿cierto?"],prep:"at night",v:"(i'll|i will) see",why:"Night va con at. I'll see es el futuro de see."},
+{en:"I'm so excited. I'll see you at midnight, right?",es:"Estoy tan emocionado. Te veré a medianoche, ¿cierto?",wrong:["Estoy tan emocionado. Te vi a medianoche, ¿cierto?","Estoy tan emocionado. Te veré al mediodía, ¿cierto?"],prep:"at midnight",v:"(i'll|i will) see",why:"Midnight va con at."},
+{en:"I'll be with you in the morning.",es:"Estaré contigo en la mañana.",wrong:["Estuve contigo en la mañana.","Estaré contigo en la noche."],prep:"in the morning",v:"(i'll|i will) be",why:"Morning va con in. I'll be es el futuro de be."},
+{en:"I'll see you in a year.",es:"Te veré en un año.",wrong:["Te vi hace un año.","Te veré cada año."],prep:"in a year",v:"(i'll|i will) see",why:"Dentro de un número de años: in."},
+{en:"I'll see you in 3 weeks.",es:"Te veré en 3 semanas.",wrong:["Te vi hace 3 semanas.","Te veré en 3 meses."],prep:"in 3 weeks",v:"(i'll|i will) see",why:"Dentro de un número de semanas: in."},
+{en:"I'll see you at Easter.",es:"Te veré en Pascua.",wrong:["Te vi en Pascua.","Te veré en Navidad."],prep:"at easter",v:"(i'll|i will) see",why:"Días festivos sin “day”: at."},
+{en:"I saw you at Christmas.",es:"Te vi en Navidad.",wrong:["Te veré en Navidad.","Te vi en Pascua."],prep:"at christmas",v:"saw",why:"Días festivos sin “day”: at. Saw es el pasado de see."},
+{en:"I'll see you at dawn, right?",es:"Te veré al amanecer, ¿cierto?",wrong:["Te veré al anochecer, ¿cierto?","Te vi al amanecer, ¿cierto?"],prep:"at dawn",v:"(i'll|i will) see",why:"Dawn va con at."},
+{en:"I'll see you on Monday at 10 am.",es:"Te veré el lunes a las 10 am.",wrong:["Te veré el martes a las 10 am.","Te vi el lunes a las 10 am."],prep:["on monday","at 10 am"],v:"(i'll|i will) see",why:"Días de la semana: on. Horas: at."},
+{en:"My birthday is on April 1st.",es:"Mi cumpleaños es el primero de abril.",wrong:["Mi cumpleaños fue el primero de abril.","Mi cumpleaños es el primero de mayo."],prep:"on april 1st|on april first",v:"is",why:"Días con fecha: on."},
+{en:"They played soccer on the weekend.",es:"Ellos jugaron fútbol el fin de semana.",wrong:["Ellos juegan fútbol el fin de semana.","Ellos jugaron fútbol el lunes."],prep:"on the weekend|at the weekend",v:"played",why:"Fin de semana: on en inglés americano, at en inglés europeo."},
+{en:"She lives on the second floor.",es:"Ella vive en el segundo piso.",wrong:["Ella vivió en el segundo piso.","Ella vive en el primer piso."],prep:"on the second floor",v:"lives",why:"Pisos de un edificio: on."},
+{en:"We arrived at work at 8 am.",es:"Llegamos al trabajo a las 8 am.",wrong:["Llegaremos al trabajo a las 8 am.","Llegamos a la escuela a las 8 am."],prep:["at work","at 8 am"],v:"arrived",why:"Work va con at, igual que las horas."},
+{en:"I wake up at 6 am.",es:"Me despierto a las 6 am.",wrong:["Me desperté a las 6 am.","Me despierto a las 6 pm."],prep:"at 6 am",v:"wake up",why:"Horas: at."},
+{en:"The train leaves in 10 minutes.",es:"El tren sale en 10 minutos.",wrong:["El tren salió hace 10 minutos.","El tren sale a las 10."],prep:"in 10 minutes",v:"leaves",why:"Dentro de un número de minutos, días o años: in."},
+{en:"I love the snow in the winter.",es:"Me encanta la nieve en invierno.",wrong:["Me encantó la nieve en invierno.","Me encanta la nieve en verano."],prep:"in the winter",v:"love",why:"Estaciones: in."}];
+
+/* ---------- ejercicios: verbo + preposición ---------- */
+const VP=[
+{es:"Te vi en Navidad.",t:"I {v} you {p} Christmas.",hint:"see",ten:"pasado",v:["saw"],p:["at"]},
+{es:"Terminaron su trabajo en la mañana.",t:"They {v} their work {p} the morning.",hint:"finish",ten:"pasado",v:["finished"],p:["in"]},
+{es:"Te veré en 3 días.",t:"I {v} you {p} 3 days.",hint:"see",ten:"futuro",v:["will see","'ll see","ll see"],p:["in"]},
+{es:"Ella llegó a las 2 pm.",t:"She {v} {p} 2 pm.",hint:"arrive",ten:"pasado",v:["arrived"],p:["at"]},
+{es:"Nos reunimos el lunes.",t:"We {v} {p} Monday.",hint:"meet",ten:"pasado",v:["met"],p:["on"]},
+{es:"Ella estudia de noche.",t:"She {v} {p} night.",hint:"study",ten:"presente",v:["studies"],p:["at"]},
+{es:"Llamé a mi mamá en mi cumpleaños.",t:"I {v} my mom {p} my birthday.",hint:"call",ten:"pasado",v:["called"],p:["on"]},
+{es:"Ellos comieron en la escuela.",t:"They {v} lunch {p} school.",hint:"eat",ten:"pasado",v:["ate"],p:["at"]},
+{es:"Me desperté a medianoche.",t:"I {v} {p} midnight.",hint:"wake up",ten:"pasado",v:["woke up"],p:["at"]},
+{es:"Ella vive en el segundo piso.",t:"She {v} {p} the second floor.",hint:"live",ten:"presente",v:["lives"],p:["on"]},
+{es:"Escribimos el informe en abril.",t:"We {v} the report {p} April.",hint:"write",ten:"pasado",v:["wrote"],p:["in"]},
+{es:"Te daré el libro el lunes.",t:"I {v} you the book {p} Monday.",hint:"give",ten:"futuro",v:["will give","'ll give","ll give"],p:["on"]},
+{es:"Ellos jugaron al fútbol el fin de semana.",t:"They {v} soccer {p} the weekend.",hint:"play",ten:"pasado",v:["played"],p:["on","at"]},
+{es:"El tren sale en 10 minutos.",t:"The train {v} {p} 10 minutes.",hint:"leave",ten:"presente",v:["leaves"],p:["in"]},
+{es:"Compré un auto en 2020.",t:"I {v} a car {p} 2020.",hint:"buy",ten:"pasado",v:["bought"],p:["in"]},
+{es:"Mi hermano trabaja en casa.",t:"My brother {v} {p} home.",hint:"work",ten:"presente",v:["works"],p:["at"]},
+{es:"Ellos manejaron de noche.",t:"They {v} {p} night.",hint:"drive",ten:"pasado",v:["drove"],p:["at"]},
+{es:"Te llamaré en la tarde.",t:"I {v} you {p} the afternoon.",hint:"call",ten:"futuro",v:["will call","'ll call","ll call"],p:["in"]}];
+
+/* ---------- ejercicios: escribir las tuyas ---------- */
+const T3=["pasado","presente","futuro"],FUT=["futuro"];
+const EXPR=[
+["at night","por la noche"],["at midnight","a medianoche"],["at noon","al mediodía"],["at dawn","al amanecer"],["at 2 pm","a las 2 pm"],
+["at Christmas","en Navidad"],["at Easter","en Pascua"],["at work","en el trabajo"],["at school","en la escuela"],["at home","en casa"],
+["in the morning","por la mañana"],["in the afternoon","por la tarde"],["in the evening","por la tarde-noche"],["in May","en mayo"],["in December","en diciembre"],
+["in the winter","en invierno"],["in the summer","en verano"],["in Miami","en Miami"],
+["in 3 days","dentro de 3 días",FUT],["in 5 weeks","dentro de 5 semanas",FUT],["in a month","dentro de un mes",FUT],["in 10 years","dentro de 10 años",FUT],
+["on Monday","el lunes"],["on Friday","el viernes"],["on April 1st","el 1 de abril"],["on my birthday","en mi cumpleaños"],["on the weekend","el fin de semana"],["on the second floor","en el segundo piso"]];
+function newPrompt(){const v=pick(V),e=pick(EXPR);return{b:v[0],e,ten:pick(e[2]||T3)}}
+function verbOk(v,ten,nt){
+  if(ten==="pasado")return v[1].split("/").some(f=>has(nt,f));
+  if(ten==="presente")return [v[0],third(v[0])].some(f=>has(nt,f));
+  return new RegExp("(\\bwill|'ll|\\bwon't)( not)? "+esc(v[0])+"( |$)").test(nt)}
+
+/* ---------- corrector de gramática (LanguageTool) ---------- */
+const SKIP=["UPPERCASE_SENTENCE_START","PUNCTUATION_PARAGRAPH_END"];
+async function grammar(text,holder){
+  holder.replaceChildren(el("p",{class:"mute"},"Revisando la gramática…"));
+  try{const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({language:"en-US",text})});
+    if(!r.ok)throw new Error(r.status);
+    const ms=(await r.json()).matches.filter(m=>!SKIP.includes(m.rule.id));
+    holder.replaceChildren(...(ms.length?ms.map(m=>el("p",{class:"bad"},`✗ “${text.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ok"},"✓ No se encontraron errores de gramática.")]));
+  }catch(e){holder.replaceChildren(el("p",{class:"mute"},"No se pudo usar el corrector de gramática ahora. Se revisó solo lo demás."))}}
+const priv=()=>el("p",{class:"mute"},"Al corregir, tu texto se envía a LanguageTool. No escribas datos personales. Puede dejar pasar errores. ",el("a",{href:"https://languagetool.org",target:"_blank"},"Corrector: LanguageTool"),". ",el("a",{href:"https://languagetool.org/legal/privacy",target:"_blank"},"Privacidad"));
+
+/* ---------- pantallas ---------- */
+const ACTS=[
+["elegir","Elegí in, on o at","Completá cada hueco con la preposición correcta",8],
+["traducir","Traducí al español","Elegí la traducción correcta",8],
+["armar","Armá la oración en inglés","Ordená las palabras. Algunas sobran",8],
+["escribir","Escribila en inglés","Traducí escribiendo. Se revisa preposición, verbo y gramática",5],
+["verbo","Verbo y preposición","Conjugá el verbo y elegí la preposición",8],
+["libre","Escribí las tuyas","Te toca un verbo y una expresión de tiempo o lugar",5]];
+
+function home(open=[]){S=null;
+  app.replaceChildren(
+    el("a",{href:"index.html"},"← Menú"),
+    el("h1",{},"In, on, at"),
+    el("div",{class:"card"},el("p",{},el("b",{},"in: "),"períodos largos y lugares delimitados."),el("p",{},el("b",{},"on: "),"días, fechas y pisos."),el("p",{},el("b",{},"at: "),"horas, festivos, night, noon, midnight y lugares como work o home.")),
+    el("p",{class:"mute"},"Tocá cada preposición para ver todos los casos con ejemplos."),
+    ...GUIDE.map(([p,sub,rows])=>{const d=el("details",{class:"guide "+p,"data-p":p},
+      el("summary",{},el("span",{class:"pp"},p),el("span",{class:"mute"},sub)),
+      ...rows.map(r=>el("div",{class:"gr"},el("b",{},r[0]),el("p",{class:"en"},r[1]),el("p",{class:"mute"},r[2]),r[3]?el("p",{class:"note"},r[3]):null)));
+      if(open.includes(p))d.open=true;return d}),
+    el("h2",{},"Actividades"),
+    ...ACTS.map(([id,name,desc,n])=>el("button",{class:"act",onclick:()=>start(id)},el("b",{},name),el("span",{class:"mute"},desc+(best[id]!=null?` · mejor: ${best[id]} de ${n}`:"")))),
+    priv());
+}
+function start(id){const n=ACTS.find(a=>a[0]===id)[3];
+  const q=id==="elegir"?mix(ELE).slice(0,n):id==="verbo"?mix(VP).slice(0,n):id==="libre"?Array.from({length:n},newPrompt):mix(TR).slice(0,n);
+  S={id,q,n:0,good:0};card();scrollTo(0,0)}
+function end(){const id=S.id,n=S.q.length,g=S.good;
+  if(!(best[id]>=g))best[id]=g;try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push();
+  app.replaceChildren(el("div",{class:"card"},el("h1",{},`${g} de ${n}`),el("p",{},"Ronda terminada.")),
+    el("button",{class:"main",onclick:()=>start(id)},"Otra ronda"),el("button",{onclick:()=>home()},"Cambiar actividad"))}
+function card(){const x=S.q[S.n];if(!x){end();return}
+  const box=el("div",{class:"card"}),foot=el("div",{class:"col"});
+  ({elegir:cElegir,traducir:cTraducir,armar:cArmar,escribir:cEscribir,verbo:cVerbo,libre:cLibre})[S.id](x,box,foot);
+  app.replaceChildren(el("div",{class:"row"},el("button",{onclick:()=>home()},"Salir"),el("p",{class:"mute",style:"align-self:center"},`${S.n+1} de ${S.q.length}`)),box,foot)}
+function result(box,foot,ok,answer,lines){
+  S.good+=ok?1:0;box.querySelectorAll("button,input").forEach(b=>b.disabled=true);
+  const last=S.n+1>=S.q.length,next=el("button",{class:"main",onclick:()=>{S.n++;card();scrollTo(0,0)}},last?"Ver resultado":"Siguiente");
+  const fb=el("div",{class:"card",role:"status"},el("h2",{class:ok?"ok":"bad"},ok?"✓ Correcto":"✗ Revisalo"),answer?el("p",{class:"q"},answer):null,...(lines||[]).map(l=>typeof l==="string"?el("p",{},l):l));
+  foot.replaceChildren(fb,next);next.focus();return fb}
+const choose=(row,p,i,pickArr)=>e=>{pickArr[i]=p;[...row.children].forEach(c=>c.setAttribute("aria-pressed",c===e.currentTarget))};
+
+function cElegir(x,box,foot){
+  const[t,ans,keys]=x,parts=t.split("___"),n=ans.length,chosen=[],spans=[],sent=el("p",{class:"q"});
+  parts.forEach((s,i)=>{sent.append(s);if(i<n){const b=el("span",{class:"blank"},n>1?`(${i+1})`:"_____");spans.push(b);sent.append(b)}});
+  box.append(sent);
+  const check=el("button",{class:"main",disabled:true,onclick:()=>{let ok=true;
+    const lines=ans.map((a,i)=>{const good=a.split("|").includes(chosen[i]);ok=ok&&good;spans[i].className="blank "+(good?"ok":"bad");
+      return el("p",{class:good?"ok":"bad"},`${n>1?(i+1)+". ":""}${good?"✓":"✗"} ${a.replace("|"," o ")}. ${WHY[keys[i]]}`)});
+    result(box,foot,ok,parts.map((s,i)=>s+(i<n?ans[i].split("|")[0]:"")).join(""),lines)}},"Comprobar");
+  ans.forEach((a,i)=>{const row=el("div",{class:"row"});
+    ["in","on","at"].forEach(p=>row.append(el("button",{"aria-pressed":"false",onclick:e=>{choose(row,p,i,chosen)(e);spans[i].textContent=p;check.disabled=chosen.filter(Boolean).length<n}},p)));
+    box.append(n>1?el("p",{class:"mute"},`Hueco ${i+1}`):null,row)});
+  foot.append(check)}
+
+function cTraducir(x,box,foot){
+  box.append(el("p",{class:"mute"},"¿Cómo se dice en español?"),el("p",{class:"q"},x.en),
+    el("div",{class:"col"},...mix([x.es,...x.wrong]).map(o=>el("button",{onclick:()=>result(box,foot,o===x.es,x.es,[x.why])},o))))}
+
+function cArmar(x,box,foot){
+  const words=x.en.split(" "),used=words.map(w=>w.toLowerCase()),extras=["in","on","at"].filter(p=>!used.includes(p));
+  const line=el("div",{class:"row words line","aria-label":"Tu oración"}),bank=el("div",{class:"row words"});
+  const check=el("button",{class:"main",disabled:true,onclick:()=>{const got=[...line.children].map(c=>c.textContent).join(" "),ok=got.toLowerCase()===x.en.toLowerCase();
+    result(box,foot,ok,x.en,[ok?null:`Armaste: ${got}`,x.why])}},"Comprobar");
+  mix([...words,...extras]).forEach(w=>{const b=el("button",{onclick:()=>{(b.parentNode===bank?line:bank).append(b);check.disabled=!line.children.length}},w);bank.append(b)});
+  box.append(el("p",{class:"mute"},"Armá la oración en inglés"),el("p",{class:"q"},x.es),line,bank);foot.append(check)}
+
+function cEscribir(x,box,foot){
+  const inp=el("input",{id:"ans",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Tu traducción",placeholder:"Escribila en inglés"});
+  const go=()=>{const t=inp.value.trim();if(!t)return;const nt=norm(t),s=" "+nt+" ",preps=[].concat(x.prep);
+    const pOk=preps.every(p=>p.split("|").some(a=>s.includes(" "+norm(a)+" "))),vOk=new RegExp("(^| )("+x.v+")( |$)").test(nt),holder=el("div",{class:"col"});
+    result(box,foot,pOk&&vOk,x.en,[
+      el("p",{class:pOk?"ok":"bad"},(pOk?"✓ ":"✗ ")+"Preposición: "+(pOk?"bien.":`acá va “${preps.map(p=>p.split("|")[0]).join(" … ")}”.`)),
+      el("p",{class:vOk?"ok":"bad"},(vOk?"✓ ":"✗ ")+"Verbo y tiempo: "+(vOk?"bien.":"revisá el verbo y el tiempo verbal.")),
+      holder,x.why,el("p",{class:"mute"},"Hay más de una forma correcta de traducir. Esta es una posible.")]);
+    grammar(t,holder)};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  box.append(el("p",{class:"mute"},"Traducí al inglés"),el("p",{class:"q"},x.es),inp,priv());
+  foot.append(el("button",{class:"main",onclick:go},"Comprobar"));setTimeout(()=>inp.focus(),0)}
+
+function cVerbo(x,box,foot){
+  let chosen=null;const arr=[];
+  const inp=el("input",{id:"vb",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Verbo conjugado"}),row=el("div",{class:"row"});
+  const upd=()=>{check.disabled=!(arr[0]&&inp.value.trim())};
+  const check=el("button",{class:"main",disabled:true,onclick:()=>{
+    const vOk=x.v.some(a=>norm(a)===norm(inp.value)),pOk=x.p.includes(arr[0]);
+    result(box,foot,vOk&&pOk,x.t.replace("{v}",x.v[0]).replace("{p}",x.p[0]),[
+      el("p",{class:vOk?"ok":"bad"},(vOk?"✓ ":"✗ ")+`Verbo en ${x.ten}: ${x.v[0]}.`),
+      el("p",{class:pOk?"ok":"bad"},(pOk?"✓ ":"✗ ")+`Preposición: ${x.p.join(" o ")}.`),
+      el("p",{class:"mute"},info(x.hint))])}},"Comprobar");
+  inp.oninput=upd;
+  ["in","on","at"].forEach(p=>row.append(el("button",{"aria-pressed":"false",onclick:e=>{choose(row,p,0,arr)(e);upd()}},p)));
+  box.append(el("p",{class:"mute"},x.es),el("p",{class:"q"},x.t.replace("{v}",`_____ (${x.hint})`).replace("{p}","_____")),el("p",{class:"mute"},`Escribí el verbo en ${x.ten}.`),inp,el("p",{class:"mute"},"Preposición"),row);
+  foot.append(check)}
+
+function cLibre(x,box,foot){
+  const v=V.find(z=>z[0]===x.b);
+  const inp=el("input",{id:"mine",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Tu oración",placeholder:"Tu oración en inglés"});
+  const f=el("p",{class:"mute",hidden:""},`${v[0]} · ${v[1]} · ${v[2]}`);
+  const go=()=>{const t=inp.value.trim();if(!t)return;const nt=norm(t),eOk=(" "+nt+" ").includes(" "+norm(x.e[0])+" "),vOk=verbOk(v,x.ten,nt),long=nt.split(" ").length>=4,holder=el("div",{class:"col"});
+    const vMsg={pasado:`con ${x.b} en pasado va “${v[1].split("/")[0]}”.`,presente:`en presente va “${v[0]}” o “${third(v[0])}”.`,futuro:`en futuro va “will ${v[0]}”.`}[x.ten];
+    result(box,foot,eOk&&vOk&&long,null,[
+      el("p",{class:eOk?"ok":"bad"},(eOk?"✓ ":"✗ ")+(eOk?`Usaste “${x.e[0]}”.`:`Falta “${x.e[0]}”.`)),
+      el("p",{class:vOk?"ok":"bad"},(vOk?"✓ ":"✗ ")+(vOk?`${x.b} está bien en ${x.ten}.`:`Revisá el verbo: ${vMsg}`)),
+      long?null:el("p",{class:"bad"},"✗ Hacela un poco más larga."),
+      holder,el("p",{class:"mute"},info(x.b))]);
+    grammar(t,holder)};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  box.append(el("p",{class:"q"},`Escribí una oración en ${x.ten} con “${x.b}” y “${x.e[0]}”.`),el("p",{class:"mute"},`${x.b}: ${v[3]}. ${x.e[0]}: ${x.e[1]}.`),
+    inp,el("button",{onclick:()=>{f.hidden=!f.hidden}},"Ver las formas del verbo"),f,priv());
+  foot.append(el("button",{class:"main",onclick:go},"Comprobar"))}
+
+window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}
+  if(!S)home([...document.querySelectorAll("details[open]")].map(d=>d.dataset.p))};
+home();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+</body>
+</html>

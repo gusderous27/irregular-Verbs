@@ -1,7 +1,7 @@
 /* Login con Google y progreso sincronizado. La clave "publishable" es pública por diseño; los datos los protege RLS. */
 (function(){
   const URL_SB="https://ojslewybmcayfmvuhqsc.supabase.co", KEY_SB="sb_publishable_JmENOILK3rOPz9-0IqcA1A_1or2An5-";
-  const K={verbos:"verbos-familia-v1",perfect:"have-been-v1",oraciones:"oraciones-v1"}, OWNER="ingles-owner";
+  const K={verbos:"verbos-familia-v1",perfect:"have-been-v1",oraciones:"oraciones-v1",prep:"prep-v1"}, OWNER="ingles-owner";
   const box=document.getElementById("cuenta");
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const say=t=>{const s=document.getElementById("estado");if(s)s.textContent=t};
@@ -9,9 +9,10 @@
   const sb=window.supabase.createClient(URL_SB,KEY_SB);
   let user=null, timer=null, chain=Promise.resolve(true);
 
-  function merge(a,b){const out={verbos:{...a.verbos},perfect:{...a.perfect},oraciones:{...a.oraciones,...b.oraciones}};
+  function merge(a,b){const out={verbos:{...a.verbos},perfect:{...a.perfect},prep:{...a.prep},oraciones:{...a.oraciones,...b.oraciones}};
     for(const[k,v]of Object.entries(b.verbos||{}))if(!out.verbos[k]||(v.t||0)>(out.verbos[k].t||0))out.verbos[k]=v;
     for(const[k,v]of Object.entries(b.perfect||{}))out.perfect[k]=Math.max(v,out.perfect[k]||0);
+    for(const[k,v]of Object.entries(b.prep||{}))out.prep[k]=Math.max(v,out.prep[k]||0);
     return out}
   const local=()=>Object.fromEntries(Object.entries(K).map(([n,k])=>[n,read(k)]));
   async function doSync(){
