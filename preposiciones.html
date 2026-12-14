@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>In, on, at</title>
+<title>Preposiciones (in, on, at)</title>
 <style>
 :root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e;--pin:#c2185b;--pon:#6a3fb0;--pat:#2b62b0;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;--pin:#ff7aa8;--pon:#b99bff;--pat:#7fb0ff;color-scheme:dark}}
@@ -196,7 +196,7 @@ const ACTS=[
 function home(open=[]){S=null;
   app.replaceChildren(
     el("a",{href:"index.html"},"← Menú"),
-    el("h1",{},"In, on, at"),
+    el("h1",{},"Preposiciones (in, on, at)"),
     el("div",{class:"card"},el("p",{},el("b",{},"in: "),"períodos largos y lugares delimitados."),el("p",{},el("b",{},"on: "),"días, fechas y pisos."),el("p",{},el("b",{},"at: "),"horas, festivos, night, noon, midnight y lugares como work o home.")),
     el("p",{class:"mute"},"Tocá cada preposición para ver todos los casos con ejemplos."),
     ...GUIDE.map(([p,sub,rows])=>{const d=el("details",{class:"guide "+p,"data-p":p},

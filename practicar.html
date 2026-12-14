@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hacé tus oraciones</title>
+<title>Verbos en oraciones</title>
 <style>
 :root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}}
@@ -36,7 +36,7 @@ const top_=()=>el("a",{href:"index.html"},"← Menú");
 const done=()=>{try{return JSON.parse(localStorage.getItem("oraciones-v1"))||{}}catch(e){return{}}};
 function mark(v){try{localStorage.setItem("oraciones-v1",JSON.stringify({...done(),[v]:1}))}catch(e){}window.cuenta?.push()}
 let atHome=true;window.onSync=()=>{if(atHome)home()};
-function home(){atHome=true;app.replaceChildren(top_(),el("h1",{},"Hacé tus oraciones"),el("p",{class:"mute"},`Verbos practicados: ${Object.keys(done()).length} de ${V.length}`),
+function home(){atHome=true;app.replaceChildren(top_(),el("h1",{},"Verbos en oraciones"),el("p",{class:"mute"},`Verbos practicados: ${Object.keys(done()).length} de ${V.length}`),
   el("button",{class:"main",onclick:()=>place()},"Ubicá la forma"),
   el("p",{class:"mute"},"Mové do, does, did o done a la oración que corresponde."),
   el("button",{class:"main",onclick:()=>create()},"Escribí las tuyas"),
