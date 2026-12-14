@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inglés técnico EHS · English Gym</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css?v=9">
+<style>
+.stack{display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.qc{padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.qt{font:700 26px/1.2 var(--fd);text-align:center;text-transform:none;margin:0;word-break:break-word}
+.qs{font:600 20px/1.4 var(--fb);text-align:center;margin:0}
+.qm{color:var(--muted);font-size:14px;text-align:center;margin:0}
+.opt{text-align:center;width:100%}
+.opt.ok{background:var(--primary-s);border-color:var(--ok,#3FA34D);box-shadow:inset 0 0 0 1px var(--ok,#3FA34D);font-weight:700}
+.opt.no{border-color:var(--c1);box-shadow:inset 0 0 0 1px var(--c1)}
+.fb{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14.5px;line-height:1.4}
+.fb b{display:block;margin-bottom:2px}
+.inp{width:100%;font-size:20px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:center}
+.ins{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wl .w{padding:10px 14px}
+.wl b{font-size:17px}.wl .e{color:var(--primary-d)}
+.wl small{display:block;color:var(--muted);margin-top:2px}
+.tiles.fams .tile .ic{font-size:26px;line-height:1}
+.big{text-align:center;font:700 44px/1 var(--fd)}
+.rl{padding:20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="ehs-data.js?v=9"></script>
+<script src="idioma.js?v=9"></script>
+<script src="marco.js?v=9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js?v=9"></script>
+<script>
+(function(){
+const KEY="ehs-v1",N=8,app=document.getElementById("app");
+const ACTS=[["sig","Significado","Elegí qué significa la palabra","🎯"],["ctx","Usar en contexto","Completá la oración con el término correcto","🧩"],["esc","Escribí el término","Del español al inglés, escribiendo","⌨️"]];
+let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let C=null,A=null,S=null,view="home";
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"");
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const pct=c=>Math.round(ACTS.reduce((s,a)=>s+Math.min(best[c.id+":"+a[0]]||0,N),0)/(ACTS.length*N)*100);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push()}
+const salir=fn=>el("button",{class:"salir",type:"button",onclick:fn},"Cambiar de ejercicio");
+const total=EHS.reduce((s,c)=>s+c.words.length,0);
+
+window.atras=()=>{if(view==="act"||view==="list"){cat(C);return true}if(view==="cat"){home();return true}};
+window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
+
+function home(){view="home";C=A=S=null;
+  app.replaceChildren(el("h1",{},"Inglés técnico (EHS)"),
+    el("p",{class:"mute"},`${total} términos de seguridad, salud y ambiente en ${EHS.length} categorías. Elegí un tema para estudiar.`),
+    el("div",{class:"tiles fams"},...EHS.map(c=>{const p=pct(c),fill=el("i");fill.style.width=p+"%";
+      return el("button",{class:"tile",type:"button",onclick:()=>cat(c)},el("span",{class:"ic","aria-hidden":"true"},c.icon),el("b",{},c.name),el("span",{},`${c.words.length} términos · ${p}%`),el("div",{class:"bar"},fill))})));
+  scrollTo(0,0)}
+
+function cat(c){view="cat";C=c;A=S=null;
+  app.replaceChildren(el("h1",{},c.name),el("p",{class:"mute"},c.desc),
+    el("button",{class:"main",type:"button",onclick:()=>list(c)},"📖 Ver el vocabulario"),
+    el("h2",{style:"font-size:17px;margin:4px 0 0"},"Actividades"),
+    el("div",{class:"tiles"},...ACTS.map(([id,n,d,ic])=>{const b=best[c.id+":"+id];
+      return el("button",{class:"tile",type:"button",onclick:()=>start(id)},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},n),el("span",{},d+(b!=null?` · mejor: ${b} de ${N}`:"")))})),
+    el("button",{class:"salir",type:"button",onclick:home},"Volver a las categorías"));
+  scrollTo(0,0)}
+
+function list(c){view="list";
+  app.replaceChildren(el("h2",{class:"ejt"},c.name+": Vocabulario"),el("p",{class:"qm"},"Leelo primero y después practicá."),
+    el("div",{class:"wl"},...c.words.map(w=>el("div",{class:"card w"},el("b",{},w[0]),el("span",{class:"e"}," · "+w[1]),el("small",{},w[2])))),
+    el("button",{class:"salir",type:"button",onclick:()=>cat(c)},"Volver a las actividades"));
+  scrollTo(0,0)}
+
+function start(id){A=id;view="act";
+  const ws=mix(C.words).slice(0,N);
+  S={id,q:ws,n:0,good:0};card();scrollTo(0,0)}
+
+function head(){const nm=ACTS.find(a=>a[0]===A)[1];return[el("h2",{class:"ejt"},C.name+": "+nm),el("p",{class:"ejn"},`Ejercicio ${S.n+1} de ${S.q.length}`)]}
+function others(w,i,k){return mix(C.words.filter(x=>x!==w)).slice(0,3).concat([w])}
+function end(){const g=S.good,k=C.id+":"+A;if(!(best[k]>=g))best[k]=g;save();
+  const id=A;
+  app.replaceChildren(el("h2",{class:"ejt"},C.name+": "+ACTS.find(a=>a[0]===id)[1]),
+    el("div",{class:"card rl"},el("div",{class:"big"},`${g} de ${S.q.length}`),el("p",{class:"qm"},g>=7?"Excelente. Ya manejás estos términos.":g>=5?"Bien. Repasá el vocabulario y probá otra ronda.":"Mirá el vocabulario de nuevo y volvé a intentar.")),
+    el("button",{class:"main",type:"button",onclick:()=>start(id)},"Otra ronda"),
+    el("button",{class:"main",type:"button",onclick:()=>list(C)},"Ver vocabulario"),
+    el("button",{class:"salir",type:"button",onclick:()=>cat(C)},"Cambiar de ejercicio"));
+  scrollTo(0,0)}
+
+function card(){const w=S.q[S.n];if(!w){end();return}
+  const foot=el("div",{class:"col"}),fb=el("div",{class:"fb",role:"status"});fb.hidden=true;
+  const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;card();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
+  const show=(ok,msg)=>{if(ok)S.good++;fb.replaceChildren(el("b",{},ok?"Correcto":"Todavía no"),msg);fb.hidden=false;foot.replaceChildren(next())};
+  let box;
+  if(A==="sig"||A==="ctx"){
+    const opts=mix(others(w)),btns=[];
+    const pick=(o,b)=>{btns.forEach(x=>x.disabled=true);btns.forEach((x,i)=>{if(opts[i]===w)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+      show(o===w,A==="sig"?el("span",{},`${w[0]} = ${w[1]}. `,w[2]):el("span",{},`${w[0]} (${w[1]}). `,w[2]))};
+    opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pick(o,b)},A==="sig"?o[1]:o[0]);btns.push(b)});
+    box=el("div",{class:"card qc"},A==="sig"?el("p",{class:"qm"},"¿Qué significa?"):el("p",{class:"qm"},"Completá la oración"),
+      A==="sig"?el("p",{class:"qt"},w[0]):el("p",{class:"qs"},w[3].replace(new RegExp(w[0].replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&"),"i"),"_____")),
+      el("div",{class:"col"},...btns));
+  }else{
+    const inp=el("input",{class:"inp",type:"text",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Tu respuesta",placeholder:"Escribilo en inglés"});
+    const words=w[0].split(/\s+/).length,go=()=>{const t=inp.value.trim();if(!t)return;
+      const a=norm(t),b=norm(w[0]);inp.readOnly=true;
+      const exact=a===b,near=!exact&&b.length>=6&&lev(a,b)===1;
+      show(exact||near,exact?el("span",{},w[2]):el("span",{},near?`Casi. Se escribe “${w[0]}”. `:`Era “${w[0]}”. `,w[2]));
+      foot.querySelector(".main")&&foot.querySelector(".main").focus()};
+    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!inp.readOnly)go()}};
+    foot.append(el("button",{class:"main",type:"button",onclick:go},"Comprobar"));
+    box=el("div",{class:"card qc"},el("p",{class:"qm"},"¿Cómo se dice en inglés?"),el("p",{class:"qt"},w[1]),el("p",{class:"qm"},"Pista: "+w[2]),inp,
+      el("p",{class:"ins"},words>1?`${words} palabras, ${w[0].replace(/[^A-Za-z]/g,"").length} letras`:`1 palabra, ${w[0].replace(/[^A-Za-z]/g,"").length} letras`));
+    setTimeout(()=>inp.focus(),0);
+  }
+  app.replaceChildren(...head(),box,fb,foot,salir(()=>cat(C)))}
+home();
+})();
+</script>
+</body>
+</html>
