@@ -5,97 +5,135 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuenta · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 <main>
-  <h1>Cuenta</h1>
-  <div id="cuenta" class="acc"><div><small>Cargando…</small></div></div>
-
-  <section class="card perfil" id="perfil" hidden>
-    <div class="phead">
-      <div class="avatar" id="avatar" aria-hidden="true">👤</div>
-      <div class="pinfo"><b id="pnombre">Tu perfil</b><small id="ppais">Todavía no completaste tus datos.</small></div>
-      <button type="button" id="pedit" class="btn">Editar</button>
+  <details class="acord" id="sec-cuenta" open>
+    <summary><span class="ai" aria-hidden="true">👤</span><span data-i="c.cuenta">Mi cuenta</span></summary>
+    <div class="cuerpo">
+      <div id="vinvitado" hidden>
+        <b data-i="c.invitado">Modo invitado</b>
+        <p class="mute" style="margin:4px 0 12px;font-size:14px" data-i="c.invitado.d">Tu progreso se guarda solo en este dispositivo.</p>
+        <button type="button" class="btn-guardar" id="bentrar" data-i="c.entrar">Entrar con Google</button>
+      </div>
+      <div id="vuser" hidden>
+        <div class="quien"><div class="avatar" id="avatar" aria-hidden="true">👤</div>
+          <div class="q2"><b id="pnombre"></b><small id="pmail"></small><small id="ppais"></small></div></div>
+        <div class="fotos"><button type="button" class="tint" id="fsel" data-i="c.cambiarFoto">Cambiar foto</button><button type="button" class="rojo" id="fquit" data-i="c.quitar">Quitar</button><input type="file" id="ffile" accept="image/*" hidden></div>
+        <form class="camp" id="pform" autocomplete="off">
+          <div class="dos">
+            <div class="camp"><label for="f-nombre" data-i="c.nombre">Nombre</label><input id="f-nombre" maxlength="60" autocomplete="given-name"></div>
+            <div class="camp"><label for="f-apellido" data-i="c.apellido">Apellido</label><input id="f-apellido" maxlength="60" autocomplete="family-name"></div>
+          </div>
+          <label for="f-pais" data-i="c.pais">País</label><select id="f-pais"></select>
+          <label for="f-mail" data-i="c.correo">Correo</label><input id="f-mail" readonly>
+          <span class="nota" data-i="c.correo.nota">El correo es tu identificación y no se puede cambiar.</span>
+          <button type="submit" class="btn-guardar" data-i="c.guardar">Guardar</button>
+          <small class="mute" id="estado" role="status"></small>
+        </form>
+        <div class="centro"><button type="button" id="bsalir" data-i="c.salir">Cerrar sesión</button></div>
+      </div>
     </div>
-    <form id="pform" hidden autocomplete="off">
-      <label for="f-nombre">Nombre</label><input id="f-nombre" maxlength="60" autocomplete="given-name">
-      <label for="f-apellido">Apellido</label><input id="f-apellido" maxlength="60" autocomplete="family-name">
-      <label for="f-pais">País</label><select id="f-pais"><option value="">Elegí tu país</option><option>Argentina</option><option>Bolivia</option><option>Brasil</option><option>Chile</option><option>Colombia</option><option>Costa Rica</option><option>Cuba</option><option>Ecuador</option><option>El Salvador</option><option>España</option><option>Estados Unidos</option><option>Guatemala</option><option>Honduras</option><option>México</option><option>Nicaragua</option><option>Panamá</option><option>Paraguay</option><option>Perú</option><option>Puerto Rico</option><option>República Dominicana</option><option>Uruguay</option><option>Venezuela</option><option>Alemania</option><option>Canadá</option><option>China</option><option>Corea del Sur</option><option>Egipto</option><option>Francia</option><option>India</option><option>Indonesia</option><option>Irlanda</option><option>Italia</option><option>Japón</option><option>Marruecos</option><option>Nigeria</option><option>Países Bajos</option><option>Polonia</option><option>Portugal</option><option>Reino Unido</option><option>Rusia</option><option>Sudáfrica</option><option>Suiza</option><option>Turquía</option><option>Ucrania</option><option>Otro</option></select>
-      <label>Foto de perfil</label>
-      <div class="fotorow"><div class="avatar chico" id="favatar" aria-hidden="true">👤</div>
-        <button type="button" id="fsel">Elegir foto</button><button type="button" id="fquit" class="txt">Quitar</button>
-        <input type="file" id="ffile" accept="image/*" hidden></div>
-      <div class="row2"><button type="submit" class="main">Guardar</button><button type="button" id="fcan">Cancelar</button></div>
-      <small class="mute" id="pmsg" role="status"></small>
-    </form>
+  </details>
+
+  <details class="acord" id="sec-prog">
+    <summary><span class="ai" aria-hidden="true">📊</span><span data-i="c.progreso">Mi progreso</span></summary>
+    <div class="cuerpo"><div id="prog"></div><p class="cred" style="margin:10px 0 0" data-i="c.p.nota">Verbos: cuántos ya tenés afianzados. Ejercicios: tu mejor puntaje en cada actividad.</p></div>
+  </details>
+
+  <details class="acord pref" id="sec-pref">
+    <summary><span class="ai" aria-hidden="true">⚙️</span><span data-i="c.prefs">Preferencias</span></summary>
+    <div class="cuerpo">
+      <div class="fila2"><div><b data-i="c.tema">Tema de pantalla</b><small data-i="c.tema.d">Claro por defecto</small></div><button type="button" id="btema"></button></div>
+      <h3 data-i="c.idioma">Idioma de la aplicación</h3>
+      <div class="sub" data-i="c.idioma.d">Elegí el idioma de la app</div>
+      <select id="sidioma" aria-label="Idioma"></select>
+      <p class="cred" id="ptnota" hidden style="margin:6px 0 0" data-i="c.pt.nota"></p>
+      <div class="baja" id="borrar" hidden>
+        <button type="button" id="bdel" class="lnk" data-i="c.baja">Eliminar mi cuenta</button>
+        <p data-i="c.baja.d">Borra tu progreso y tu perfil de English Gym de forma permanente.</p>
+        <div id="bconf" hidden class="conf">
+          <p data-i="c.baja.conf"></p>
+          <div class="row2"><button type="button" id="bsi" class="peligro" data-i="c.baja.si">Sí, eliminar</button><button type="button" id="bno" data-i="c.baja.no">Cancelar</button></div>
+          <small class="mute" id="bmsg" role="status"></small>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <p class="cred" id="lt"></p>
+
+  <section class="card pie">
+    <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <span class="iso" id="pielogo" aria-hidden="true"></span>
+    <b>English Gym</b><small data-i="slogan">Un poco cada día</small>
+    <small class="c" data-i="c.pie">© 2026 English Gym</small>
   </section>
-
-  <section id="invitado" class="card" hidden style="padding:14px 16px"><b>Perfil</b><p class="mute" style="margin:4px 0 0;font-size:14px">Entrá con Google para completar tu nombre, país y foto.</p></section>
-
-  <h2 style="margin:6px 0 0">Tu progreso</h2>
-  <div class="card" style="padding:6px 16px 14px" id="prog"></div>
-  <p class="cred">Verbos: cuántos ya tenés afianzados. Ejercicios: tu mejor puntaje en cada actividad.</p>
-  <p class="cred">Las correcciones de oraciones usan <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>: el texto que escribís para corregir se envía a su servicio. Tu progreso se guarda en este dispositivo y, si entraste con Google, también en tu cuenta. Tu perfil solo lo ves vos.</p>
-
-  <div id="borrar" hidden style="text-align:center;margin-top:10px">
-    <button type="button" id="bdel" class="sutil">Eliminar mi cuenta</button>
-    <div id="bconf" hidden class="conf">
-      <p>Se borran tu progreso y tu perfil de English Gym. Tu cuenta de Google no se modifica. No se puede deshacer.</p>
-      <div class="row2"><button type="button" id="bsi" class="peligro">Sí, eliminar</button><button type="button" id="bno">Cancelar</button></div>
-      <small class="mute" id="bmsg" role="status"></small>
-    </div>
-  </div>
 </main>
-<script src="marco.js"></script>
+<script src="idioma.js?v=4"></script>
+<script src="marco.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js"></script>
+<script src="cuenta.js?v=4"></script>
 <script>
 (function(){
-  const $=id=>document.getElementById(id);
+  const $=id=>document.getElementById(id), T=I18N.t;
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+  $("pielogo").innerHTML=window.marco?window.marco.LOGO:"";
+  $("lt").innerHTML=T("c.lt",{a:'<a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>'});
+  /* ---- tema ---- */
+  const pintaTema=()=>{$("btema").textContent=window.marco.esOscuro()?T("tema.aClaro"):T("tema.aOscuro")};
+  $("btema").onclick=()=>window.marco.toggleTema();document.addEventListener("tema",pintaTema);pintaTema();
+  /* ---- idioma ---- */
+  $("sidioma").replaceChildren(...I18N.langs.map(([c,n])=>{const o=document.createElement("option");o.value=c;o.textContent=n;if(c===I18N.lang)o.selected=true;return o}));
+  $("sidioma").onchange=e=>I18N.set(e.target.value);
+  $("ptnota").hidden=I18N.lang!=="pt";
   /* ---- progreso en porcentaje ---- */
   const MAX={perfect:{elegir:8,armar:8,escribir:8,ordenar:8,error:8},prep:{elegir:8,traducir:8,armar:8,escribir:5,verbo:8,libre:5}};
   const pctBest=(best,max)=>{const t=Object.values(max).reduce((a,b)=>a+b,0);return Math.round(Object.entries(max).reduce((a,[k,n])=>a+Math.min(best[k]||0,n),0)/t*100)};
   function draw(){
     const v=Object.values(rd("verbos-familia-v1")).filter(x=>x.box>=3).length;
-    const rows=[["Irregular Verbs",Math.round(v/76*100),"--c1"],["Present Perfect",pctBest(rd("have-been-v1"),MAX.perfect),"--c5"],
-      ["Verbos en oraciones",Math.round(Math.min(Object.keys(rd("oraciones-v1")).length,105)/105*100),"--c4"],["Preposiciones (in, on, at)",pctBest(rd("prep-v1"),MAX.prep),"--c7"]];
+    const rows=[[T("p.verbos"),Math.round(v/76*100),"--c1"],[T("p.perfect"),pctBest(rd("have-been-v1"),MAX.perfect),"--c5"],
+      [T("p.oraciones"),Math.round(Math.min(Object.keys(rd("oraciones-v1")).length,105)/105*100),"--c4"],[T("p.prep"),pctBest(rd("prep-v1"),MAX.prep),"--c7"]];
     $("prog").replaceChildren(...rows.map(([n,p,c])=>{const d=document.createElement("div");d.className="pr";d.style.setProperty("--tc","var("+c+")");
       const t=document.createElement("div");t.className="pt";const a=document.createElement("b");a.textContent=n;const b=document.createElement("span");b.textContent=p+"%";t.append(a,b);
       const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=p+"%";bar.append(i);d.append(t,bar);return d}))}
   draw();window.onSync=draw;
+  /* ---- países (nombres en el idioma elegido) ---- */
+  const CODES="AR BO BR CL CO CR CU EC SV ES US GT HN MX NI PA PY PE PR DO UY VE AO MZ CV PT DE CA CN KR EG FR IN ID IE IT JP MA NG NL PL GB RU ZA CH TR UA AU NZ SE NO DK FI BE AT GR IL SA AE PH VN TH".split(" ");
+  let dn=null;try{dn=new Intl.DisplayNames([I18N.lang],{type:"region"})}catch(e){}
+  const nombrePais=c=>c==="XX"?T("c.otro"):((dn&&c.length===2&&dn.of(c))||c);
+  const lista=CODES.map(c=>[c,nombrePais(c)]).sort((a,b)=>a[1].localeCompare(b[1],I18N.lang));
+  const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
+  $("f-pais").replaceChildren(opt("",T("c.elegirPais")),...lista.map(([c,n])=>opt(c,n)),opt("XX",T("c.otro")));
   /* ---- perfil ---- */
   let P={},foto=null;
-  const setAv=(el,f,ini)=>{el.replaceChildren();if(f){const i=document.createElement("img");i.src=f;i.alt="";el.append(i)}else el.textContent=ini||"👤"};
-  const nombreDe=u=>[P.nombre,P.apellido].filter(Boolean).join(" ")||u?.user_metadata?.full_name||"Tu perfil";
-  function showPerfil(u){
-    $("pnombre").textContent=nombreDe(u);$("ppais").textContent=P.pais||"Todavía no elegiste tu país.";
-    const ini=(P.nombre||u?.user_metadata?.full_name||u?.email||"").trim().charAt(0).toUpperCase();setAv($("avatar"),P.foto,ini)}
+  const setAv=(f,ini)=>{const a=$("avatar");a.replaceChildren();if(f){const i=document.createElement("img");i.src=f;i.alt="";a.append(i)}else a.textContent=ini||"👤"};
   function resize(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
     im.onload=()=>{const S=160,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),m=Math.min(im.width,im.height);
       g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};
     im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
   window.cuenta.ready.then(async u=>{
-    if(!u){$("invitado").hidden=false;return}
-    $("perfil").hidden=false;$("borrar").hidden=false;
+    if(!u){$("vinvitado").hidden=false;$("bentrar").onclick=()=>window.cuenta.login();return}
+    $("vuser").hidden=false;$("borrar").hidden=false;
     try{P=await window.cuenta.perfil()}catch(e){P={}}
-    showPerfil(u);
-    $("pedit").onclick=()=>{$("f-nombre").value=P.nombre||"";$("f-apellido").value=P.apellido||"";$("f-pais").value=P.pais||"";foto=P.foto||null;
-      setAv($("favatar"),foto);$("pmsg").textContent="";$("pform").hidden=false;$("pedit").hidden=true;$("f-nombre").focus()};
-    const cerrar=()=>{$("pform").hidden=true;$("pedit").hidden=false};
-    $("fcan").onclick=cerrar;
+    const meta=u.user_metadata||{};
+    const show=()=>{const nom=[P.nombre,P.apellido].filter(Boolean).join(" ")||meta.full_name||T("c.sinNombre");
+      $("pnombre").textContent=nom;$("pmail").textContent=u.email||"";$("ppais").textContent=P.pais?nombrePais(P.pais):T("c.sinPais");
+      setAv(P.foto,(P.nombre||meta.full_name||u.email||"").trim().charAt(0).toUpperCase())};
+    $("f-nombre").value=P.nombre||"";$("f-apellido").value=P.apellido||"";$("f-pais").value=P.pais||"";$("f-mail").value=u.email||"";foto=P.foto||null;show();
     $("fsel").onclick=()=>$("ffile").click();
-    $("fquit").onclick=()=>{foto=null;setAv($("favatar"),null)};
+    $("fquit").onclick=()=>{foto=null;setAv(null,(P.nombre||meta.full_name||u.email||"").trim().charAt(0).toUpperCase())};
     $("ffile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-      try{foto=await resize(f);setAv($("favatar"),foto)}catch(x){$("pmsg").textContent="No se pudo leer esa imagen."}};
+      try{foto=await resize(f);setAv(foto)}catch(x){$("estado").textContent=T("c.errImg")}};
     $("pform").onsubmit=async e=>{e.preventDefault();const n={nombre:$("f-nombre").value.trim(),apellido:$("f-apellido").value.trim(),pais:$("f-pais").value,foto};
-      $("pmsg").textContent="Guardando…";
-      try{await window.cuenta.guardarPerfil(n);P=n;showPerfil(u);cerrar()}catch(x){$("pmsg").textContent="No se pudo guardar. Probá de nuevo."}};
+      $("estado").textContent=T("c.guardando");
+      try{await window.cuenta.guardarPerfil(n);P=n;show();$("estado").textContent=T("c.guardado")}catch(x){$("estado").textContent=T("c.errGuardar")}};
+    $("bsalir").onclick=()=>window.cuenta.logout();
     $("bdel").onclick=()=>{$("bconf").hidden=false;$("bdel").hidden=true};
     $("bno").onclick=()=>{$("bconf").hidden=true;$("bdel").hidden=false;$("bmsg").textContent=""};
-    $("bsi").onclick=async()=>{$("bsi").disabled=true;$("bmsg").textContent="Eliminando…";
-      try{await window.cuenta.eliminar()}catch(x){$("bsi").disabled=false;$("bmsg").textContent="No se pudo eliminar. Probá de nuevo."}};
+    $("bsi").onclick=async()=>{$("bsi").disabled=true;$("bmsg").textContent=T("c.baja.ing");
+      try{await window.cuenta.eliminar()}catch(x){$("bsi").disabled=false;$("bmsg").textContent=T("c.baja.err")}};
   });
 })();
 </script>
