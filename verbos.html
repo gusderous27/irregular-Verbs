@@ -37,7 +37,7 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--on);
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 <main id="app"></main>
 <script>
 const FAM=[
@@ -107,9 +107,9 @@ function card(){
   actions.append(el("button",{class:"main",onclick:reveal},"Comprobar"));
   a.onkeydown=e=>{if(e.key==="Enter")b.focus()};b.onkeydown=e=>{if(e.key==="Enter"&&!b.readOnly){e.preventDefault();reveal()}};
   app.replaceChildren(
-    el("div",{class:"row"},el("button",{onclick:home},"Salir"),el("p",{class:"mute"},`${S.done} de ${S.total} · ${FAM[v.f].name}`)),
+    el("p",{class:"ejn"},`Verbo ${Math.min(S.done+1,S.total)} de ${S.total} · ${FAM[v.f].name}`),
     el("div",{class:"card"},el("div",{},el("div",{class:"verb"},v.b),el("p",{class:"mute"},v.es)),s1,s2),
-    actions);
+    actions,el("button",{class:"salir",onclick:home},"Cambiar de ejercicio"));
   a.focus();
 }
 function lista(){S=null;L=true;window.adelante=null;
@@ -124,9 +124,9 @@ function lista(){S=null;L=true;window.adelante=null;
   app.replaceChildren(el("h1",{},"Lista de verbos"),el("p",{class:"mute"},`Los ${ALL.length} verbos irregulares: presente (forma base), pasado y participio.`),q,tab);scrollTo(0,0)}
 home();
 </script>
-<script src="idioma.js?v=4"></script>
-<script src="marco.js?v=4"></script>
+<script src="idioma.js?v=5"></script>
+<script src="marco.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=4"></script>
+<script src="cuenta.js?v=5"></script>
 </body>
 </html>

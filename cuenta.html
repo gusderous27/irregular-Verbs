@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuenta · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <main>
@@ -46,10 +46,12 @@
     <summary><span class="ai" aria-hidden="true">⚙️</span><span data-i="c.prefs">Preferencias</span></summary>
     <div class="cuerpo">
       <div class="fila2"><div><b data-i="c.tema">Tema de pantalla</b><small data-i="c.tema.d">Claro por defecto</small></div><button type="button" id="btema"></button></div>
+      <div id="bidioma">
       <h3 data-i="c.idioma">Idioma de la aplicación</h3>
       <div class="sub" data-i="c.idioma.d">Elegí el idioma de la app</div>
       <select id="sidioma" aria-label="Idioma"></select>
       <p class="cred" id="ptnota" hidden style="margin:6px 0 0" data-i="c.pt.nota"></p>
+      </div>
       <div class="baja" id="borrar" hidden>
         <button type="button" id="bdel" class="lnk" data-i="c.baja">Eliminar mi cuenta</button>
         <p data-i="c.baja.d">Borra tu progreso y tu perfil de English Gym de forma permanente.</p>
@@ -71,10 +73,10 @@
     <small class="c" data-i="c.pie">© 2026 English Gym</small>
   </section>
 </main>
-<script src="idioma.js?v=4"></script>
-<script src="marco.js?v=4"></script>
+<script src="idioma.js?v=5"></script>
+<script src="marco.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=4"></script>
+<script src="cuenta.js?v=5"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id), T=I18N.t;
@@ -87,7 +89,7 @@
   /* ---- idioma ---- */
   $("sidioma").replaceChildren(...I18N.langs.map(([c,n])=>{const o=document.createElement("option");o.value=c;o.textContent=n;if(c===I18N.lang)o.selected=true;return o}));
   $("sidioma").onchange=e=>I18N.set(e.target.value);
-  $("ptnota").hidden=I18N.lang!=="pt";
+  $("bidioma").hidden=I18N.langs.length<2;
   /* ---- progreso en porcentaje ---- */
   const MAX={perfect:{elegir:8,armar:8,escribir:8,ordenar:8,error:8},prep:{elegir:8,traducir:8,armar:8,escribir:5,verbo:8,libre:5}};
   const pctBest=(best,max)=>{const t=Object.values(max).reduce((a,b)=>a+b,0);return Math.round(Object.entries(max).reduce((a,[k,n])=>a+Math.min(best[k]||0,n),0)/t*100)};

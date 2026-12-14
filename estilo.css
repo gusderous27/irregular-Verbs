@@ -63,6 +63,7 @@ button.nb:active{color:var(--primary-d)}
 button,input,textarea{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px;cursor:pointer;font-weight:500}
 button:hover:not(:disabled){border-color:var(--primary)}
+button.main{align-self:center;display:block;margin-inline:auto;min-width:210px;padding:9px 26px;min-height:42px}
 button.main,.btn.prim{background:var(--primary);border-color:var(--primary);color:var(--on);font-weight:700}
 button.main:hover:not(:disabled){background:var(--primary-d);border-color:var(--primary-d)}
 button[aria-pressed="true"],.seg button[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);background:var(--primary-s);font-weight:700}
@@ -120,7 +121,7 @@ button.tile:hover:not(:disabled){border-color:var(--line);border-left-color:var(
 /* avisos */
 .ib{position:relative}
 .ib .dot{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--c1);color:#fff;font:700 11px/17px var(--fb);text-align:center}
-.npanel{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(100% - 2px);width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px rgba(16,32,46,.18);padding:10px;display:flex;flex-direction:column;gap:6px;z-index:30}
+.npanel{position:absolute;right:12px;top:calc(100% + 6px);width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px rgba(16,32,46,.18);padding:10px;display:flex;flex-direction:column;gap:6px;z-index:30}
 .npanel .nt{font:700 15px/1 var(--fd);text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:4px 6px}
 .nit{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
 a.nit:hover{background:var(--primary-s)}
@@ -186,3 +187,14 @@ button.peligro:hover:not(:disabled){background:var(--bad);border-color:var(--bad
 
 .tiles.fams{grid-template-columns:1fr 1fr;gap:10px}.tiles.fams .tile{padding:14px 12px 14px 14px}.tiles.fams .tile b{font-size:18px}.tiles.fams .tile span{font-size:12.5px}
 .tile .bar{margin-top:auto}
+
+/* pantallas de ejercicio */
+.ejn{text-align:center;font:700 15px/1.2 var(--fd);text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+button.salir{align-self:center;background:none;border:0;min-height:36px;padding:6px 12px;color:var(--muted);font-size:14px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+button.salir:hover:not(:disabled){color:var(--primary);border:0}
+.vt{text-align:center;font-size:30px!important;line-height:1.1}
+.vs{text-align:center;color:var(--muted);font-size:14px}
+.nit .nq{margin-left:auto;background:none;border:0;min-height:0;padding:0 4px;font-size:20px;line-height:1;color:var(--muted);cursor:pointer}
+.nit .nq:hover{color:var(--c1);border:0}
+.npanel .nb2{align-self:center;background:none;border:0;min-height:32px;padding:4px 10px;color:var(--muted);font-size:13px;text-decoration:underline}
+.npanel .nv{text-align:center;color:var(--muted);font-size:14px;padding:8px}

@@ -36,26 +36,40 @@
     const p=rd("verbos-familia-v1"),v=Object.values(p);
     const due=v.filter(x=>x.due<=hoyN()).length,afi=v.filter(x=>x.box>=3).length;
     return{practicoHoy,racha:n,due,afi}}
+  /* avisos: cada uno tiene un id; "visto" apaga el numerito, la cruz lo quita por hoy */
+  const KA="ingles-avisos-v1";
+  const rdA=()=>{const o=rd(KA),d=hoyN();return o.d===d?{d,visto:o.visto||[],quitado:o.quitado||[]}:{d,visto:[],quitado:[]}};
+  const wrA=o=>{try{localStorage.setItem(KA,JSON.stringify(o))}catch(e){}};
   function avisos(){const e=estado(),L=[];
-    if(!e.practicoHoy)L.push(["⏰",T("n.hoy"),"menu.html"]);
-    if(e.racha>=2)L.push(["🔥",T("n.rachaN",{n:e.racha}),null]);
-    else if(e.racha===1&&e.practicoHoy)L.push(["🔥",T("n.racha1"),null]);
-    else if(e.racha>=1&&!e.practicoHoy)L.push(["🔥",T("n.rachaRiesgo",{n:e.racha}),null]);
-    else L.push(["🌱",T("n.racha0"),null]);
-    if(e.due>0)L.push(["🔁",e.due===1?T("n.repasar1"):T("n.repasarN",{n:e.due}),"verbos.html"]);
-    else if(e.afi>0)L.push(["✅",T("n.alDia"),null]);
-    if(e.afi>0)L.push(["🏅",T("n.afianzados",{n:e.afi,p:Math.round(e.afi/76*100)}),null]);
-    return{L,n:(e.practicoHoy?0:1)+(e.due>0?1:0)}}
+    if(!e.practicoHoy)L.push(["hoy","⏰",T("n.hoy"),"menu.html",1]);
+    if(e.racha>=2)L.push(["racha","🔥",T("n.rachaN",{n:e.racha}),null,0]);
+    else if(e.racha===1&&e.practicoHoy)L.push(["racha","🔥",T("n.racha1"),null,0]);
+    else if(e.racha>=1&&!e.practicoHoy)L.push(["racha","🔥",T("n.rachaRiesgo",{n:e.racha}),null,0]);
+    else L.push(["racha","🌱",T("n.racha0"),null,0]);
+    if(e.due>0)L.push(["due:"+e.due,"🔁",e.due===1?T("n.repasar1"):T("n.repasarN",{n:e.due}),"verbos.html",1]);
+    else if(e.afi>0)L.push(["aldia","✅",T("n.alDia"),null,0]);
+    if(e.afi>0)L.push(["afi:"+e.afi,"🏅",T("n.afianzados",{n:e.afi,p:Math.round(e.afi/76*100)}),null,0]);
+    const o=rdA();return{L:L.filter(x=>!o.quitado.includes(x[0])),o}}
   const panel=h("div","npanel");panel.hidden=true;panel.setAttribute("role","region");panel.setAttribute("aria-label",T("avisos"));
-  function badge(){const n=avisos().n;dot.textContent=n;dot.hidden=!n}
-  function abrir(){const{L}=avisos();panel.replaceChildren(h("b","nt",T("avisos")),...L.map(([ic,tx,href])=>{
-      const r=h(href?"a":"div","nit");const i=h("span","ni");i.textContent=ic;const s=h("span","nx");s.textContent=tx;r.append(i,s);if(href)r.href=href;return r}));
+  function badge(){const{L,o}=avisos();const n=L.filter(x=>x[4]&&!o.visto.includes(x[0])).length;dot.textContent=n;dot.hidden=!n}
+  function abrir(){const{L,o}=avisos();
+    const items=L.map(([id,ic,tx,href])=>{
+      const r=h("div","nit");const i=h("span","ni");i.textContent=ic;
+      const s=h(href?"a":"span","nx");s.textContent=tx;if(href)s.href=href;
+      const q=h("button","nq");q.type="button";q.textContent="×";q.setAttribute("aria-label",T("n.cerrar"));
+      q.onclick=ev=>{ev.stopPropagation();const p=rdA();p.quitado.push(id);wrA(p);abrir();badge()};
+      r.append(i,s,q);return r});
+    const vacio=h("p","nv");vacio.textContent=T("avisos.vacio");
+    const borrar=h("button","nb2");borrar.type="button";borrar.textContent=T("n.borrar");
+    borrar.onclick=ev=>{ev.stopPropagation();const p=rdA();p.quitado=L.map(x=>x[0]).concat(p.quitado);wrA(p);abrir();badge()};
+    panel.replaceChildren(h("b","nt",T("avisos")),...(items.length?items:[vacio]),...(items.length?[borrar]:[]));
+    o.visto=L.map(x=>x[0]);wrA(o);badge();
     panel.hidden=false;bell.setAttribute("aria-expanded","true")}
   function cerrar(){panel.hidden=true;bell.setAttribute("aria-expanded","false")}
   bell.onclick=e=>{e.stopPropagation();panel.hidden?abrir():cerrar()};
   document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target))cerrar()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
-  head.append(panel);badge();window.addEventListener("pageshow",badge);
+  hrow.append(panel);badge();window.addEventListener("pageshow",badge);
 
   /* atrás y adelante: primero responde la pantalla (actividad -> inicio de la sección), después el historial */
   const ref=document.referrer.split(/[?#]/)[0];
