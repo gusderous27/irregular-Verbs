@@ -116,3 +116,25 @@ button.tile:hover:not(:disabled){border-color:var(--line);border-left-color:var(
 
 [hidden]{display:none!important}
 .acciones{display:flex;flex-direction:column;gap:14px}
+
+/* cuenta */
+.perfil{padding:14px 16px}
+.phead{display:flex;align-items:center;gap:12px}
+.pinfo{flex:1;min-width:0}.pinfo b{display:block;overflow-wrap:anywhere;font-size:17px}.pinfo small{color:var(--muted)}
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;background:var(--primary-s);color:var(--primary-d);display:grid;place-items:center;font:700 26px/1 var(--fd);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}.avatar.chico{width:48px;height:48px;font-size:20px}
+#pform{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+#pform label{font-size:13px;color:var(--muted);margin-top:6px}
+#pform input,#pform select{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.fotorow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row2{display:flex;gap:10px;margin-top:10px}.row2>*{flex:1}
+button.txt{background:none;border:0;min-height:0;color:var(--muted);text-decoration:underline;padding:8px 4px}
+.pr{margin-top:14px}.pt{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.pt span{font:700 18px/1 var(--fd);color:var(--ink)}
+.pr .bar{height:8px;border-radius:4px}.pr .bar i{background:var(--tc);border-radius:4px}
+button.sutil{background:none;border:0;min-height:0;padding:10px;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer;font-weight:400}
+button.sutil:hover:not(:disabled){border:0;color:var(--bad)}
+.conf{margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
+.conf p{margin:0 0 4px;font-size:14px}
+button.peligro{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+button.peligro:hover:not(:disabled){background:var(--bad);border-color:var(--bad)}
+.bar{overflow:hidden}.bar i{display:block;height:100%}

@@ -9,10 +9,6 @@
 </head>
 <body>
 <main>
-  <div class="card stats" id="stats">
-    <div><b id="n1">0</b><small>verbos afianzados</small></div>
-    <div><b id="n2">0</b><small>para repasar hoy</small></div>
-  </div>
   <h2 style="margin:6px 0 0">¿Qué querés practicar hoy?</h2>
   <div class="tiles">
     <a class="tile" href="verbos.html" style="--tc:var(--c1)"><span class="ic" aria-hidden="true">🔤</span><b>Irregular Verbs</b><span>76 verbos por familias, con repaso espaciado</span></a>
@@ -24,13 +20,5 @@
 <script src="marco.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
-<script>
-(function(){
-  const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-  function stats(){let p={};try{p=JSON.parse(localStorage.getItem("verbos-familia-v1"))||{}}catch(e){}
-    const v=Object.values(p);n1.textContent=v.filter(x=>x.box>=3).length;n2.textContent=v.filter(x=>x.due<=day()).length}
-  stats();window.onSync=stats;
-})();
-</script>
 </body>
 </html>

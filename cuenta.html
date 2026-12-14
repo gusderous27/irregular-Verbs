@@ -11,21 +11,92 @@
 <main>
   <h1>Cuenta</h1>
   <div id="cuenta" class="acc"><div><small>Cargando…</small></div></div>
+
+  <section class="card perfil" id="perfil" hidden>
+    <div class="phead">
+      <div class="avatar" id="avatar" aria-hidden="true">👤</div>
+      <div class="pinfo"><b id="pnombre">Tu perfil</b><small id="ppais">Todavía no completaste tus datos.</small></div>
+      <button type="button" id="pedit" class="btn">Editar</button>
+    </div>
+    <form id="pform" hidden autocomplete="off">
+      <label for="f-nombre">Nombre</label><input id="f-nombre" maxlength="60" autocomplete="given-name">
+      <label for="f-apellido">Apellido</label><input id="f-apellido" maxlength="60" autocomplete="family-name">
+      <label for="f-pais">País</label><select id="f-pais"><option value="">Elegí tu país</option><option>Argentina</option><option>Bolivia</option><option>Brasil</option><option>Chile</option><option>Colombia</option><option>Costa Rica</option><option>Cuba</option><option>Ecuador</option><option>El Salvador</option><option>España</option><option>Estados Unidos</option><option>Guatemala</option><option>Honduras</option><option>México</option><option>Nicaragua</option><option>Panamá</option><option>Paraguay</option><option>Perú</option><option>Puerto Rico</option><option>República Dominicana</option><option>Uruguay</option><option>Venezuela</option><option>Alemania</option><option>Canadá</option><option>China</option><option>Corea del Sur</option><option>Egipto</option><option>Francia</option><option>India</option><option>Indonesia</option><option>Irlanda</option><option>Italia</option><option>Japón</option><option>Marruecos</option><option>Nigeria</option><option>Países Bajos</option><option>Polonia</option><option>Portugal</option><option>Reino Unido</option><option>Rusia</option><option>Sudáfrica</option><option>Suiza</option><option>Turquía</option><option>Ucrania</option><option>Otro</option></select>
+      <label>Foto de perfil</label>
+      <div class="fotorow"><div class="avatar chico" id="favatar" aria-hidden="true">👤</div>
+        <button type="button" id="fsel">Elegir foto</button><button type="button" id="fquit" class="txt">Quitar</button>
+        <input type="file" id="ffile" accept="image/*" hidden></div>
+      <div class="row2"><button type="submit" class="main">Guardar</button><button type="button" id="fcan">Cancelar</button></div>
+      <small class="mute" id="pmsg" role="status"></small>
+    </form>
+  </section>
+
+  <section id="invitado" class="card" hidden style="padding:14px 16px"><b>Perfil</b><p class="mute" style="margin:4px 0 0;font-size:14px">Entrá con Google para completar tu nombre, país y foto.</p></section>
+
   <h2 style="margin:6px 0 0">Tu progreso</h2>
-  <div class="card" style="padding:4px 0" id="prog"></div>
-  <p class="cred">Las correcciones de oraciones usan <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>: el texto que escribís para corregir se envía a su servicio. Tu progreso se guarda en este dispositivo y, si entraste con Google, también en tu cuenta.</p>
+  <div class="card" style="padding:6px 16px 14px" id="prog"></div>
+  <p class="cred">Verbos: cuántos ya tenés afianzados. Ejercicios: tu mejor puntaje en cada actividad.</p>
+  <p class="cred">Las correcciones de oraciones usan <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>: el texto que escribís para corregir se envía a su servicio. Tu progreso se guarda en este dispositivo y, si entraste con Google, también en tu cuenta. Tu perfil solo lo ves vos.</p>
+
+  <div id="borrar" hidden style="text-align:center;margin-top:10px">
+    <button type="button" id="bdel" class="sutil">Eliminar mi cuenta</button>
+    <div id="bconf" hidden class="conf">
+      <p>Se borran tu progreso y tu perfil de English Gym. Tu cuenta de Google no se modifica. No se puede deshacer.</p>
+      <div class="row2"><button type="button" id="bsi" class="peligro">Sí, eliminar</button><button type="button" id="bno">Cancelar</button></div>
+      <small class="mute" id="bmsg" role="status"></small>
+    </div>
+  </div>
 </main>
 <script src="marco.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
 <script>
 (function(){
+  const $=id=>document.getElementById(id);
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+  /* ---- progreso en porcentaje ---- */
+  const MAX={perfect:{elegir:8,armar:8,escribir:8,ordenar:8,error:8},prep:{elegir:8,traducir:8,armar:8,escribir:5,verbo:8,libre:5}};
+  const pctBest=(best,max)=>{const t=Object.values(max).reduce((a,b)=>a+b,0);return Math.round(Object.entries(max).reduce((a,[k,n])=>a+Math.min(best[k]||0,n),0)/t*100)};
   function draw(){
-    const v=Object.values(rd("verbos-familia-v1")),pf=Object.keys(rd("have-been-v1")).length,or=Object.keys(rd("oraciones-v1")).length,pr=Object.keys(rd("prep-v1")).length;
-    const rows=[["Irregular Verbs",v.filter(x=>x.box>=3).length+" de 76 afianzados"],["Present Perfect",pf+" de 5 actividades jugadas"],["Verbos en oraciones",or+" de 105 verbos practicados"],["Preposiciones (in, on, at)",pr+" de 6 actividades jugadas"]];
-    document.getElementById("prog").replaceChildren(...rows.map(([a,b])=>{const d=document.createElement("div");d.className="fila";const x=document.createElement("b");x.textContent=a;const y=document.createElement("span");y.textContent=b;d.append(x,y);return d}))}
+    const v=Object.values(rd("verbos-familia-v1")).filter(x=>x.box>=3).length;
+    const rows=[["Irregular Verbs",Math.round(v/76*100),"--c1"],["Present Perfect",pctBest(rd("have-been-v1"),MAX.perfect),"--c5"],
+      ["Verbos en oraciones",Math.round(Math.min(Object.keys(rd("oraciones-v1")).length,105)/105*100),"--c4"],["Preposiciones (in, on, at)",pctBest(rd("prep-v1"),MAX.prep),"--c7"]];
+    $("prog").replaceChildren(...rows.map(([n,p,c])=>{const d=document.createElement("div");d.className="pr";d.style.setProperty("--tc","var("+c+")");
+      const t=document.createElement("div");t.className="pt";const a=document.createElement("b");a.textContent=n;const b=document.createElement("span");b.textContent=p+"%";t.append(a,b);
+      const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=p+"%";bar.append(i);d.append(t,bar);return d}))}
   draw();window.onSync=draw;
+  /* ---- perfil ---- */
+  let P={},foto=null;
+  const setAv=(el,f,ini)=>{el.replaceChildren();if(f){const i=document.createElement("img");i.src=f;i.alt="";el.append(i)}else el.textContent=ini||"👤"};
+  const nombreDe=u=>[P.nombre,P.apellido].filter(Boolean).join(" ")||u?.user_metadata?.full_name||"Tu perfil";
+  function showPerfil(u){
+    $("pnombre").textContent=nombreDe(u);$("ppais").textContent=P.pais||"Todavía no elegiste tu país.";
+    const ini=(P.nombre||u?.user_metadata?.full_name||u?.email||"").trim().charAt(0).toUpperCase();setAv($("avatar"),P.foto,ini)}
+  function resize(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const S=160,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),m=Math.min(im.width,im.height);
+      g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
+  window.cuenta.ready.then(async u=>{
+    if(!u){$("invitado").hidden=false;return}
+    $("perfil").hidden=false;$("borrar").hidden=false;
+    try{P=await window.cuenta.perfil()}catch(e){P={}}
+    showPerfil(u);
+    $("pedit").onclick=()=>{$("f-nombre").value=P.nombre||"";$("f-apellido").value=P.apellido||"";$("f-pais").value=P.pais||"";foto=P.foto||null;
+      setAv($("favatar"),foto);$("pmsg").textContent="";$("pform").hidden=false;$("pedit").hidden=true;$("f-nombre").focus()};
+    const cerrar=()=>{$("pform").hidden=true;$("pedit").hidden=false};
+    $("fcan").onclick=cerrar;
+    $("fsel").onclick=()=>$("ffile").click();
+    $("fquit").onclick=()=>{foto=null;setAv($("favatar"),null)};
+    $("ffile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+      try{foto=await resize(f);setAv($("favatar"),foto)}catch(x){$("pmsg").textContent="No se pudo leer esa imagen."}};
+    $("pform").onsubmit=async e=>{e.preventDefault();const n={nombre:$("f-nombre").value.trim(),apellido:$("f-apellido").value.trim(),pais:$("f-pais").value,foto};
+      $("pmsg").textContent="Guardando…";
+      try{await window.cuenta.guardarPerfil(n);P=n;showPerfil(u);cerrar()}catch(x){$("pmsg").textContent="No se pudo guardar. Probá de nuevo."}};
+    $("bdel").onclick=()=>{$("bconf").hidden=false;$("bdel").hidden=true};
+    $("bno").onclick=()=>{$("bconf").hidden=true;$("bdel").hidden=false;$("bmsg").textContent=""};
+    $("bsi").onclick=async()=>{$("bsi").disabled=true;$("bmsg").textContent="Eliminando…";
+      try{await window.cuenta.eliminar()}catch(x){$("bsi").disabled=false;$("bmsg").textContent="No se pudo eliminar. Probá de nuevo."}};
+  });
 })();
 </script>
 </body>

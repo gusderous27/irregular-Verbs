@@ -16,6 +16,12 @@
     async login(){if(!sb){say("No se pudo cargar el inicio de sesión.");return}
       const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:base+"index.html"}});
       if(error)say("No se pudo iniciar sesión.")},
+    async perfil(){if(!sb||!user)return{};const{data,error}=await sb.from("eng_perfil").select("nombre,apellido,pais,foto").eq("user_id",user.id).maybeSingle();if(error)throw error;return data||{}},
+    async guardarPerfil(p){const r=await sb.from("eng_perfil").upsert({user_id:user.id,nombre:p.nombre||null,apellido:p.apellido||null,pais:p.pais||null,foto:p.foto||null,actualizado:new Date().toISOString()});if(r.error)throw r.error},
+    async eliminar(){if(!user)return false;
+      const a=await sb.from("eng_progreso").delete().eq("user_id",user.id);if(a.error)throw a.error;
+      const b=await sb.from("eng_perfil").delete().eq("user_id",user.id);if(b.error)throw b.error;
+      clearTimeout(timer);user=null;await sb.auth.signOut({scope:"local"});clear();guest.del();inicio();return true},
     async logout(){if(user){if(!await sync())return;await sb.auth.signOut({scope:"local"});clear()}guest.del();inicio()}};
 
   if(!window.supabase){if(box)box.textContent="No se pudo cargar el inicio de sesión. Podés practicar igual.";done(null);return}
@@ -40,7 +46,7 @@
   function sync(){return chain=chain.then(doSync).then(ok=>{if(ok)say("Progreso guardado.");return ok}).catch(()=>{say("No se pudo guardar en tu cuenta. Queda en este equipo.");return false})}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&user)sync()});
 
-  const clear=()=>{try{Object.values(K).forEach(k=>localStorage.removeItem(k));localStorage.removeItem(OWNER)}catch(e){}};
+  function clear(){try{Object.values(K).forEach(k=>localStorage.removeItem(k));localStorage.removeItem(OWNER)}catch(e){}}
   function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
   function draw(){if(!box)return;
     const info=el("div"),st=el("small",null,user?"":"Tu progreso se guarda solo en este dispositivo.");st.id="estado";
