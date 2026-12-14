@@ -3,7 +3,7 @@
   const D={
     es:{
       slogan:"Un poco cada día",
-      "nav.inicio":"Inicio","nav.atras":"Atrás","nav.adelante":"Adelante","nav.cuenta":"Cuenta",
+      "nav.inicio":"Inicio","nav.atras":"Atrás","nav.traducir":"Traducir","nav.cuenta":"Cuenta",
       "tema.claro":"Cambiar a tema claro","tema.oscuro":"Cambiar a tema oscuro","tema.aClaro":"Cambiar a claro","tema.aOscuro":"Cambiar a oscuro",
       "avisos":"Avisos","n.cerrar":"Quitar aviso","n.borrar":"Borrar todos","avisos.vacio":"Sin avisos por ahora.","avisos.ir":"Ir a practicar",
       "n.racha0":"Todavía no empezaste tu racha. Con 5 minutos alcanza.",
@@ -14,7 +14,7 @@
       "n.repasar1":"Tenés 1 verbo para repasar hoy.","n.repasarN":"Tenés {n} verbos para repasar hoy.","n.alDia":"No tenés repasos pendientes.",
       "n.afianzados":"Afianzaste {n} de 98 verbos irregulares ({p}%).",
       "menu.titulo":"¿Qué querés practicar hoy?",
-      "menu.verbos":"Irregular Verbs","menu.verbos.d":"98 verbos por familias, con repaso espaciado",
+      "menu.trad.d":"Español ⇄ Inglés · escribí cualquier palabra o frase","menu.trad.ph":"Traducí lo que quieras…","menu.verbos":"Irregular Verbs","menu.verbos.d":"98 verbos por familias, con repaso espaciado",
       "menu.perfect":"Present Perfect","menu.perfect.d":"Simple y continuous: cinco actividades",
       "menu.oraciones":"Verbos en oraciones","menu.oraciones.d":"Presente, pasado y participio de cualquier verbo, regular o irregular",
       "menu.prep":"Preposiciones (in, on, at)","menu.prep.d":"Cuándo va cada una, con explicaciones y seis actividades",

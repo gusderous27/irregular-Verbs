@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Translate · English Gym</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css?v=8">
+<style>
+.dir{display:flex;align-items:center;gap:10px}
+.dir .lg{flex:1;text-align:center;border:1px solid var(--line);border-radius:999px;padding:12px;background:var(--card);font-weight:600}
+.dir .sw{flex:0 0 auto;min-height:44px;width:44px;padding:0;border-radius:50%;font-size:20px}
+.box{border-radius:24px;padding:16px;background:var(--soft);border:1px solid var(--line)}
+.box textarea{width:100%;min-height:110px;resize:vertical;background:transparent;border:0;font:700 22px/1.3 var(--fb);color:var(--ink);outline:none;padding:0}
+.res{border-radius:24px;padding:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.res small{color:var(--muted)}
+.res .t{font:700 22px/1.3 var(--fb);color:var(--ink);word-break:break-word;min-height:30px}
+.pie2{color:var(--muted);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <h2 class="ejt">Translate</h2>
+  <div class="dir"><div class="lg" id="de">Español</div><button type="button" class="sw" id="sw" aria-label="Invertir idiomas">⇄</button><div class="lg" id="a">Inglés</div></div>
+  <div class="box"><textarea id="q" maxlength="450" placeholder="Escribí lo que quieras traducir" aria-label="Texto a traducir" autocomplete="off" spellcheck="false"></textarea></div>
+  <button type="button" class="main" id="go">Traducir</button>
+  <div class="res" id="res" hidden><small id="rl"></small><div class="t" id="rt" role="status"></div><button type="button" id="cp" style="align-self:flex-start;min-height:36px">Copiar</button></div>
+  <p class="pie2" id="msg"></p>
+  <p class="pie2">Tu texto se envía al servicio MyMemory para traducirlo. No escribas datos personales. <a href="https://mymemory.translated.net" target="_blank" rel="noopener">Traducción: MyMemory</a></p>
+</main>
+<script src="idioma.js?v=8"></script>
+<script src="marco.js?v=8"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js?v=8"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let src="es";const NAME={es:"Español",en:"Inglés"};
+  function paint(){const dst=src==="es"?"en":"es";$("de").textContent=NAME[src];$("a").textContent=NAME[dst]}
+  $("sw").onclick=()=>{src=src==="es"?"en":"es";const r=$("rt").textContent;if(!$("res").hidden&&r){$("q").value=r}$("res").hidden=true;$("msg").textContent="";paint()};
+  async function traducir(){
+    const q=$("q").value.trim();if(!q){$("msg").textContent="Escribí algo para traducir.";return}
+    const dst=src==="es"?"en":"es";$("msg").textContent="Traduciendo…";$("go").disabled=true;
+    try{
+      const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q)+"&langpair="+src+"|"+dst);
+      const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;
+      if(!r.ok||String(j.responseStatus)!=="200"||!t||/MYMEMORY WARNING|INVALID/i.test(t))throw new Error(j&&j.responseDetails||r.status);
+      $("rl").textContent=NAME[dst];$("rt").textContent=t;$("res").hidden=false;$("msg").textContent="";
+    }catch(e){$("msg").textContent="No se pudo traducir ahora. Puede que se haya alcanzado el límite diario del servicio gratis. Probá de nuevo más tarde."}
+    $("go").disabled=false}
+  $("go").onclick=traducir;
+  $("q").onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();traducir()}};
+  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("rt").textContent);$("cp").textContent="Copiado"}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents($("rt"));s.removeAllRanges();s.addRange(r)}setTimeout(()=>$("cp").textContent="Copiar",1500)};
+  paint();
+})();
+</script>
+</body>
+</html>
