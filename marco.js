@@ -86,7 +86,7 @@
   const row=h("div","nrow");
   const link=(href,ic,k)=>{const a=h("a","nb",'<span class="i" aria-hidden="true">'+ic+'</span><span class="t">'+T(k)+"</span>");a.href=href;
     if(href===here||(href==="menu.html"&&here!=="cuenta.html"&&here!=="translate.html"))a.setAttribute("aria-current","page");return a};
-  const btn=(ic,k,fn)=>{const b=h("button","nb",'<span class="i" aria-hidden="true">'+ic+'</span><span class="t">'+T(k)+"</span>");b.type="button";b.onclick=fn;return b};
+  const btn=(ic,k,fn)=>{const b=h("button","nb",'<span class="i ar" aria-hidden="true">'+ic+'</span><span class="t">'+T(k)+"</span>");b.type="button";b.onclick=fn;return b};
   row.append(link("menu.html","🏠","nav.inicio"),btn("←","nav.atras",atras),link("translate.html","🌐","nav.traducir"),link("cuenta.html","👤","nav.cuenta"));
   nav.append(row);
   body.prepend(head);body.append(nav);
