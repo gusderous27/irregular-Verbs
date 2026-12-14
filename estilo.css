@@ -198,3 +198,5 @@ button.salir:hover:not(:disabled){color:var(--primary);border:0}
 .nit .nq:hover{color:var(--c1);border:0}
 .npanel .nb2{align-self:center;background:none;border:0;min-height:32px;padding:4px 10px;color:var(--muted);font-size:13px;text-decoration:underline}
 .npanel .nv{text-align:center;color:var(--muted);font-size:14px;padding:8px}
+.ejt{text-align:center;font:700 22px/1.15 var(--fd)!important;text-transform:uppercase;letter-spacing:.5px;color:var(--ink);margin:0}
+.ejt+.ejn{margin-top:-6px}
