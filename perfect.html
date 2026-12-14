@@ -3,16 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html{color-scheme:light}body{margin:0}</style>
+<style></style>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
 <title>Have Been o No</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* columna de celular: guía arriba, actividades, tarjeta de ejercicio */
-:root{--bg:#eef2f6;--card:#fff;--fg:#14233a;--mute:#566479;--line:#d3dce6;--accent:#c2480c;--on:#fff;--ok:#17724a;--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1726;--card:#17233a;--fg:#e8eef7;--mute:#9dabc2;--line:#2b3a56;--accent:#ff8a4c;--on:#14100d;--ok:#5fd39b;--bad:#ff8f86;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:16px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
 main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -33,6 +31,7 @@ input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .line{min-height:52px;border-bottom:2px dashed var(--line);padding-bottom:8px}
 </style>
+<link rel="stylesheet" href="estilo.css">
 <main id="app"></main>
 <script>
 /* pre | pista | post | aux | verbo conjugado | base | tipo | español | por qué */
@@ -91,7 +90,6 @@ const full=x=>{const v=verb(x),q=/^(have|has) /i.test(x.aux)&&x.post.endsWith("?
 const sentence=x=>el("p",{class:"q"},`${x.pre} ______ (${x.hint})${/^[.?]/.test(x.post)?"":" "}${x.post}`);
 
 function home(){S=null;app.replaceChildren(
-  el("a",{href:"index.html",class:"mute"},"← Menú"),
 el("h1",{},"Have Been o No"),
   el("div",{class:"card"},
     el("h2",{},"Simple: have / has + participio"),el("p",{},"Importa el resultado: cuánto, cuántas veces, ya está hecho."),el("p",{class:"mute"},"I've read three chapters."),
@@ -137,6 +135,7 @@ function card(){
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(!S)home()};
 home();
 </script>
+<script src="marco.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
 </body>
