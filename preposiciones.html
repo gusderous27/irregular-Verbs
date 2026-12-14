@@ -193,6 +193,7 @@ const ACTS=[
 ["verbo","Verbo y preposición","Conjugá el verbo y elegí la preposición",8],
 ["libre","Escribí las tuyas","Te toca un verbo y una expresión de tiempo o lugar",5]];
 
+window.atras=()=>{if(S){home();return true}};
 function home(open=[]){S=null;
   app.replaceChildren(
     el("h1",{},"Preposiciones (in, on, at)"),

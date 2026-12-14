@@ -89,6 +89,7 @@ const full=x=>{const v=verb(x),q=/^(have|has) /i.test(x.aux)&&x.post.endsWith("?
   return s.charAt(0).toUpperCase()+s.slice(1)};
 const sentence=x=>el("p",{class:"q"},`${x.pre} ______ (${x.hint})${/^[.?]/.test(x.post)?"":" "}${x.post}`);
 
+window.atras=()=>{if(S){home();return true}};
 function home(){S=null;app.replaceChildren(
 el("h1",{},"Have Been o No"),
   el("div",{class:"card"},

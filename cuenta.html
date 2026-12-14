@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuenta · Mi práctica de inglés</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <h1>Cuenta</h1>
+  <div id="cuenta" class="acc"><div><small>Cargando…</small></div></div>
+  <h2 style="margin:6px 0 0">Tu progreso</h2>
+  <div class="card" style="padding:4px 0" id="prog"></div>
+  <p class="cred">Las correcciones de oraciones usan <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>: el texto que escribís para corregir se envía a su servicio. Tu progreso se guarda en este dispositivo y, si entraste con Google, también en tu cuenta.</p>
+</main>
+<script src="marco.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script>
+(function(){
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+  function draw(){
+    const v=Object.values(rd("verbos-familia-v1")),pf=Object.keys(rd("have-been-v1")).length,or=Object.keys(rd("oraciones-v1")).length,pr=Object.keys(rd("prep-v1")).length;
+    const rows=[["Irregular Verbs",v.filter(x=>x.box>=3).length+" de 76 afianzados"],["Present Perfect",pf+" de 5 actividades jugadas"],["Verbos en oraciones",or+" de 105 verbos practicados"],["Preposiciones (in, on, at)",pr+" de 6 actividades jugadas"]];
+    document.getElementById("prog").replaceChildren(...rows.map(([a,b])=>{const d=document.createElement("div");d.className="fila";const x=document.createElement("b");x.textContent=a;const y=document.createElement("span");y.textContent=b;d.append(x,y);return d}))}
+  draw();window.onSync=draw;
+})();
+</script>
+</body>
+</html>

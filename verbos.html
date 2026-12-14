@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Verbos en Familia</title>
+<title>Irregular Verbs</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 
@@ -27,8 +27,12 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--on);
 .verb{font-size:44px;overflow-wrap:anywhere}
 .slot{border-top:1px dashed var(--line);padding-top:10px}.slot small{color:var(--mute);display:block}
 .form{font-size:28px;min-height:40px}
-.slot input{width:100%;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:20px}
+.slot input{margin-top:8px;width:100%;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:20px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
+.tabla{padding:6px 12px;text-align:left;gap:0}.tabla table{width:100%;border-collapse:collapse}
+.tabla th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);text-align:left;padding:8px 6px}
+.tabla td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.tabla td small{display:block;font-size:12.5px}
+#buscar{width:100%;padding:12px;font-size:16px}
 </style>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
@@ -51,33 +55,33 @@ const FAM=[
 ].map(([name,s],f)=>({name,f,verbs:s.split(";").map(x=>{const[b,p,pp,es]=x.split("|");return{b,p,pp,es,f}})}));
 const ALL=FAM.flatMap(f=>f.verbs), ORDER=[2,0,1,3,4,5,6,7,8,9,10], GAP=[1,3,7,14,30];
 const KEY="verbos-familia-v1";
-let prog={}, mode="voz", S=null;
-try{prog=JSON.parse(localStorage.getItem(KEY))||{};mode=localStorage.getItem(KEY+"m")||"voz"}catch(e){}
+let prog={}, S=null, L=false;
+try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const app=document.getElementById("app");
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const due=()=>ALL.filter(v=>prog[v.b]&&prog[v.b].due<=day());
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null));return e}
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}window.cuenta?.push()}
-window.onSync=()=>{try{prog=JSON.parse(localStorage.getItem(KEY))||prog}catch(e){}if(!S)home()};
-function home(){S=null;
+window.onSync=()=>{try{prog=JSON.parse(localStorage.getItem(KEY))||prog}catch(e){}if(!S&&!L)home()};
+window.atras=()=>{if(S||L){home();return true}};
+function home(){S=null;L=false;
   const d=due(), next=ORDER.map(i=>FAM[i]).find(f=>f.verbs.some(v=>!prog[v.b]));
   const learned=ALL.filter(v=>prog[v.b]&&prog[v.b].box>=3).length;
-  const seg=(m,t)=>el("button",{"aria-pressed":mode===m,onclick:()=>{mode=m;try{localStorage.setItem(KEY+"m",m)}catch(e){}home()}},t);
-  app.replaceChildren(
-el("h1",{},"Verbos en Familia"),
+  app.replaceChildren(...[
+el("h1",{},"Irregular Verbs"),
     el("p",{class:"mute"},`${learned} de ${ALL.length} verbos afianzados`),
-    el("div",{class:"row seg"},seg("voz","Decir en voz alta"),seg("escribir","Escribir")),
     d.length?el("button",{class:"main",onclick:()=>start(d)},`Repasar lo de hoy (${d.length})`):null,
     next?el("button",{class:d.length?"":"main",onclick:()=>start(next.verbs)},`Familia nueva: ${next.name}`):null,
     !d.length&&!next?el("p",{},"Hoy no queda nada pendiente. Podés practicar cualquier familia."):null,
     el("button",{onclick:()=>start(ALL)},"Mezcla de los 76"),
+    el("button",{onclick:lista},"📖 Ver la lista de los 76 verbos"),
     el("h2",{},"Familias"),
     ...ORDER.map(i=>{const f=FAM[i],pts=f.verbs.reduce((a,v)=>a+Math.min(prog[v.b]?.box||0,3),0),pct=Math.round(pts/(f.verbs.length*3)*100);
       const fill=el("i");fill.style.width=pct+"%";
       return el("button",{class:"fam",onclick:()=>start(f.verbs)},el("span",{},el("b",{},f.name),el("small",{class:"mute"},`${f.verbs.length} verbos · ${pct}%`)),el("div",{class:"bar"},fill))}),
     el("p",{class:"mute"},"Un verbo queda afianzado cuando lo acertás en tres repasos programados. Vuelve a los 1, 3, 7, 14 y 30 días. Si fallás, vuelve mañana.")
-  );
+  ].filter(x=>x!=null));
 }
 function start(list){const q=[...list];for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
   S={q,total:q.length,done:0,missed:new Set()};card();scrollTo(0,0)}
@@ -85,8 +89,6 @@ function grade(v,good){const r=prog[v.b];
   if(!good){S.missed.add(v.b);prog[v.b]={box:0,due:day(1),t:Date.now()};S.q.splice(Math.min(3,S.q.length),0,v)}
   else{S.done++;if(!S.missed.has(v.b)&&(!r||r.due<=day())){const box=Math.min((r?.box||0)+1,5);prog[v.b]={box,due:day(GAP[box-1]),t:Date.now()}}}
   save();card()}
-const SAY={read:"read, red, red",tear:"tare, tore, torn"};
-function speak(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[v.b]||`${v.b}, ${v.p.replace("/"," or ")}, ${v.pp.replace("/"," or ")}`);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}
 const norm=s=>s.toLowerCase().trim().replace(/\s+/g," ");
 const match=(typed,ans)=>{const parts=norm(typed).split(/\s*(?:\/|,|\bor\b)\s*/).filter(Boolean);return parts.length>0&&parts.every(p=>ans.split("/").includes(p))};
 
@@ -95,26 +97,31 @@ function card(){
   if(!v){app.replaceChildren(el("div",{class:"card"},el("h1",{},"Sesión terminada"),el("p",{},`${S.total-S.missed.size} de ${S.total} a la primera.`),
     el("p",{class:"mute"},S.missed.size?"Para repasar mañana: "+[...S.missed].join(", "):"Sin errores.")),
     el("button",{class:"main",onclick:home},"Volver al inicio"));return}
-  const write=mode==="escribir";
-  const mk=(label,id)=>{const box=write?el("input",{id,autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":label}):el("div",{class:"form"},"· · ·");return[el("div",{class:"slot"},el("small",{},label),box),box]};
+  const mk=(label,id)=>{const box=el("input",{id,autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":label});return[el("div",{class:"slot"},el("small",{},label),box),box]};
   const[s1,a]=mk("Pasado","past"),[s2,b]=mk("Participio","part");
   const actions=el("div",{class:"row"});
-  const listen=()=>"speechSynthesis"in window?el("button",{onclick:()=>speak(v)},"Escuchar"):null;
   function reveal(){
-    if(!write){a.textContent=v.p;b.textContent=v.pp;
-      actions.replaceChildren(el("button",{class:"bad",onclick:()=>grade(v,false)},"Fallé"),el("button",{class:"ok",onclick:()=>grade(v,true)},"La sabía"));
-    }else{const r1=match(a.value,v.p),r2=match(b.value,v.pp);
-      [[a,r1,v.p],[b,r2,v.pp]].forEach(([inp,ok,ans])=>{inp.readOnly=true;inp.after(el("div",{class:"form "+(ok?"ok":"bad")},(ok?"✓ ":"✗ ")+ans))});
-      const nx=el("button",{class:"main",onclick:()=>grade(v,r1&&r2)},"Siguiente");actions.replaceChildren(nx);nx.focus()}
-    const l=listen();if(l)actions.prepend(l)}
-  const go=el("button",{class:"main",onclick:reveal},write?"Comprobar":"Mostrar respuesta");actions.append(go);
-  if(write){a.onkeydown=e=>{if(e.key==="Enter")b.focus()};b.onkeydown=e=>{if(e.key==="Enter"&&!b.readOnly){e.preventDefault();reveal()}}}
+    const r1=match(a.value,v.p),r2=match(b.value,v.pp);
+    [[a,r1,v.p],[b,r2,v.pp]].forEach(([inp,ok,ans])=>{inp.readOnly=true;inp.after(el("div",{class:"form "+(ok?"ok":"bad")},(ok?"✓ ":"✗ ")+ans))});
+    const nx=el("button",{class:"main",onclick:()=>grade(v,r1&&r2)},"Siguiente");actions.replaceChildren(nx);nx.focus()}
+  actions.append(el("button",{class:"main",onclick:reveal},"Comprobar"));
+  a.onkeydown=e=>{if(e.key==="Enter")b.focus()};b.onkeydown=e=>{if(e.key==="Enter"&&!b.readOnly){e.preventDefault();reveal()}};
   app.replaceChildren(
     el("div",{class:"row"},el("button",{onclick:home},"Salir"),el("p",{class:"mute"},`${S.done} de ${S.total} · ${FAM[v.f].name}`)),
     el("div",{class:"card"},el("div",{},el("div",{class:"verb"},v.b),el("p",{class:"mute"},v.es)),s1,s2),
     actions);
-  if(write)a.focus();
+  a.focus();
 }
+function lista(){S=null;L=true;
+  const q=el("input",{id:"buscar",type:"search",placeholder:"Buscar un verbo o su traducción",autocomplete:"off",autocapitalize:"none","aria-label":"Buscar"});
+  const tab=el("div",{class:"card tabla"});
+  const sorted=[...ALL].sort((x,y)=>x.b.localeCompare(y.b));
+  const draw=()=>{const t=norm(q.value);const rows=sorted.filter(v=>!t||v.b.includes(t)||v.es.toLowerCase().includes(t));
+    const table=el("table",{},el("thead",{},el("tr",{},el("th",{},"Presente"),el("th",{},"Pasado"),el("th",{},"Participio"))),
+      el("tbody",{},...rows.map(v=>el("tr",{},el("td",{},el("b",{},v.b),el("small",{class:"mute"},v.es)),el("td",{},v.p),el("td",{},v.pp)))));
+    tab.replaceChildren(rows.length?table:el("p",{class:"mute"},"No hay verbos que coincidan."))};
+  q.oninput=draw;draw();
+  app.replaceChildren(el("h1",{},"Lista de verbos"),el("p",{class:"mute"},`Los ${ALL.length} verbos irregulares: presente (forma base), pasado y participio.`),q,tab);scrollTo(0,0)}
 home();
 </script>
 <script src="marco.js"></script>

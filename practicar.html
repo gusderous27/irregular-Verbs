@@ -34,6 +34,7 @@ const NAMES=["Presente (I, you, we, they)","Presente (he, she, it)","Pasado","Pa
 
 const done=()=>{try{return JSON.parse(localStorage.getItem("oraciones-v1"))||{}}catch(e){return{}}};
 function mark(v){try{localStorage.setItem("oraciones-v1",JSON.stringify({...done(),[v]:1}))}catch(e){}window.cuenta?.push()}
+window.atras=()=>{if(!atHome){home();return true}};
 let atHome=true;window.onSync=()=>{if(atHome)home()};
 function home(){atHome=true;app.replaceChildren(el("h1",{},"Verbos en oraciones"),el("p",{class:"mute"},`Verbos practicados: ${Object.keys(done()).length} de ${V.length}`),
   el("button",{class:"main",onclick:()=>place()},"Ubicá la forma"),
