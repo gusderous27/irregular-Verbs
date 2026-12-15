@@ -14,7 +14,7 @@
       "n.repasar1":"Tenés 1 verbo para repasar hoy.","n.repasarN":"Tenés {n} verbos para repasar hoy.","n.alDia":"No tenés repasos pendientes.",
       "n.afianzados":"Afianzaste {n} de 98 verbos irregulares ({p}%).",
       "menu.titulo":"¿Qué querés practicar hoy?",
-      "menu.trad.d":"Español ⇄ Inglés · escribí cualquier palabra o frase","menu.trad.ph":"Traducí lo que quieras…","menu.ehs":"Inglés técnico (EHS)","menu.ehs.d":"Vocabulario de seguridad, salud y ambiente en 12 temas","p.ehs":"Inglés técnico (EHS)","menu.verbos":"Irregular Verbs","menu.verbos.d":"98 verbos por familias, con repaso espaciado",
+      "menu.trad.d":"Español ⇄ Inglés · escribí cualquier palabra o frase","menu.trad.ph":"Traducí lo que quieras…","menu.phr":"Phrasal Verbs","menu.phr.d":"122 phrasal verbs en 9 grupos, de los más usados a los específicos","p.phr":"Phrasal Verbs","menu.ehs":"Inglés técnico (EHS)","menu.ehs.d":"Vocabulario de seguridad, salud y ambiente en 12 temas","p.ehs":"Inglés técnico (EHS)","menu.verbos":"Irregular Verbs","menu.verbos.d":"98 verbos por familias, con repaso espaciado",
       "menu.perfect":"Present Perfect","menu.perfect.d":"Simple y continuous: cinco actividades",
       "menu.oraciones":"Verbos en oraciones","menu.oraciones.d":"Presente, pasado y participio de cualquier verbo, regular o irregular",
       "menu.prep":"Preposiciones (in, on, at)","menu.prep.d":"Cuándo va cada una, con explicaciones y seis actividades",
