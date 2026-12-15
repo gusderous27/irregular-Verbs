@@ -37,8 +37,9 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--on);
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
-<link rel="stylesheet" href="estilo.css?v=10">
+<link rel="stylesheet" href="estilo.css?v=11">
 <main id="app"></main>
+<script src="voz.js?v=11"></script>
 <script>
 const FAM=[
 ["No cambian","cost|cost|cost|costar;cut|cut|cut|cortar;hit|hit|hit|golpear;hurt|hurt|hurt|lastimar;let|let|let|dejar, permitir;put|put|put|poner;quit|quit|quit|dejar, abandonar;read|read|read|leer (el pasado suena “red”);shut|shut|shut|cerrar;spread|spread|spread|extender, propagar;upset|upset|upset|alterar, molestar"],
@@ -110,7 +111,7 @@ function card(){
   a.onkeydown=e=>{if(e.key==="Enter")b.focus()};b.onkeydown=e=>{if(e.key==="Enter"&&!b.readOnly){e.preventDefault();reveal()}};
   app.replaceChildren(
     el("h2",{class:"ejt"},"Irregular Verbs"),el("p",{class:"ejn"},`Verbo ${Math.min(S.done+1,S.total)} de ${S.total} · ${FAM[v.f].name}`),
-    el("div",{class:"card"},el("div",{},el("div",{class:"verb"},v.b),el("p",{class:"mute"},v.es)),s1,s2),
+    el("div",{class:"card"},el("div",{},el("div",{class:"vrow"},el("div",{class:"verb"},v.b),voz.btn(v.b,"Escuchar "+v.b)),el("p",{class:"mute"},v.es)),s1,s2),
     actions,el("button",{class:"salir",onclick:home},"Cambiar de ejercicio"));
   a.focus();
 }
@@ -120,15 +121,15 @@ function lista(){S=null;L=true;window.adelante=null;
   const sorted=[...ALL].sort((x,y)=>x.b.localeCompare(y.b));
   const draw=()=>{const t=norm(q.value);const rows=sorted.filter(v=>!t||v.b.includes(t)||v.es.toLowerCase().includes(t));
     const table=el("table",{},el("thead",{},el("tr",{},el("th",{},"Presente"),el("th",{},"Pasado"),el("th",{},"Participio"))),
-      el("tbody",{},...rows.map(v=>el("tr",{},el("td",{},el("b",{},v.b),el("small",{class:"mute"},v.es)),el("td",{},v.p),el("td",{},v.pp)))));
+      el("tbody",{},...rows.map(v=>el("tr",{},el("td",{},el("b",{},v.b),voz.btn([v.b,v.p,v.pp],"Escuchar "+v.b+", "+v.p+", "+v.pp),el("small",{class:"mute"},v.es)),el("td",{},v.p),el("td",{},v.pp)))));
     tab.replaceChildren(rows.length?table:el("p",{class:"mute"},"No hay verbos que coincidan."))};
   q.oninput=draw;draw();
   app.replaceChildren(el("h1",{},"Lista de verbos"),el("p",{class:"mute"},`Los ${ALL.length} verbos irregulares: presente (forma base), pasado y participio.`),q,tab);scrollTo(0,0)}
 home();
 </script>
-<script src="idioma.js?v=10"></script>
-<script src="marco.js?v=10"></script>
+<script src="idioma.js?v=11"></script>
+<script src="marco.js?v=11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=10"></script>
+<script src="cuenta.js?v=11"></script>
 </body>
 </html>

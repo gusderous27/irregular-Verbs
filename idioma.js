@@ -26,7 +26,7 @@
       "c.cambiarFoto":"Cambiar foto","c.quitar":"Quitar","c.nombre":"Nombre","c.apellido":"Apellido","c.pais":"País","c.elegirPais":"Elegí tu país","c.otro":"Otro","c.correo":"Correo",
       "c.correo.nota":"El correo es tu identificación y no se puede cambiar.","c.guardar":"Guardar","c.guardando":"Guardando…","c.guardado":"Perfil guardado.","c.errGuardar":"No se pudo guardar. Probá de nuevo.","c.errImg":"No se pudo leer esa imagen.",
       "c.sinNombre":"Tu perfil","c.sinPais":"Todavía no elegiste tu país.",
-      "c.tema":"Tema de pantalla","c.tema.d":"Claro por defecto","c.idioma":"Idioma de la aplicación","c.idioma.d":"Elegí el idioma de la app",
+      "c.tema":"Tema de pantalla","c.tema.d":"Claro por defecto","c.voz":"Voz para escuchar","c.voz.d":"Elegí la voz en inglés y la velocidad","c.vel.n":"Normal","c.vel.l":"Lenta","c.voz.p":"Probar","c.idioma":"Idioma de la aplicación","c.idioma.d":"Elegí el idioma de la app",
       "c.baja":"Eliminar mi cuenta","c.baja.d":"Borra tu progreso y tu perfil de English Gym de forma permanente.",
       "c.baja.conf":"Se borran tu progreso y tu perfil de English Gym. Tu cuenta de Google no se modifica. No se puede deshacer.",
       "c.baja.si":"Sí, eliminar","c.baja.no":"Cancelar","c.baja.ing":"Eliminando…","c.baja.err":"No se pudo eliminar. Probá de nuevo.",
