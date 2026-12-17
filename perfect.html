@@ -31,8 +31,9 @@ input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .line{min-height:52px;border-bottom:2px dashed var(--line);padding-bottom:8px}
 </style>
-<link rel="stylesheet" href="estilo.css?v=11">
+<link rel="stylesheet" href="estilo.css?v=12">
 <main id="app"></main>
+<script src="frescas.js?v=12"></script>
 <script>
 /* pre | pista | post | aux | verbo conjugado | base | tipo | español | por qué */
 const BANK=`I|read|three chapters today.|have|read|read|S|Hoy leí tres capítulos.|Decís cuántos (three chapters): resultado.
@@ -54,16 +55,72 @@ I|fix|my bike, so now we can go.|have|fixed|fix|S|Arreglé la bici, ya podemos i
 He|have|that car for ten years.|has|had|have|S|Tiene ese auto hace diez años.|“Have” de posesión es estado: sin -ing.
 I|study|English a lot lately.|have|studying|study|C|Últimamente estuve estudiando mucho inglés.|“Lately”: actividad repetida en estos días.
 We|just / arrive|.|have just|arrived|arrive|S|Recién llegamos.|“Just” con un hecho puntual.
-They|argue|for an hour. Somebody stop them.|have|arguing|argue|C|Hace una hora que discuten.|Duración de algo que sigue.
+They|argue|for an hour.|have|arguing|argue|C|Hace una hora que discuten.|Duración de algo que sigue.
 I|see|that movie twice.|have|seen|see|S|Vi esa película dos veces.|Cuenta veces: twice.
 Sorry I'm sweaty. I|exercise|.|have|exercising|exercise|C|Perdón la transpiración, estuve entrenando.|Actividad reciente que dejó huella.
 He|not / call|me yet.|hasn't|called|call|S|Todavía no me llamó.|“Yet”: se espera que ocurra.
 How long |she / learn|to drive?|has she|learning|learn|C|¿Hace cuánto que aprende a manejar?|Proceso que continúa.
 I|always / love|planes.|have always|loved|love|S|Siempre me encantaron los aviones.|“Love” es verbo de estado.
-The baby|sleep|since noon.|has|sleeping|sleep|C|El bebé duerme desde el mediodía.|Continúa desde un momento hasta ahora.`
+The baby|sleep|since noon.|has|sleeping|sleep|C|El bebé duerme desde el mediodía.|Continúa desde un momento hasta ahora.
+The team|inspect|six machines this week.|has|inspected|inspect|S|El equipo inspeccionó seis máquinas esta semana.|Cantidad terminada: six machines.
+I|already / check|the harness.|have already|checked|check|S|Ya revisé el arnés.|“Already”: acción completa.
+They|repair|the conveyor, so it works again.|have|repaired|repair|S|Arreglaron la cinta transportadora y ya funciona.|Hecho terminado con resultado ahora.
+We|install|three new smoke detectors.|have|installed|install|S|Instalamos tres detectores de humo nuevos.|Cantidad terminada: three.
+He|never / wear|a respirator.|has never|worn|wear|S|Nunca usó un respirador.|“Never”: experiencia de vida.
+|you / ever drive|a forklift?|Have you ever|driven|drive|S|¿Alguna vez manejaste un autoelevador?|“Ever”: experiencia de vida.
+She|just / finish|her shift.|has just|finished|finish|S|Recién terminó su turno.|“Just” con un hecho puntual.
+We|not / receive|the parts yet.|haven't|received|receive|S|Todavía no recibimos las piezas.|“Yet”: se espera que ocurra.
+How many hours |you / work|this week?|have you|worked|work|S|¿Cuántas horas trabajaste esta semana?|“How many” pregunta por cantidad.
+I|read|that manual twice.|have|read|read|S|Leí ese manual dos veces.|Cuenta veces: twice.
+He|break|his wrist, so he can't work.|has|broken|break|S|Se rompió la muñeca, así que no puede trabajar.|Hecho puntual con resultado ahora.
+They|sell|all the tickets.|have|sold|sell|S|Vendieron todas las entradas.|Resultado completo: all the tickets.
+She|find|a new job.|has|found|find|S|Encontró un trabajo nuevo.|Hecho completo con efecto ahora.
+I|forget|my password.|have|forgotten|forget|S|Me olvidé la contraseña.|Resultado ahora: no puedo entrar.
+We|meet|the new supervisor.|have|met|meet|S|Conocimos al nuevo supervisor.|Hecho puntual, sin tiempo cerrado.
+He|send|ten emails today.|has|sent|send|S|Mandó diez mails hoy.|Cantidad terminada: ten emails.
+I|buy|a new pair of safety boots.|have|bought|buy|S|Me compré botines de seguridad nuevos.|Hecho completo, con resultado.
+They|test|the alarm twice this month.|have|tested|test|S|Probaron la alarma dos veces este mes.|Cuenta veces: twice.
+I|try|sushi once.|have|tried|try|S|Probé el sushi una vez.|Experiencia contada: once.
+He|eat|lunch already.|has|eaten|eat|S|Ya almorzó.|“Already”: acción completa.
+We|be|to the beach three times this summer.|have|been|be|S|Fuimos tres veces a la playa este verano.|Cuenta veces: three times.
+She|take|the safety course twice.|has|taken|take|S|Hizo el curso de seguridad dos veces.|Cuenta veces: twice.
+How many boxes |they / load|so far?|have they|loaded|load|S|¿Cuántas cajas cargaron hasta ahora?|“How many” pregunta por cantidad.
+The company|hire|twenty new workers this year.|has|hired|hire|S|La empresa contrató veinte trabajadores nuevos este año.|Cantidad terminada: twenty.
+I|lose|my badge, so I can't enter.|have|lost|lose|S|Perdí mi credencial y no puedo entrar.|Hecho puntual con resultado ahora.
+He|speak|to the manager already.|has|spoken|speak|S|Ya habló con el gerente.|“Already”: acción completa.
+They|not / arrive|yet.|haven't|arrived|arrive|S|Todavía no llegaron.|“Yet”: se espera que ocurra.
+I|see|that plane before.|have|seen|see|S|Ya vi ese avión antes.|“Before”: experiencia de vida.
+She|never / forget|a safety meeting.|has never|forgotten|forget|S|Nunca se olvidó de una reunión de seguridad.|“Never”: experiencia de vida.
+We|know|each other for ten years.|have|known|know|S|Nos conocemos hace diez años.|“Know” es verbo de estado: sin -ing.
+He|be|a welder since 2015.|has|been|be|S|Es soldador desde 2015.|“Be” es verbo de estado: sin -ing.
+They|own|that factory since 1990.|have|owned|own|S|Son dueños de esa fábrica desde 1990.|“Own” es verbo de estado: sin -ing.
+The crew|work|on the roof since sunrise.|has|working|work|C|El equipo trabaja en el techo desde el amanecer.|Empezó antes y sigue: since sunrise.
+I|wait|for the bus for twenty minutes.|have|waiting|wait|C|Hace veinte minutos que espero el colectivo.|Duración de algo que sigue.
+She|train|new employees all week.|has|training|train|C|Estuvo capacitando empleados nuevos toda la semana.|“All week” marca la actividad en curso.
+It|snow|since last night.|has|snowing|snow|C|Está nevando desde anoche.|Sigue pasando ahora.
+How long |they / clean|the tank?|have they|cleaning|clean|C|¿Hace cuánto que limpian el tanque?|“How long” con una actividad en curso.
+His hands are covered in oil. He|repair|the engine.|has|repairing|repair|C|Tiene las manos llenas de aceite. Estuvo arreglando el motor.|El efecto visible viene de la actividad.
+I|drive|since six this morning.|have|driving|drive|C|Manejo desde las seis de la mañana.|Empezó antes y sigue: since six.
+We|test|the new software all afternoon.|have|testing|test|C|Estuvimos probando el software nuevo toda la tarde.|“All afternoon” marca la actividad en curso.
+She|cook|all day for the party.|has|cooking|cook|C|Estuvo cocinando todo el día para la fiesta.|Duración: all day.
+The children|play|outside for two hours.|have|playing|play|C|Los chicos juegan afuera hace dos horas.|Duración de algo que sigue.
+He|practice|his English every night this month.|has|practicing|practice|C|Practica inglés todas las noches este mes.|Actividad repetida en este período.
+They|talk|on the phone for an hour.|have|talking|talk|C|Hace una hora que hablan por teléfono.|Duración de algo que sigue.
+I|look|for a better job lately.|have|looking|look|C|Últimamente estuve buscando un trabajo mejor.|“Lately”: actividad repetida en estos días.
+The machine|make|a strange noise since this morning.|has|making|make|C|La máquina hace un ruido raro desde esta mañana.|Continúa desde un momento hasta ahora.
+We|watch|movies all weekend.|have|watching|watch|C|Estuvimos mirando películas todo el fin de semana.|Duración: all weekend.
+How long |he / teach|English?|has he|teaching|teach|C|¿Hace cuánto que enseña inglés?|“How long” con una actividad.
+I|paint|the office since Monday.|have|painting|paint|C|Estoy pintando la oficina desde el lunes.|Empezó antes y sigue: since Monday.
+The workers|fill|the tank for an hour.|have|filling|fill|C|Los operarios llenan el tanque hace una hora.|Duración de algo que sigue.
+You look exhausted. |you / clean|?|Have you|cleaning|clean|C|¿Estuviste limpiando?|Se ve el efecto de una actividad reciente.
+I|try|to call you all morning.|have|trying|try|C|Intento llamarte desde temprano.|“All morning” marca la actividad en curso.
+We|inspect|the site since seven.|have|inspecting|inspect|C|Inspeccionamos el predio desde las siete.|Empezó antes y sigue: since seven.
+She|check|the same report for an hour.|has|checking|check|C|Revisa el mismo informe hace una hora.|Duración de algo que sigue.
+He|study|English for three years.|has|studying|study|C|Estudia inglés hace tres años.|Proceso que sigue: for three years.
+The company|grow|fast lately.|has|growing|grow|C|La empresa creció rápido últimamente.|“Lately”: proceso en estos días.`
 .split("\n").map(l=>{const[pre,hint,post,aux,form,base,t,es,why]=l.split("|");return{pre:pre.trim(),hint,post,aux,form,base,t,es,why}});
-const PART={read:"read",write:"written",know:"known",work:"worked",build:"built",run:"run",be:"been",rain:"rained",lose:"lost",wait:"waited",deliver:"delivered",finish:"finished",fix:"fixed",have:"had",study:"studied",arrive:"arrived",argue:"argued",see:"seen",exercise:"exercised",call:"called",learn:"learned",love:"loved",sleep:"slept"};
-const ING={read:"reading",write:"writing",know:"knowing",work:"working",build:"building",run:"running",be:"being",rain:"raining",lose:"losing",wait:"waiting",deliver:"delivering",finish:"finishing",fix:"fixing",have:"having",study:"studying",arrive:"arriving",argue:"arguing",see:"seeing",exercise:"exercising",call:"calling",learn:"learning",love:"loving",sleep:"sleeping"};
+const PART={read:"read",write:"written",know:"known",work:"worked",build:"built",run:"run",be:"been",rain:"rained",lose:"lost",wait:"waited",deliver:"delivered",finish:"finished",fix:"fixed",have:"had",study:"studied",arrive:"arrived",argue:"argued",see:"seen",exercise:"exercised",call:"called",learn:"learned",love:"loved",sleep:"slept",inspect:"inspected",check:"checked",repair:"repaired",install:"installed",clean:"cleaned",train:"trained",wear:"worn",drive:"driven",eat:"eaten",take:"taken",make:"made",start:"started",play:"played",watch:"watched",talk:"talked",cook:"cooked",paint:"painted",practice:"practiced",speak:"spoken",buy:"bought",sell:"sold",break:"broken",find:"found",forget:"forgotten",meet:"met",send:"sent",receive:"received",try:"tried",test:"tested",fill:"filled",load:"loaded",hire:"hired",teach:"taught",grow:"grown",look:"looked",own:"owned",snow:"snowed"};
+const ING={read:"reading",write:"writing",know:"knowing",work:"working",build:"building",run:"running",be:"being",rain:"raining",lose:"losing",wait:"waiting",deliver:"delivering",finish:"finishing",fix:"fixing",have:"having",study:"studying",arrive:"arriving",argue:"arguing",see:"seeing",exercise:"exercising",call:"calling",learn:"learning",love:"loving",sleep:"sleeping",inspect:"inspecting",check:"checking",repair:"repairing",install:"installing",clean:"cleaning",train:"training",wear:"wearing",drive:"driving",eat:"eating",take:"taking",make:"making",start:"starting",play:"playing",watch:"watching",talk:"talking",cook:"cooking",paint:"painting",practice:"practicing",speak:"speaking",buy:"buying",sell:"selling",break:"breaking",find:"finding",forget:"forgetting",meet:"meeting",send:"sending",receive:"receiving",try:"trying",test:"testing",fill:"filling",load:"loading",hire:"hiring",teach:"teaching",grow:"growing",look:"looking",own:"owning",snow:"snowing"};
 /* oración | correcta | mala | mala | por qué */
 const ERR=`I have been knowing him for years.|I have known him for years.|I have knowing him for years.|“Know” es de estado: va en simple.
 She has been written three reports.|She has written three reports.|She has been writing three reports.|Con cantidad terminada va el simple, sin “been”.
@@ -74,7 +131,37 @@ I have saw that movie.|I have seen that movie.|I have been saw that movie.|Despu
 How long are you been studying?|How long have you been studying?|How long you have been studying?|Se usa have, y en preguntas va antes del sujeto.
 They has been playing since noon.|They have been playing since noon.|They have been played since noon.|Con they va “have”.
 I've been drinking three coffees today.|I've drunk three coffees today.|I've drank three coffees today.|Contás tazas: simple, con participio “drunk”.
-She has been having that phone for a year.|She has had that phone for a year.|She has have that phone for a year.|Posesión: have had.`
+She has been having that phone for a year.|She has had that phone for a year.|She has have that phone for a year.|Posesión: have had.
+She have been working here since 2020.|She has been working here since 2020.|She have working here since 2020.|Con she va “has”.
+I have went to the store.|I have gone to the store.|I have been went to the store.|Después de have va el participio: gone.
+They have been know each other for years.|They have known each other for years.|They have knew each other for years.|“Know” es de estado: va en simple, con known.
+He has been finished the report.|He has finished the report.|He have finished the report.|Con he va “has”, y después el participio.
+I has lost my badge.|I have lost my badge.|I have lose my badge.|Con I va “have”, y después el participio: lost.
+Have you ever ate sushi?|Have you ever eaten sushi?|Have you ever been ate sushi?|El participio de eat es eaten.
+She has be to Paris three times.|She has been to Paris three times.|She have been to Paris three times.|El participio de be es been.
+How long you have been waiting?|How long have you been waiting?|How long have been you waiting?|En preguntas, have va antes del sujeto: have you.
+I have been working here since three years.|I have been working here for three years.|I have been working here during three years.|“For” + cantidad de tiempo; “since” + momento de inicio.
+She has been lived here since 2015.|She has lived here since 2015.|She have lived here since 2015.|Después de has va el participio: lived.
+They have build a new house.|They have built a new house.|They has built a new house.|El participio de build es built.
+It has been rain for three days.|It has been raining for three days.|It have been raining for three days.|Después de been va el verbo con -ing.
+I have never be to Canada.|I have never been to Canada.|I has never been to Canada.|El participio de be es been.
+She have already finished her lunch.|She has already finished her lunch.|She has already finish her lunch.|Con she va “has”.
+We has been studying all night.|We have been studying all night.|We have been study all night.|Con we va “have”, y después de been el -ing.
+The machine has be broken since Monday.|The machine has been broken since Monday.|The machine have been broken since Monday.|El participio de be es been, y el de break es broken.
+I have saw this film.|I have seen this film.|I have see this film.|Después de have va el participio: seen.
+He haven't called me yet.|He hasn't called me yet.|He hasn't calling me yet.|Con he va “hasn't”, y después el participio.
+We have just arrive.|We have just arrived.|We has just arrived.|Después de have va el participio: arrived.
+They has been working hard lately.|They have been working hard lately.|They have been work hard lately.|Con they va “have”, y después de been el -ing.
+I have been knowing her since 2018.|I have known her since 2018.|I have knew her since 2018.|“Know” es de estado: no usa -ing.
+He has been owning this shop for ten years.|He has owned this shop for ten years.|He has own this shop for ten years.|“Own” es de estado: va en simple, con owned.
+Have you saw my keys?|Have you seen my keys?|Has you seen my keys?|Con you va “have”, y después el participio: seen.
+I have eated lunch.|I have eaten lunch.|I have ate lunch.|El participio de eat es eaten.
+How many reports you have written today?|How many reports have you written today?|How many reports have you been write today?|En preguntas, have va antes del sujeto.
+He has be waiting here for an hour.|He has been waiting here for an hour.|He have been waiting here for an hour.|El participio de be es been.
+The inspector have visited the plant twice.|The inspector has visited the plant twice.|The inspector has visit the plant twice.|Con inspector (he o she) va “has”.
+I have never flew in a helicopter.|I have never flown in a helicopter.|I have never fly in a helicopter.|El participio de fly es flown.
+They haven't began yet.|They haven't begun yet.|They hasn't begun yet.|El participio de begin es begun.
+Has she went to the doctor?|Has she gone to the doctor?|Has she go to the doctor?|Después de has va el participio: gone.`
 .split("\n").map(l=>{const[q,good,b1,b2,why]=l.split("|");return{q,good,opts:[good,b1,b2],why}});
 
 const ACTS=[["elegir","¿Simple o continuous?","Elegí cuál va según la situación"],["armar","Armá la forma","Have o has, con been o sin, y la terminación"],["escribir","Completá escribiendo","Sin opciones, como al hablar"],["ordenar","Ordená la oración","Del español al inglés"],["error","Cazá el error","Encontrá la versión correcta"]];
@@ -100,8 +187,8 @@ el("h1",{},"Present Perfect"),
     el("p",{class:"mute"},"Los verbos de estado (know, love, be, have de posesión) van en simple.")),
   el("h2",{},"Actividades"),
   el("div",{class:"tiles"},...ACTS.map(([id,name,desc])=>tile(ICON[id]||"🎯",name,desc+(best[id]!=null?` · mejor: ${best[id]} de 8`:""),()=>start(id)))))}
-function start(id){window.adelante=null;const pool=id==="error"?ERR:id==="ordenar"?BANK.filter(x=>full(x).split(" ").length<=10):BANK;
-  S={id,q:mix(pool).slice(0,8),n:0,good:0};card();scrollTo(0,0)}
+function start(id){window.adelante=null;const pool=id==="error"?ERR:id==="ordenar"?BANK.filter(x=>full(x).split(" ").length<=10&&!/[.?!] /.test(full(x))):BANK;
+  S={id,q:fresh("perfect:"+(id==="error"?"err":"bank"),pool,8,x=>x.q||full(x)),n:0,good:0};card();scrollTo(0,0)}
 function card(){
   const x=S.q[S.n];
   if(!x){if(!(best[S.id]>=S.good))best[S.id]=S.good;try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push();
@@ -139,9 +226,9 @@ function card(){
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(!S)home()};
 home();
 </script>
-<script src="idioma.js?v=11"></script>
-<script src="marco.js?v=11"></script>
+<script src="idioma.js?v=12"></script>
+<script src="marco.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=11"></script>
+<script src="cuenta.js?v=12"></script>
 </body>
 </html>

@@ -36,8 +36,9 @@ details.guide summary{padding:12px 16px;cursor:pointer;display:flex;gap:10px;ali
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 </head>
 <body>
-<link rel="stylesheet" href="estilo.css?v=11">
+<link rel="stylesheet" href="estilo.css?v=12">
 <main id="app"></main>
+<script src="frescas.js?v=12"></script>
 <script>
 const V=[["cost", "cost", "cost", "costar", 1], ["cut", "cut", "cut", "cortar", 1], ["hit", "hit", "hit", "golpear", 1], ["hurt", "hurt", "hurt", "lastimar", 1], ["put", "put", "put", "poner", 1], ["read", "read", "read", "leer (el pasado suena “red”)", 1], ["shut", "shut", "shut", "cerrar", 1], ["become", "became", "become", "convertirse", 1], ["come", "came", "come", "venir", 1], ["run", "ran", "run", "correr", 1], ["begin", "began", "begun", "empezar", 1], ["drink", "drank", "drunk", "beber", 1], ["ring", "rang", "rung", "sonar", 1], ["sing", "sang", "sung", "cantar", 1], ["swim", "swam", "swum", "nadar", 1], ["blow", "blew", "blown", "soplar", 1], ["draw", "drew", "drawn", "dibujar", 1], ["fly", "flew", "flown", "volar", 1], ["grow", "grew", "grown", "crecer", 1], ["know", "knew", "known", "saber, conocer", 1], ["throw", "threw", "thrown", "lanzar", 1], ["break", "broke", "broken", "romper", 1], ["choose", "chose", "chosen", "elegir", 1], ["forget", "forgot", "forgotten", "olvidar", 1], ["get", "got", "gotten/got", "conseguir", 1], ["speak", "spoke", "spoken", "hablar", 1], ["steal", "stole", "stolen", "robar", 1], ["tear", "tore", "torn", "desgarrar", 1], ["wake up", "woke up", "woken up", "despertarse", 1], ["wear", "wore", "worn", "usar ropa", 1], ["bite", "bit", "bitten", "morder", 1], ["drive", "drove", "driven", "manejar", 1], ["eat", "ate", "eaten", "comer", 1], ["fall", "fell", "fallen", "caer", 1], ["give", "gave", "given", "dar", 1], ["hide", "hid", "hidden", "esconder", 1], ["ride", "rode", "ridden", "andar en bici o a caballo", 1], ["see", "saw", "seen", "ver", 1], ["shake", "shook", "shaken", "sacudir", 1], ["take", "took", "taken", "tomar", 1], ["write", "wrote", "written", "escribir", 1], ["bring", "brought", "brought", "traer", 1], ["buy", "bought", "bought", "comprar", 1], ["catch", "caught", "caught", "atrapar", 1], ["fight", "fought", "fought", "pelear", 1], ["teach", "taught", "taught", "enseñar", 1], ["think", "thought", "thought", "pensar", 1], ["bend", "bent", "bent", "doblar", 1], ["build", "built", "built", "construir", 1], ["lend", "lent", "lent", "prestar", 1], ["send", "sent", "sent", "enviar", 1], ["spend", "spent", "spent", "gastar", 1], ["feel", "felt", "felt", "sentir", 1], ["keep", "kept", "kept", "guardar, mantener", 1], ["leave", "left", "left", "irse, dejar", 1], ["lose", "lost", "lost", "perder", 1], ["sleep", "slept", "slept", "dormir", 1], ["feed", "fed", "fed", "alimentar", 1], ["find", "found", "found", "encontrar", 1], ["hang", "hung", "hung", "colgar", 1], ["have", "had", "had", "tener", 1], ["hear", "heard", "heard", "oír", 1], ["hold", "held", "held", "sostener", 1], ["make", "made", "made", "hacer, fabricar", 1], ["meet", "met", "met", "conocer, reunirse", 1], ["pay", "paid", "paid", "pagar", 1], ["say", "said", "said", "decir", 1], ["sell", "sold", "sold", "vender", 1], ["sit", "sat", "sat", "sentarse", 1], ["stand", "stood", "stood", "estar de pie", 1], ["tell", "told", "told", "contar", 1], ["understand", "understood", "understood", "entender", 1], ["win", "won", "won", "ganar", 1], ["do", "did", "done", "hacer", 1], ["go", "went", "gone", "ir", 1], ["work", "worked", "worked", "trabajar", 0], ["study", "studied", "studied", "estudiar", 0], ["stop", "stopped", "stopped", "parar", 0], ["watch", "watched", "watched", "mirar", 0], ["play", "played", "played", "jugar", 0], ["walk", "walked", "walked", "caminar", 0], ["talk", "talked", "talked", "charlar", 0], ["call", "called", "called", "llamar", 0], ["help", "helped", "helped", "ayudar", 0], ["clean", "cleaned", "cleaned", "limpiar", 0], ["cook", "cooked", "cooked", "cocinar", 0], ["open", "opened", "opened", "abrir", 0], ["close", "closed", "closed", "cerrar", 0], ["start", "started", "started", "empezar", 0], ["finish", "finished", "finished", "terminar", 0], ["need", "needed", "needed", "necesitar", 0], ["want", "wanted", "wanted", "querer", 0], ["like", "liked", "liked", "gustar", 0], ["live", "lived", "lived", "vivir", 0], ["move", "moved", "moved", "mover", 0], ["use", "used", "used", "usar", 0], ["try", "tried", "tried", "intentar", 0], ["carry", "carried", "carried", "llevar", 0], ["plan", "planned", "planned", "planear", 0], ["drop", "dropped", "dropped", "dejar caer", 0], ["check", "checked", "checked", "revisar", 0], ["fix", "fixed", "fixed", "arreglar", 0], ["learn", "learned", "learned", "aprender", 0], ["listen", "listened", "listened", "escuchar", 0], ["arrive", "arrived", "arrived", "llegar", 0]]; // [base, pasado, participio, español, 1 si es irregular]
 const app=document.getElementById("app"),KEY="prep-v1";
@@ -115,7 +116,58 @@ const ELE=[
 ["We met ___ 2024.",["in"],["anio"]],
 ["I'll see you ___ Friday ___ noon.",["on","at"],["dia","nmm"]],
 ["He works ___ night and sleeps ___ the morning.",["at","in"],["nmm","pdia"]],
-["The party is ___ Saturday ___ 8 pm.",["on","at"],["dia","hora"]]];
+["The party is ___ Saturday ___ 8 pm.",["on","at"],["dia","hora"]],
+["I wake up ___ 6 am every day.", ["at"], ["hora"]],
+["We have a safety meeting ___ Monday.", ["on"], ["dia"]],
+["The course starts ___ September.", ["in"], ["mes"]],
+["He was born ___ 1990.", ["in"], ["anio"]],
+["My shift ends ___ midnight.", ["at"], ["nmm"]],
+["We don't work ___ Christmas Day.", ["on"], ["cday"]],
+["It's very cold here ___ the winter.", ["in"], ["est"]],
+["I always study ___ night.", ["at"], ["nmm"]],
+["The inspector arrives ___ the afternoon.", ["in"], ["pdia"]],
+["The report is due ___ 5 pm.", ["at"], ["hora"]],
+["Her office is ___ the third floor.", ["on"], ["piso"]],
+["They live ___ Miami.", ["in"], ["delim"]],
+["We usually travel ___ Easter.", ["at"], ["fest"]],
+["The new plant opens ___ 3 weeks.", ["in"], ["num"]],
+["Let's meet ___ Friday ___ noon.", ["on", "at"], ["dia", "nmm"]],
+["My birthday is ___ July 4th.", ["on"], ["fecha"]],
+["I like to relax ___ the weekend.", ["on"], ["fds"]],
+["We have lunch ___ 12 pm.", ["at"], ["hora"]],
+["The training is ___ the morning.", ["in"], ["pdia"]],
+["She finished school ___ 2010.", ["in"], ["anio"]],
+["We'll finish the job ___ 2 days.", ["in"], ["num"]],
+["He starts work ___ dawn.", ["at"], ["dawn"]],
+["Do you work ___ Saturdays?", ["on"], ["dia"]],
+["I was born ___ March 3rd.", ["on"], ["fecha"]],
+["It rains a lot ___ the spring.", ["in"], ["est"]],
+["I'm ___ work right now.", ["at"], ["lugar"]],
+["The kids are ___ school.", ["at"], ["lugar"]],
+["She stays ___ home on Sundays.", ["at"], ["lugar"]],
+["The alarm rings ___ 6:30 am.", ["at"], ["hora"]],
+["We move to the new office ___ June.", ["in"], ["mes"]],
+["They are on vacation ___ the summer.", ["in"], ["est"]],
+["The party is ___ New Year's Eve.", ["on"], ["cday"]],
+["I get tired ___ the evening.", ["in"], ["pdia"]],
+["I call my mom ___ her birthday.", ["on"], ["fecha"]],
+["See you ___ 10 minutes.", ["in"], ["num"]],
+["The plane lands ___ 7 pm.", ["at"], ["hora"]],
+["We'll talk ___ Tuesday ___ 3 pm.", ["on", "at"], ["dia", "hora"]],
+["My daughter was born ___ April.", ["in"], ["mes"]],
+["I don't sleep well ___ night.", ["at"], ["nmm"]],
+["We go to the beach ___ the weekend.", ["on"], ["fds"]],
+["He lives ___ the second floor.", ["on"], ["piso"]],
+["The company opened ___ 1998.", ["in"], ["anio"]],
+["Come back ___ an hour.", ["in"], ["num"]],
+["My shift starts ___ 8 am ___ Monday.", ["at", "on"], ["hora", "dia"]],
+["There is a clock ___ the wall.", ["on"], ["piso"]],
+["She works ___ night.", ["at"], ["nmm"]],
+["I'll call you ___ the afternoon.", ["in"], ["pdia"]],
+["We eat turkey ___ Thanksgiving Day.", ["on"], ["cday"]],
+["It's too hot here ___ July.", ["in"], ["mes"]],
+["The test is ___ Wednesday.", ["on"], ["dia"]],
+["We open ___ 9 am.", ["at"], ["hora"]]];
 
 /* ---------- ejercicios: traducir (en, es, wrong, prep, v, why) ---------- */
 const TR=[
@@ -135,7 +187,32 @@ const TR=[
 {en:"We arrived at work at 8 am.",es:"Llegamos al trabajo a las 8 am.",wrong:["Llegaremos al trabajo a las 8 am.","Llegamos a la escuela a las 8 am."],prep:["at work","at 8 am"],v:"arrived",why:"Work va con at, igual que las horas."},
 {en:"I wake up at 6 am.",es:"Me despierto a las 6 am.",wrong:["Me desperté a las 6 am.","Me despierto a las 6 pm."],prep:"at 6 am",v:"wake up",why:"Horas: at."},
 {en:"The train leaves in 10 minutes.",es:"El tren sale en 10 minutos.",wrong:["El tren salió hace 10 minutos.","El tren sale a las 10."],prep:"in 10 minutes",v:"leaves",why:"Dentro de un número de minutos, días o años: in."},
-{en:"I love the snow in the winter.",es:"Me encanta la nieve en invierno.",wrong:["Me encantó la nieve en invierno.","Me encanta la nieve en verano."],prep:"in the winter",v:"love",why:"Estaciones: in."}];
+{en:"I love the snow in the winter.",es:"Me encanta la nieve en invierno.",wrong:["Me encantó la nieve en invierno.","Me encanta la nieve en verano."],prep:"in the winter",v:"love",why:"Estaciones: in."},
+{en:"I get up at 6 am every day.",es:"Me levanto a las 6 am todos los días.",wrong:["Me levanté a las 6 am todos los días.", "Me levanto a las 6 pm todos los días."],prep:"at 6 am",v:"get up|gets up|got up",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"We have a meeting on Monday.",es:"Tenemos una reunión el lunes.",wrong:["Tuvimos una reunión el lunes.", "Tenemos una reunión el martes."],prep:"on monday",v:"have",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"The course starts in September.",es:"El curso empieza en septiembre.",wrong:["El curso empezó en septiembre.", "El curso empieza en octubre."],prep:"in september",v:"starts",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"She was born in 1990.",es:"Ella nació en 1990.",wrong:["Ella nace en 1990.", "Ella nació en 1991."],prep:"in 1990",v:"was born",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"He works at night.",es:"Él trabaja de noche.",wrong:["Él trabajó de noche.", "Él trabaja de día."],prep:"at night",v:"works",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"I'll see you in two weeks.",es:"Te veré en dos semanas.",wrong:["Te vi hace dos semanas.", "Te veré en dos meses."],prep:"in two weeks",v:"(i'll|i will) see",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"They live on the third floor.",es:"Ellos viven en el tercer piso.",wrong:["Ellos vivieron en el tercer piso.", "Ellos viven en el cuarto piso."],prep:"on the third floor",v:"live",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"We arrived on Friday at noon.",es:"Llegamos el viernes al mediodía.",wrong:["Llegaremos el viernes al mediodía.", "Llegamos el jueves al mediodía."],prep:["on friday", "at noon"],v:"arrived",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"My birthday is in July.",es:"Mi cumpleaños es en julio.",wrong:["Mi cumpleaños fue en julio.", "Mi cumpleaños es en junio."],prep:"in july",v:"is",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"She studies in the evening.",es:"Ella estudia por la tarde-noche.",wrong:["Ella estudió por la tarde-noche.", "Ella estudia por la mañana."],prep:"in the evening",v:"studies",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"I'll call you on my break.",es:"Te llamaré en mi descanso.",wrong:["Te llamé en mi descanso.", "Te llamaré en mi almuerzo."],prep:"on my break",v:"(i'll|i will) call",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"We eat dinner at 8 pm.",es:"Cenamos a las 8 pm.",wrong:["Cenamos a las 8 am.", "Cenamos a las 9 pm."],prep:"at 8 pm",v:"eat",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"It snowed a lot in the winter.",es:"Nevó mucho en invierno.",wrong:["Nieva mucho en invierno.", "Nevó mucho en verano."],prep:"in the winter",v:"snowed",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"The plant opened in 1998.",es:"La planta abrió en 1998.",wrong:["La planta abre en 1998.", "La planta abrió en 1999."],prep:"in 1998",v:"opened",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"I'm at home on Sundays.",es:"Estoy en casa los domingos.",wrong:["Estuve en casa los domingos.", "Estoy en casa los sábados."],prep:["at home", "on sundays"],v:"(i'm|i am)",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"He left at midnight.",es:"Él se fue a medianoche.",wrong:["Él se irá a medianoche.", "Él se fue al mediodía."],prep:"at midnight",v:"left",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"They traveled at Christmas.",es:"Ellos viajaron en Navidad.",wrong:["Ellos viajarán en Navidad.", "Ellos viajaron en Pascua."],prep:"at christmas",v:"traveled|travelled",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"The class starts on April 3rd.",es:"La clase empieza el 3 de abril.",wrong:["La clase empezó el 3 de abril.", "La clase empieza el 3 de mayo."],prep:"on april 3rd|on april third",v:"starts",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"I'll be there in an hour.",es:"Estaré ahí en una hora.",wrong:["Estuve ahí hace una hora.", "Estaré ahí cada hora."],prep:"in an hour",v:"(i'll|i will) be",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"We worked on the weekend.",es:"Trabajamos el fin de semana.",wrong:["Trabajaremos el fin de semana.", "Trabajamos entre semana."],prep:"on the weekend|at the weekend",v:"worked",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"She drinks coffee in the morning.",es:"Ella toma café por la mañana.",wrong:["Ella tomó café por la mañana.", "Ella toma café por la noche."],prep:"in the morning",v:"drinks",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."},
+{en:"The store closes at 9 pm.",es:"El negocio cierra a las 9 pm.",wrong:["El negocio cerró a las 9 pm.", "El negocio cierra a las 9 am."],prep:"at 9 pm",v:"closes",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"We met at school.",es:"Nos conocimos en la escuela.",wrong:["Nos conoceremos en la escuela.", "Nos conocimos en el trabajo."],prep:"at school",v:"met",why:"Horas, noche, mediodía, medianoche, fiestas sin “day” y lugares habituales: at."},
+{en:"I'll see you on Christmas Day.",es:"Te veré el día de Navidad.",wrong:["Te vi el día de Navidad.", "Te veré en Nochebuena."],prep:"on christmas day",v:"(i'll|i will) see",why:"Días, fechas, pisos y fin de semana: on."},
+{en:"My brother lives in Argentina.",es:"Mi hermano vive en Argentina.",wrong:["Mi hermano vivió en Argentina.", "Mi hermano vive en Brasil."],prep:"in argentina",v:"lives",why:"Partes del día, meses, estaciones, años, ciudades y plazos futuros: in."}];
 
 /* ---------- ejercicios: verbo + preposición ---------- */
 const VP=[
@@ -156,7 +233,37 @@ const VP=[
 {es:"Compré un auto en 2020.",t:"I {v} a car {p} 2020.",hint:"buy",ten:"pasado",v:["bought"],p:["in"]},
 {es:"Mi hermano trabaja en casa.",t:"My brother {v} {p} home.",hint:"work",ten:"presente",v:["works"],p:["at"]},
 {es:"Ellos manejaron de noche.",t:"They {v} {p} night.",hint:"drive",ten:"pasado",v:["drove"],p:["at"]},
-{es:"Te llamaré en la tarde.",t:"I {v} you {p} the afternoon.",hint:"call",ten:"futuro",v:["will call","'ll call","ll call"],p:["in"]}];
+{es:"Te llamaré en la tarde.",t:"I {v} you {p} the afternoon.",hint:"call",ten:"futuro",v:["will call","'ll call","ll call"],p:["in"]},
+{es:"Me levanto a las 6 am.",t:"I {v} up {p} 6 am.",hint:"get",ten:"presente",v:["get"],p:["at"]},
+{es:"Tenemos una reunión el lunes.",t:"We {v} a meeting {p} Monday.",hint:"have",ten:"presente",v:["have"],p:["on"]},
+{es:"Ella nació en 1990.",t:"She {v} born {p} 1990.",hint:"be",ten:"pasado",v:["was"],p:["in"]},
+{es:"Ellos llegaron a las 8 am.",t:"They {v} {p} 8 am.",hint:"arrive",ten:"pasado",v:["arrived"],p:["at"]},
+{es:"Te llamaré el lunes.",t:"I {v} you {p} Monday.",hint:"call",ten:"futuro",v:["will call", "'ll call", "ll call"],p:["on"]},
+{es:"Empezamos en septiembre.",t:"We {v} {p} September.",hint:"start",ten:"pasado",v:["started"],p:["in"]},
+{es:"Ella almuerza al mediodía.",t:"She {v} lunch {p} noon.",hint:"eat",ten:"presente",v:["eats", "has"],p:["at"]},
+{es:"Él se fue a medianoche.",t:"He {v} {p} midnight.",hint:"leave",ten:"pasado",v:["left"],p:["at"]},
+{es:"Hice el curso en 2022.",t:"I {v} the course {p} 2022.",hint:"take",ten:"pasado",v:["took"],p:["in"]},
+{es:"Cerramos el domingo.",t:"We {v} {p} Sunday.",hint:"close",ten:"presente",v:["close"],p:["on"]},
+{es:"Viajaremos en el verano.",t:"We {v} {p} the summer.",hint:"travel",ten:"futuro",v:["will travel", "'ll travel", "ll travel"],p:["in"]},
+{es:"Ella vive en el tercer piso.",t:"She {v} {p} the third floor.",hint:"live",ten:"presente",v:["lives"],p:["on"]},
+{es:"Ellos se fueron en Navidad.",t:"They {v} {p} Christmas.",hint:"leave",ten:"pasado",v:["left"],p:["at"]},
+{es:"Escribí el informe el viernes.",t:"I {v} the report {p} Friday.",hint:"write",ten:"pasado",v:["wrote"],p:["on"]},
+{es:"Terminaremos en dos semanas.",t:"We {v} {p} two weeks.",hint:"finish",ten:"futuro",v:["will finish", "'ll finish", "ll finish"],p:["in"]},
+{es:"Mi hermana duerme de noche.",t:"My sister {v} {p} night.",hint:"sleep",ten:"presente",v:["sleeps"],p:["at"]},
+{es:"Corrí en la mañana.",t:"I {v} {p} the morning.",hint:"run",ten:"pasado",v:["ran"],p:["in"]},
+{es:"Abren a las 9 am.",t:"They {v} {p} 9 am.",hint:"open",ten:"presente",v:["open"],p:["at"]},
+{es:"Él compró un auto en abril.",t:"He {v} a car {p} April.",hint:"buy",ten:"pasado",v:["bought"],p:["in"]},
+{es:"Ellos jugarán el sábado.",t:"They {v} {p} Saturday.",hint:"play",ten:"futuro",v:["will play", "'ll play", "ll play"],p:["on"]},
+{es:"Nos vimos en la escuela.",t:"We {v} {p} school.",hint:"meet",ten:"pasado",v:["met"],p:["at"]},
+{es:"Ella canta en la noche de Año Nuevo.",t:"She {v} {p} New Year's Eve.",hint:"sing",ten:"presente",v:["sings"],p:["on"]},
+{es:"Pagué la cuenta el martes.",t:"I {v} the bill {p} Tuesday.",hint:"pay",ten:"pasado",v:["paid"],p:["on"]},
+{es:"Vuelvo en una hora.",t:"I {v} back {p} an hour.",hint:"come",ten:"presente",v:["come", "'ll come", "will come"],p:["in"]},
+{es:"Ella leyó el libro en el invierno.",t:"She {v} the book {p} the winter.",hint:"read",ten:"pasado",v:["read"],p:["in"]},
+{es:"Cenamos a las 8.",t:"We {v} dinner {p} 8.",hint:"have",ten:"pasado",v:["had", "ate"],p:["at"]},
+{es:"Él enseña en la escuela.",t:"He {v} {p} school.",hint:"teach",ten:"presente",v:["teaches"],p:["at"]},
+{es:"Hice ejercicio el fin de semana.",t:"I {v} exercise {p} the weekend.",hint:"do",ten:"pasado",v:["did"],p:["on", "at"]},
+{es:"Veré a mi mamá en diciembre.",t:"I {v} my mom {p} December.",hint:"see",ten:"futuro",v:["will see", "'ll see", "ll see"],p:["in"]},
+{es:"Ella se despierta al amanecer.",t:"She {v} up {p} dawn.",hint:"wake",ten:"presente",v:["wakes"],p:["at"]}];
 
 /* ---------- ejercicios: escribir las tuyas ---------- */
 const T3=["pasado","presente","futuro"],FUT=["futuro"];
@@ -166,7 +273,7 @@ const EXPR=[
 ["in the morning","por la mañana"],["in the afternoon","por la tarde"],["in the evening","por la tarde-noche"],["in May","en mayo"],["in December","en diciembre"],
 ["in the winter","en invierno"],["in the summer","en verano"],["in Miami","en Miami"],
 ["in 3 days","dentro de 3 días",FUT],["in 5 weeks","dentro de 5 semanas",FUT],["in a month","dentro de un mes",FUT],["in 10 years","dentro de 10 años",FUT],
-["on Monday","el lunes"],["on Friday","el viernes"],["on April 1st","el 1 de abril"],["on my birthday","en mi cumpleaños"],["on the weekend","el fin de semana"],["on the second floor","en el segundo piso"]];
+["on Monday","el lunes"],["on Friday","el viernes"],["on April 1st","el 1 de abril"],["on my birthday","en mi cumpleaños"],["on the weekend","el fin de semana"],["on the second floor","en el segundo piso"],["on Tuesday","el martes"],["on July 4th","el 4 de julio"],["at 6 am","a las 6 am"],["in 2020","en 2020"],["in the spring","en primavera"],["in April","en abril"],["at dinner time","a la hora de la cena"],["at the weekend","el fin de semana (UK)"],["in an hour","dentro de una hora",FUT],["in 2 months","dentro de 2 meses",FUT],["on New Year's Eve","en Nochevieja"],["on the third floor","en el tercer piso"],["at 9 pm","a las 9 pm"],["on Saturday","el sábado"],["in the summer","en verano"]];
 function newPrompt(){const v=pick(V),e=pick(EXPR);return{b:v[0],e,ten:pick(e[2]||T3)}}
 function verbOk(v,ten,nt){
   if(ten==="pasado")return v[1].split("/").some(f=>has(nt,f));
@@ -210,7 +317,7 @@ function home(open=[]){S=null;
     priv());
 }
 function start(id){window.adelante=null;const n=ACTS.find(a=>a[0]===id)[3];
-  const q=id==="elegir"?mix(ELE).slice(0,n):id==="verbo"?mix(VP).slice(0,n):id==="libre"?Array.from({length:n},newPrompt):mix(TR).slice(0,n);
+  const q=id==="elegir"?fresh("prep:ele",ELE,n,x=>x[0]):id==="verbo"?fresh("prep:vp",VP,n,x=>x.t):id==="libre"?Array.from({length:n},newPrompt):fresh("prep:tr",TR,n,x=>x.en);
   S={id,q,n:0,good:0};card();scrollTo(0,0)}
 function end(){const id=S.id,n=S.q.length,g=S.good;
   if(!(best[id]>=g))best[id]=g;try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push();
@@ -301,9 +408,9 @@ window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e)
   if(!S)home([...document.querySelectorAll("details[open]")].map(d=>d.dataset.p))};
 home();
 </script>
-<script src="idioma.js?v=11"></script>
-<script src="marco.js?v=11"></script>
+<script src="idioma.js?v=12"></script>
+<script src="marco.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=11"></script>
+<script src="cuenta.js?v=12"></script>
 </body>
 </html>
