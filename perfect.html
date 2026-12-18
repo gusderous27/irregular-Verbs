@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style></style>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
 </head>
 <body>
 <title>Present Perfect</title>
@@ -33,6 +34,7 @@ input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius
 </style>
 <link rel="stylesheet" href="estilo.css?v=12">
 <main id="app"></main>
+<script src="voz.js?v=12"></script>
 <script src="frescas.js?v=12"></script>
 <script>
 /* pre | pista | post | aux | verbo conjugado | base | tipo | español | por qué */
@@ -197,7 +199,7 @@ function card(){
   const box=el("div",{class:"card"}),foot=el("div",{class:"col"});
   const done=(ok,answer,why,es)=>{if(ok)S.good++;box.querySelectorAll("button,input").forEach(b=>b.disabled=true);
     const next=el("button",{class:"main",onclick:()=>{S.n++;card()}},"Siguiente");
-    foot.replaceChildren(el("div",{class:"card",role:"status"},el("h2",{class:ok?"ok":"bad"},ok?"✓ Correcto":"✗ Era así"),el("p",{class:"q"},answer),es?el("p",{class:"mute"},es):null,el("p",{},why)),next)};
+    foot.replaceChildren(el("div",{class:"card",role:"status"},el("h2",{class:ok?"ok":"bad"},ok?"✓ Correcto":"✗ Era así"),el("p",{class:"q"},answer," ",window.voz?voz.btn(answer):null),es?el("p",{class:"mute"},es):null,el("p",{},why)),next)};
   const finish=ok=>done(ok,full(x),x.why,x.es);
   if(S.id==="elegir"){
     box.append(sentence(x),el("div",{class:"col"},...["S","C"].map(t=>el("button",{onclick:()=>finish(t===x.t)},x.aux+(t==="C"?" been "+ING[x.base]:" "+PART[x.base])))));
