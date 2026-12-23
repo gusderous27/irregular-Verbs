@@ -39,10 +39,6 @@
     </div>
   </details>
 
-  <details class="acord" id="sec-prog">
-    <summary><span class="ai" aria-hidden="true">📊</span><span data-i="c.progreso">Mi progreso</span></summary>
-    <div class="cuerpo"><div id="prog"></div><p class="cred" style="margin:10px 0 0" data-i="c.p.nota">Un ejercicio cuenta como aprendido cuando lo respondés bien 3 veces (una vez por día). Si te equivocás, pierde un punto.</p></div>
-  </details>
 
   <details class="acord pref" id="sec-pref">
     <summary><span class="ai" aria-hidden="true">⚙️</span><span data-i="c.prefs">Preferencias</span></summary>
@@ -107,13 +103,6 @@
     $("svoz").onchange=e=>{voz.setVoice(e.target.value);voz.say("Hello, this is my voice.")};
     $("svel").onchange=e=>{voz.setRate(e.target.value);voz.say("Go, went, gone.")};
     $("pvoz").onclick=()=>voz.say("Go, went, gone. Safety first.")}
-  /* ---- progreso: aprendido = 3 aciertos ---- */
-  function draw(){
-    const rows=dom.resumen().map(r=>[r.name,r.pct,r.color]);
-    $("prog").replaceChildren(...rows.map(([n,p,c])=>{const d=document.createElement("div");d.className="pr";d.style.setProperty("--tc","var("+c+")");
-      const t=document.createElement("div");t.className="pt";const a=document.createElement("b");a.textContent=n;const b=document.createElement("span");b.textContent=p+"%";t.append(a,b);
-      const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=p+"%";bar.append(i);d.append(t,bar);return d}))}
-  draw();window.onSync=draw;
   $("smeta").value=String(dom.meta());$("smeta").onchange=e=>{try{localStorage.setItem("ingles-meta",e.target.value)}catch(x){}};
   /* ---- países (nombres en el idioma elegido) ---- */
   const CODES="AR BO BR CL CO CR CU EC SV ES US GT HN MX NI PA PY PE PR DO UY VE AO MZ CV PT DE CA CN KR EG FR IN ID IE IT JP MA NG NL PL GB RU ZA CH TR UA AU NZ SE NO DK FI BE AT GR IL SA AE PH VN TH".split(" ");
