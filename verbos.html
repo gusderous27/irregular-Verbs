@@ -35,11 +35,12 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--on);
 #buscar{width:100%;padding:12px;font-size:16px}
 </style>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
 <main id="app"></main>
-<script src="voz.js?v=12"></script>
+<script src="voz.js?v=13"></script>
 <script>
 const FAM=[
 ["No cambian","cost|cost|cost|costar;cut|cut|cut|cortar;hit|hit|hit|golpear;hurt|hurt|hurt|lastimar;let|let|let|dejar, permitir;put|put|put|poner;quit|quit|quit|dejar, abandonar;read|read|read|leer (el pasado suena “red”);shut|shut|shut|cerrar;spread|spread|spread|extender, propagar;upset|upset|upset|alterar, molestar"],
@@ -127,9 +128,9 @@ function lista(){S=null;L=true;window.adelante=null;
   app.replaceChildren(el("h1",{},"Lista de verbos"),el("p",{class:"mute"},`Los ${ALL.length} verbos irregulares: presente (forma base), pasado y participio.`),q,tab);scrollTo(0,0)}
 home();
 </script>
-<script src="idioma.js?v=12"></script>
-<script src="marco.js?v=12"></script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 </body>
 </html>

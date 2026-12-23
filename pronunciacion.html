@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pronunciación -ed · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
+<script src="dominio.js?v=13"></script>
 <style>
 .stack{display:flex;flex-direction:column;gap:12px}
 .col{display:flex;flex-direction:column;gap:8px}
@@ -34,16 +35,16 @@
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:14px}
 .vrow{display:flex;align-items:center;justify-content:center;gap:10px}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
 <main id="app"></main>
-<script src="voz.js?v=12"></script>
-<script src="pronunciacion-data.js?v=12"></script>
-<script src="idioma.js?v=12"></script>
-<script src="marco.js?v=12"></script>
+<script src="voz.js?v=13"></script>
+<script src="pronunciacion-data.js?v=13"></script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 <script>
 (function(){
 const KEY="ped-v1",N=8,app=document.getElementById("app");
@@ -66,6 +67,7 @@ function rules(){return el("div",{class:"stack"},...["t","d","i"].map(k=>{const 
   return el("div",{class:"card rg",style:`--tc:var(${G[k].c})`},el("b",{class:"rt"},G[k].title),el("small",{},"Sonidos finales: "+sounds),
     el("div",{class:"ex"},...ex.map(([p,b])=>el("span",{class:"chip"},voz.btn(p,"Escuchar "+p),`${b} → ${p}`))))}))}
 
+dom.setTotal("ped",PED.length);
 function home(){view="home";A=S=null;
   app.replaceChildren(el("h1",{},"Pronunciación de -ed"),
     el("p",{class:"mute"},"En el pasado de los verbos regulares, la terminación -ed suena de tres maneras. Depende del último sonido del verbo."),
@@ -97,7 +99,7 @@ function card(){const w=S.q[S.n];if(!w){end();return}
   const next=el("button",{class:"main",type:"button",onclick:()=>{S.n++;card();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
   const btns=[];
   const pick=(k,b)=>{btns.forEach(x=>x.disabled=true);btns.forEach(x=>{if(x.dataset.k===w[3])x.classList.add("ok");else if(x===b)x.classList.add("no")});
-    const ok=k===w[3];if(ok)S.good++;fb.replaceChildren(el("b",{},ok?"Correcto":"Todavía no"),rule(w)," ",voz.btn(w[0],"Escuchar "+w[0]));fb.hidden=false;foot.replaceChildren(next);next.focus()};
+    const ok=k===w[3];if(ok)S.good++;dom.hit("ped",w[0],ok);fb.replaceChildren(el("b",{},ok?"Correcto":"Todavía no"),rule(w)," ",voz.btn(w[0],"Escuchar "+w[0]));fb.hidden=false;foot.replaceChildren(next);next.focus()};
   ["t","d","i"].forEach(k=>{const b=el("button",{class:"opt",type:"button","data-k":k,onclick:()=>pick(k,b)},G[k].n);btns.push(b)});
   const q=A==="cls"?el("div",{class:"vrow"},el("p",{class:"qt"},w[0]),voz.btn(w[0],"Escuchar "+w[0])):el("div",{class:"vrow"},voz.btn(w[0],"Escuchar el verbo"),el("p",{class:"qt"},"Tocá 🔊"));
   const box=el("div",{class:"card qc"},el("p",{class:"qm"},A==="cls"?"¿Cómo suena la terminación -ed?":"Escuchá el verbo. ¿Cómo suena la terminación -ed?"),q,el("div",{class:"col"},...btns));

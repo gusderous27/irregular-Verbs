@@ -17,14 +17,18 @@
   function toggleTema(){const n=dark()?"claro":"oscuro";root.dataset.tema=n;try{localStorage.setItem("ingles-tema",n)}catch(e){}document.dispatchEvent(new Event("tema"))}
   window.marco={esOscuro:dark,toggleTema,LOGO,NOMBRE};
 
+  const SV={
+    home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
+    back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6"/><path d="M4 12h16"/></svg>',
+    tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+    prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'};
   /* cabecera */
   const head=h("header","top",'<div class="hrow"><a class="brand" href="menu.html"><span class="iso" aria-hidden="true">'+LOGO+'</span><span><b>'+NOMBRE+'</b><small>'+T("slogan")+'</small></span></a></div><div class="bars" aria-hidden="true">'+"<span></span>".repeat(8)+"</div>");
   const hrow=head.querySelector(".hrow");
   const bell=h("button","ib","🔔");bell.type="button";bell.setAttribute("aria-label",T("avisos"));bell.setAttribute("aria-haspopup","true");bell.setAttribute("aria-expanded","false");
   const dot=h("span","dot");dot.hidden=true;bell.append(dot);
-  const tb=h("button","ib");tb.type="button";
-  const paint=()=>{tb.textContent=dark()?"☀️":"🌙";tb.setAttribute("aria-label",dark()?T("tema.claro"):T("tema.oscuro"))};
-  tb.onclick=toggleTema;document.addEventListener("tema",paint);paint();
+  const tb=h("a","ib",SV.user);tb.href="cuenta.html";tb.setAttribute("aria-label",T("nav.cuenta"));
   hrow.append(bell,tb);
 
   /* avisos: racha, repasos y avance, calculados con lo que hay guardado en el dispositivo */
@@ -85,9 +89,21 @@
   const nav=h("nav","bnav");nav.setAttribute("aria-label","Navegación");
   const row=h("div","nrow");
   const link=(href,ic,k)=>{const a=h("a","nb",'<span class="i" aria-hidden="true">'+ic+'</span><span class="t">'+T(k)+"</span>");a.href=href;
-    if(href===here||(href==="menu.html"&&here!=="cuenta.html"&&here!=="translate.html"))a.setAttribute("aria-current","page");return a};
-  const btn=(ic,k,fn)=>{const b=h("button","nb",'<span class="i ar" aria-hidden="true">'+ic+'</span><span class="t">'+T(k)+"</span>");b.type="button";b.onclick=fn;return b};
-  row.append(link("menu.html","🏠","nav.inicio"),btn("←","nav.atras",atras),link("translate.html","🌐","nav.traducir"),link("cuenta.html","👤","nav.cuenta"));
+    if(href===here||(href==="menu.html"&&here!=="cuenta.html"&&here!=="translate.html"&&here!=="progreso.html"))a.setAttribute("aria-current","page");return a};
+  const btn=(ic,k,fn)=>{const b=h("button","nb",'<span class="i" aria-hidden="true">'+ic+'</span><span class="t">'+T(k)+"</span>");b.type="button";b.onclick=fn;return b};
+  row.append(link("menu.html",SV.home,"nav.inicio"),btn(SV.back,"nav.atras",atras),link("translate.html",SV.tr,"nav.traducir"),link("progreso.html",SV.prog,"nav.progreso"),link("cuenta.html",SV.user,"nav.cuenta"));
   nav.append(row);
   body.prepend(head);body.append(nav);
+
+  /* tiempo de práctica: cuenta segundos solo con la pantalla visible y con actividad en los últimos 45 s */
+  (function(){
+    const KT="ingles-tiempo-v1";let last=Date.now(),acc=0;
+    const key=()=>{const d=new Date();return String(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())};
+    const poke=()=>{last=Date.now()};
+    ["pointerdown","keydown","touchstart","scroll","input"].forEach(e=>addEventListener(e,poke,{passive:true,capture:true}));
+    function flush(){if(!acc)return;try{const o=rd(KT),k=key();o[k]=(o[k]||0)+acc;acc=0;const ks=Object.keys(o).sort();while(ks.length>60)delete o[ks.shift()];localStorage.setItem(KT,JSON.stringify(o))}catch(e){}}
+    setInterval(()=>{if(document.visibilityState==="visible"&&Date.now()-last<45000){acc+=5;if(acc>=15)flush()}},5000);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flush();try{window.cuenta&&window.cuenta.push()}catch(e){}}});
+    addEventListener("pagehide",flush);
+  })();
 })();

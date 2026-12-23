@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style></style>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
 <title>Present Perfect</title>
@@ -32,10 +32,11 @@ input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .line{min-height:52px;border-bottom:2px dashed var(--line);padding-bottom:8px}
 </style>
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
+<script src="dominio.js?v=13"></script>
 <main id="app"></main>
-<script src="voz.js?v=12"></script>
-<script src="frescas.js?v=12"></script>
+<script src="voz.js?v=13"></script>
+<script src="frescas.js?v=13"></script>
 <script>
 /* pre | pista | post | aux | verbo conjugado | base | tipo | español | por qué */
 const BANK=`I|read|three chapters today.|have|read|read|S|Hoy leí tres capítulos.|Decís cuántos (three chapters): resultado.
@@ -189,6 +190,7 @@ el("h1",{},"Present Perfect"),
     el("p",{class:"mute"},"Los verbos de estado (know, love, be, have de posesión) van en simple.")),
   el("h2",{},"Actividades"),
   el("div",{class:"tiles"},...ACTS.map(([id,name,desc])=>tile(ICON[id]||"🎯",name,desc+(best[id]!=null?` · mejor: ${best[id]} de 8`:""),()=>start(id)))))}
+dom.setTotal("perfect",BANK.length+ERR.length);
 function start(id){window.adelante=null;const pool=id==="error"?ERR:id==="ordenar"?BANK.filter(x=>full(x).split(" ").length<=10&&!/[.?!] /.test(full(x))):BANK;
   S={id,q:fresh("perfect:"+(id==="error"?"err":"bank"),pool,8,x=>x.q||full(x)),n:0,good:0};card();scrollTo(0,0)}
 function card(){
@@ -197,7 +199,7 @@ function card(){
     const id=S.id;app.replaceChildren(el("div",{class:"card"},el("h1",{},`${S.good} de ${S.q.length}`),el("p",{},"Ronda terminada.")),
     el("button",{class:"main",onclick:()=>start(id)},"Otra ronda"),el("button",{onclick:home},"Cambiar actividad"));return}
   const box=el("div",{class:"card"}),foot=el("div",{class:"col"});
-  const done=(ok,answer,why,es)=>{if(ok)S.good++;box.querySelectorAll("button,input").forEach(b=>b.disabled=true);
+  const done=(ok,answer,why,es)=>{if(ok)S.good++;dom.hit("perfect",x.q||full(x),ok);box.querySelectorAll("button,input").forEach(b=>b.disabled=true);
     const next=el("button",{class:"main",onclick:()=>{S.n++;card()}},"Siguiente");
     foot.replaceChildren(el("div",{class:"card",role:"status"},el("h2",{class:ok?"ok":"bad"},ok?"✓ Correcto":"✗ Era así"),el("p",{class:"q"},answer," ",window.voz?voz.btn(answer):null),es?el("p",{class:"mute"},es):null,el("p",{},why)),next)};
   const finish=ok=>done(ok,full(x),x.why,x.es);
@@ -228,9 +230,9 @@ function card(){
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(!S)home()};
 home();
 </script>
-<script src="idioma.js?v=12"></script>
-<script src="marco.js?v=12"></script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 </body>
 </html>

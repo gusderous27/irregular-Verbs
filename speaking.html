@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Speaking · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
+<script src="dominio.js?v=13"></script>
 <style>
 .stack{display:flex;flex-direction:column;gap:12px}
 .col{display:flex;flex-direction:column;gap:8px}
@@ -44,16 +45,16 @@ button.main.skip{background:transparent;color:var(--muted);box-shadow:none;borde
 .st{display:flex;gap:10px}.st div{flex:1;background:var(--soft);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column}.st b{font:700 28px var(--fd)}.st span{font-size:12px;color:var(--muted)}
 .said{margin:0;font-style:italic;color:var(--muted)}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
 <main id="app"></main>
-<script src="voz.js?v=12"></script>
-<script src="speaking-data.js?v=12"></script>
-<script src="idioma.js?v=12"></script>
-<script src="marco.js?v=12"></script>
+<script src="voz.js?v=13"></script>
+<script src="speaking-data.js?v=13"></script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 <script>
 (function(){
 const KEY="spk-v1",app=document.getElementById("app");
@@ -97,6 +98,7 @@ function compare(target,said){
 /* ---------- inicio ---------- */
 window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else home();return true}};
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
+dom.setTotal("spk",SHADOW.reduce((s,g)=>s+g.lines.length,0)+FAST.length+TALK.length);
 const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
 function home(){stopAll();view="home";G=S=null;
   app.replaceChildren(...[el("h1",{},"Speaking"),
@@ -133,9 +135,9 @@ function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();re
   const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;shCard();scrollTo(0,0)}},S.n+1>=G.lines.length?"Ver resultado":"Siguiente");
   const nx=next();
   const show=pct=>{S.sc[S.n]=Math.max(S.sc[S.n]||0,pct)};
-  const done=said=>{mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
+  const done=said=>{if(!S)return;mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
     if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
-    const c=compare(L[0],said);show(c.pct);
+    const c=compare(L[0],said);show(c.pct);dom.hit("spk","s:"+L[0],c.pct>=70,true);
     rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
       el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
       el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;if(!nx.isConnected)foot.append(nx)};
@@ -143,7 +145,7 @@ function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();re
       speechSynthesis&&speechSynthesis.cancel();out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";
       listen({onText:t=>{live.textContent=t},onEnd:done,onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})}},"🎤 Repetir")}
   else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
-      el("button",{class:"opt",type:"button",onclick:()=>{show(100);rc(out,el("b",{},"Muy bien"));foot.replaceChildren(next())}},"La dije bien, fluida"),
+      el("button",{class:"opt",type:"button",onclick:()=>{show(100);dom.hit("spk","s:"+L[0],true,true);rc(out,el("b",{},"Muy bien"));foot.replaceChildren(next())}},"La dije bien, fluida"),
       el("button",{class:"opt",type:"button",onclick:()=>{show(50);rc(out,el("b",{},"Probá de nuevo, más lento"))}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya la repetí")}
   const box=el("div",{class:"card qc"},el("p",{class:"qm"},"1. Escuchá · 2. Repetí en voz alta · 3. Tocá el micrófono"),
     el("p",{class:"sh"},L[0]),el("p",{class:"qm"},L[1]),
@@ -165,8 +167,8 @@ function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();retu
   const bar=el("i"),barw=el("div",{class:"bar tm"},bar),live=el("p",{class:"live"},""),out=el("div",{class:"fb",role:"status"});out.hidden=true;
   const foot=el("div",{class:"col"});let started=false,finished=false,mic;
   const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;fastCard();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
-  const finish=(said,self)=>{if(finished)return;finished=true;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
-    const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;mic.hidden=true;barw.hidden=true;live.textContent="";
+  const finish=(said,self)=>{if(finished||!S)return;finished=true;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
+    const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;dom.hit("spk","f:"+Q[0],ok,true);mic.hidden=true;barw.hidden=true;live.textContent="";
     rc(out,el("b",{},ok?"¡A tiempo!":"Se te pasó el tiempo"),said?el("p",{},"Dijiste: “"+said+"”"):null,el("p",{class:"mute",style:"margin:4px 0 0"},"Una respuesta posible: ",el("i",{},Q[1])," ",voz.btn(Q[1],"Escuchar la respuesta")));out.hidden=false;foot.replaceChildren(next())};
   const go=()=>{if(started)return;started=true;speechSynthesis&&speechSynthesis.cancel();mic.textContent=hasSR?"⏹ Listo":"⏹ Ya contesté";const t0=Date.now();
     tmr=setInterval(()=>{const f=Math.min((Date.now()-t0)/(FSEC*1000),1);bar.style.width=(f*100)+"%";if(f>=1){clearInterval(tmr);hasSR?finish(live.textContent):finish("",false)}},100);
@@ -195,8 +197,8 @@ function talkCard(){stopAll();view="talk";const T=TQ[TI%TQ.length];
   const finish=said=>{if(finished)return;finished=true;running=false;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
     const secs=Math.max(1,Math.round((Date.now()-t0)/1000));mic.hidden=true;barw.hidden=true;live.hidden=true;
     const tk=toks(said||""),n=tk.length;
-    if(!hasSR){add("talk",1);add("sec",secs);rc(out,el("h3",{},"¿Cómo te salió?"),el("div",{class:"col"},el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"¡Muy bien!"),el("p",{},"Hablaste en voz alta. Eso es lo que entrena la fluidez."))}},"Hablé todo el tiempo"),el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"Está bien"),el("p",{},"Probá de nuevo con la fórmula: respuesta, porque, ejemplo."))}},"Me quedé en silencio")));out.hidden=false;foot.replaceChildren(another());return}
-    if(n>=10){add("talk",1);add("sec",secs)}
+    if(!hasSR){add("talk",1);add("sec",secs);rc(out,el("h3",{},"¿Cómo te salió?"),el("div",{class:"col"},el("button",{class:"opt",type:"button",onclick:()=>{dom.hit("spk","t:"+T[0],true,true);rc(out,el("b",{},"¡Muy bien!"),el("p",{},"Hablaste en voz alta. Eso es lo que entrena la fluidez."))}},"Hablé todo el tiempo"),el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"Está bien"),el("p",{},"Probá de nuevo con la fórmula: respuesta, porque, ejemplo."))}},"Me quedé en silencio")));out.hidden=false;foot.replaceChildren(another());return}
+    if(n>=10){add("talk",1);add("sec",secs);dom.hit("spk","t:"+T[0],true,true)}
     const wpm=Math.round(n/secs*60),fil=((said||"").toLowerCase().match(FIL)||[]).length,low=(" "+tk.join(" ")+" "),used=CON.filter(c=>low.includes(" "+c+" "));
     const tip=n<10?"No te escuché bien o hablaste poco. Probá de nuevo, más cerca del micrófono y con una frase corta para arrancar.":n<TL*1.0?"Muy bien por animarte. La próxima, intentá no frenar: frases cortas, una atrás de otra.":"¡Hablaste sin parar! Ahora cuidá una cosa: frases simples y claras.";
     const gram=el("div",{class:"gram"});

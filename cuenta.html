@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuenta · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=12">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
+<link rel="stylesheet" href="estilo.css?v=13">
+<script src="dominio.js?v=13"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
 <main>
@@ -40,13 +41,14 @@
 
   <details class="acord" id="sec-prog">
     <summary><span class="ai" aria-hidden="true">📊</span><span data-i="c.progreso">Mi progreso</span></summary>
-    <div class="cuerpo"><div id="prog"></div><p class="cred" style="margin:10px 0 0" data-i="c.p.nota">Verbos: cuántos ya tenés afianzados. Ejercicios: tu mejor puntaje en cada actividad.</p></div>
+    <div class="cuerpo"><div id="prog"></div><p class="cred" style="margin:10px 0 0" data-i="c.p.nota">Un ejercicio cuenta como aprendido cuando lo respondés bien 3 veces (una vez por día). Si te equivocás, pierde un punto.</p></div>
   </details>
 
   <details class="acord pref" id="sec-pref">
     <summary><span class="ai" aria-hidden="true">⚙️</span><span data-i="c.prefs">Preferencias</span></summary>
     <div class="cuerpo">
       <div class="fila2"><div><b data-i="c.tema">Tema de pantalla</b><small data-i="c.tema.d">Claro por defecto</small></div><button type="button" id="btema"></button></div>
+      <div class="fila2"><div><b>Meta diaria</b><small>Minutos de práctica por día</small></div><select id="smeta" aria-label="Meta diaria"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div>
       <div id="bvoz" hidden>
       <h3 data-i="c.voz">Voz para escuchar</h3>
       <div class="sub" data-i="c.voz.d">Elegí la voz en inglés y la velocidad</div>
@@ -80,11 +82,11 @@
     <small class="c" data-i="c.pie">© 2026 English Gym</small>
   </section>
 </main>
-<script src="voz.js?v=12"></script>
-<script src="idioma.js?v=12"></script>
-<script src="marco.js?v=12"></script>
+<script src="voz.js?v=13"></script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id), T=I18N.t;
@@ -105,17 +107,14 @@
     $("svoz").onchange=e=>{voz.setVoice(e.target.value);voz.say("Hello, this is my voice.")};
     $("svel").onchange=e=>{voz.setRate(e.target.value);voz.say("Go, went, gone.")};
     $("pvoz").onclick=()=>voz.say("Go, went, gone. Safety first.")}
-  /* ---- progreso en porcentaje ---- */
-  const MAX={perfect:{elegir:8,armar:8,escribir:8,ordenar:8,error:8},prep:{elegir:8,traducir:8,armar:8,escribir:5,verbo:8,libre:5}};
-  const pctBest=(best,max)=>{const t=Object.values(max).reduce((a,b)=>a+b,0);return Math.round(Object.entries(max).reduce((a,[k,n])=>a+Math.min(best[k]||0,n),0)/t*100)};
+  /* ---- progreso: aprendido = 3 aciertos ---- */
   function draw(){
-    const v=Object.values(rd("verbos-familia-v1")).filter(x=>x.box>=3).length;
-    const rows=[[T("p.verbos"),Math.round(v/98*100),"--c1"],[T("p.perfect"),pctBest(rd("have-been-v1"),MAX.perfect),"--c5"],
-      [T("p.oraciones"),Math.round(Math.min(Object.keys(rd("oraciones-v1")).length,105)/105*100),"--c4"],[T("p.prep"),pctBest(rd("prep-v1"),MAX.prep),"--c7"],[T("p.ehs"),Math.round(Object.values(rd("ehs-v1")).reduce((s,x)=>s+Math.min(x,8),0)/(12*3*8)*100),"--c2"],[T("p.phr"),Math.round(Object.values(rd("phr-v1")).reduce((s,x)=>s+Math.min(x,8),0)/(10*(3*8+5))*100),"--c8"],[T("p.lnk"),Math.round(Object.values(rd("lnk-v1")).reduce((s,x)=>s+Math.min(x,8),0)/(5*(3*8+5))*100),"--c6"],[T("p.spk"),(()=>{const s=rd("spk-v1"),sh=["presentarme","trabajo","rutina","seguridad","pedir","charla"].reduce((a,g)=>a+Math.min(s["sh:"+g]||0,100),0)/600;return Math.round((sh+Math.min(s.fast||0,8)/8+Math.min(s.talk||0,10)/10)/3*100)})(),"--c4"],[T("p.ped"),Math.round(Object.values(rd("ped-v1")).reduce((s,x)=>s+Math.min(x,8),0)/(2*8)*100),"--c3"]];
+    const rows=dom.resumen().map(r=>[r.name,r.pct,r.color]);
     $("prog").replaceChildren(...rows.map(([n,p,c])=>{const d=document.createElement("div");d.className="pr";d.style.setProperty("--tc","var("+c+")");
       const t=document.createElement("div");t.className="pt";const a=document.createElement("b");a.textContent=n;const b=document.createElement("span");b.textContent=p+"%";t.append(a,b);
       const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=p+"%";bar.append(i);d.append(t,bar);return d}))}
   draw();window.onSync=draw;
+  $("smeta").value=String(dom.meta());$("smeta").onchange=e=>{try{localStorage.setItem("ingles-meta",e.target.value)}catch(x){}};
   /* ---- países (nombres en el idioma elegido) ---- */
   const CODES="AR BO BR CL CO CR CU EC SV ES US GT HN MX NI PA PY PE PR DO UY VE AO MZ CV PT DE CA CN KR EG FR IN ID IE IT JP MA NG NL PL GB RU ZA CH TR UA AU NZ SE NO DK FI BE AT GR IL SA AE PH VN TH".split(" ");
   let dn=null;try{dn=new Intl.DisplayNames([I18N.lang],{type:"region"})}catch(e){}

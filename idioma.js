@@ -3,7 +3,7 @@
   const D={
     es:{
       slogan:"Un poco cada día",
-      "nav.inicio":"Inicio","nav.atras":"Atrás","nav.traducir":"Traducir","nav.cuenta":"Cuenta",
+      "nav.inicio":"Inicio","nav.atras":"Atrás","nav.traducir":"Traducir","nav.cuenta":"Cuenta","nav.progreso":"Progreso",
       "tema.claro":"Cambiar a tema claro","tema.oscuro":"Cambiar a tema oscuro","tema.aClaro":"Cambiar a claro","tema.aOscuro":"Cambiar a oscuro",
       "avisos":"Avisos","n.cerrar":"Quitar aviso","n.borrar":"Borrar todos","avisos.vacio":"Sin avisos por ahora.","avisos.ir":"Ir a practicar",
       "n.racha0":"Todavía no empezaste tu racha. Con 5 minutos alcanza.",
@@ -30,7 +30,7 @@
       "c.baja":"Eliminar mi cuenta","c.baja.d":"Borra tu progreso y tu perfil de English Gym de forma permanente.",
       "c.baja.conf":"Se borran tu progreso y tu perfil de English Gym. Tu cuenta de Google no se modifica. No se puede deshacer.",
       "c.baja.si":"Sí, eliminar","c.baja.no":"Cancelar","c.baja.ing":"Eliminando…","c.baja.err":"No se pudo eliminar. Probá de nuevo.",
-      "c.p.nota":"Verbos: cuántos ya tenés afianzados. Ejercicios: tu mejor puntaje en cada actividad.",
+      "c.p.nota":"Un ejercicio cuenta como aprendido cuando lo respondés bien 3 veces (una vez por día). Si te equivocás, pierde un punto.",
       "c.lt":"Las correcciones de oraciones usan {a}: el texto que escribís para corregir se envía a su servicio. Tu progreso se guarda en este dispositivo y, si entraste con Google, también en tu cuenta. Tu perfil solo lo ves vos.",
       "c.pie":"© 2026 English Gym",
       "p.verbos":"Irregular Verbs","p.perfect":"Present Perfect","p.oraciones":"Verbos en oraciones","p.prep":"Preposiciones (in, on, at)",

@@ -2,7 +2,7 @@
 (function(){
   const URL_SB="https://ojslewybmcayfmvuhqsc.supabase.co", KEY_SB="sb_publishable_JmENOILK3rOPz9-0IqcA1A_1or2An5-";
   const KR="ingles-racha-v1";
-  const K={verbos:"verbos-familia-v1",perfect:"have-been-v1",oraciones:"oraciones-v1",prep:"prep-v1",ehs:"ehs-v1",phr:"phr-v1",lnk:"lnk-v1",ped:"ped-v1",spk:"spk-v1",racha:KR}, OWNER="ingles-owner", GUEST="ingles-invitado";
+  const K={verbos:"verbos-familia-v1",perfect:"have-been-v1",oraciones:"oraciones-v1",prep:"prep-v1",ehs:"ehs-v1",phr:"phr-v1",lnk:"lnk-v1",ped:"ped-v1",spk:"spk-v1",dom:"dominio-v1",tiempo:"ingles-tiempo-v1",racha:KR}, OWNER="ingles-owner", GUEST="ingles-invitado";
   const t=(k,v)=>window.I18N?window.I18N.t(k,v):k;
   const base=location.href.split(/[?#]/)[0].replace(/[^/]*$/,"");
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
@@ -30,7 +30,7 @@
   if(!window.supabase){say(t("s.sinSesion"));done(null);return}
   sb=window.supabase.createClient(URL_SB,KEY_SB);
 
-  function merge(a,b){const out={verbos:{...a.verbos},perfect:{...a.perfect},prep:{...a.prep},ehs:{...a.ehs},phr:{...a.phr},lnk:{...a.lnk},ped:{...a.ped},spk:{...a.spk},oraciones:{...a.oraciones,...b.oraciones}};
+  function merge(a,b){const out={verbos:{...a.verbos},perfect:{...a.perfect},prep:{...a.prep},ehs:{...a.ehs},phr:{...a.phr},lnk:{...a.lnk},ped:{...a.ped},spk:{...a.spk},dom:{},tiempo:{...a.tiempo},oraciones:{...a.oraciones,...b.oraciones}};
     for(const[k,v]of Object.entries(b.verbos||{}))if(!out.verbos[k]||(v.t||0)>(out.verbos[k].t||0))out.verbos[k]=v;
     for(const[k,v]of Object.entries(b.perfect||{}))out.perfect[k]=Math.max(v,out.perfect[k]||0);
     for(const[k,v]of Object.entries(b.prep||{}))out.prep[k]=Math.max(v,out.prep[k]||0);
@@ -39,6 +39,8 @@
     for(const[k,v]of Object.entries(b.lnk||{}))out.lnk[k]=Math.max(v,out.lnk[k]||0);
     for(const[k,v]of Object.entries(b.ped||{}))out.ped[k]=Math.max(v,out.ped[k]||0);
     for(const[k,v]of Object.entries(b.spk||{}))out.spk[k]=Math.max(v,out.spk[k]||0);
+    for(const sec of new Set([...Object.keys(a.dom||{}),...Object.keys(b.dom||{})])){const o={...(a.dom||{})[sec]};for(const[k,v]of Object.entries((b.dom||{})[sec]||{}))o[k]=Math.max(v,o[k]||0);out.dom[sec]=o}
+    for(const[k,v]of Object.entries(b.tiempo||{}))out.tiempo[k]=Math.max(v,out.tiempo[k]||0);
     out.racha={days:[...new Set([...(a.racha?.days||[]),...(b.racha?.days||[])])].sort((x,y)=>x-y).slice(-120)};
     return out}
   const local=()=>Object.fromEntries(Object.entries(K).map(([n,k])=>[n,read(k)]));

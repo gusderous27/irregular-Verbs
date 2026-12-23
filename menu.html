@@ -5,27 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Menú · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=12">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
+<link rel="stylesheet" href="estilo.css?v=13">
+<script src="dominio.js?v=13"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
-<main>
-  <h2 style="margin:6px 0 0" data-i="menu.titulo">¿Qué querés practicar hoy?</h2>
-  <div class="tiles">
-    <a class="tile" href="verbos.html" style="--tc:var(--c1)"><span class="ic" aria-hidden="true">🔤</span><b data-i="menu.verbos">Irregular Verbs</b><span data-i="menu.verbos.d">98 verbos por familias, con repaso espaciado</span></a>
-    <a class="tile" href="perfect.html" style="--tc:var(--c5)"><span class="ic" aria-hidden="true">⏳</span><b data-i="menu.perfect">Present Perfect</b><span data-i="menu.perfect.d">Simple y continuous: cinco actividades</span></a>
-    <a class="tile" href="practicar.html" style="--tc:var(--c4)"><span class="ic" aria-hidden="true">✍️</span><b data-i="menu.oraciones">Verbos en oraciones</b><span data-i="menu.oraciones.d">Presente, pasado y participio de cualquier verbo, regular o irregular</span></a>
-    <a class="tile" href="preposiciones.html" style="--tc:var(--c7)"><span class="ic" aria-hidden="true">📍</span><b data-i="menu.prep">Preposiciones (in, on, at)</b><span data-i="menu.prep.d">Cuándo va cada una, con explicaciones y seis actividades</span></a>
-    <a class="tile" href="ehs.html" style="--tc:var(--c2)"><span class="ic" aria-hidden="true">🦺</span><b data-i="menu.ehs">Inglés técnico (EHS)</b><span data-i="menu.ehs.d">Vocabulario de seguridad, salud y ambiente en 12 temas</span></a>
-    <a class="tile" href="phrasal.html" style="--tc:var(--c8)"><span class="ic" aria-hidden="true">🧩</span><b data-i="menu.phr">Phrasal Verbs</b><span data-i="menu.phr.d">138 phrasal verbs en 10 grupos, de los más usados a los específicos</span></a>
-    <a class="tile" href="linkers.html" style="--tc:var(--c6)"><span class="ic" aria-hidden="true">🔗</span><b data-i="menu.lnk">Linkers</b><span data-i="menu.lnk.d">40 conectores para unir ideas, en 5 grupos</span></a>
-    <a class="tile" href="pronunciacion.html" style="--tc:var(--c3)"><span class="ic" aria-hidden="true">🗣️</span><b data-i="menu.ped">Pronunciación de -ed</b><span data-i="menu.ped.d">Cuándo suena /t/, /d/ o /ɪd/, con audio</span></a>
-    <a class="tile" href="speaking.html" style="--tc:var(--c4)"><span class="ic" aria-hidden="true">🎤</span><b data-i="menu.spk">Speaking</b><span data-i="menu.spk.d">Shadowing y práctica para hablar simple, con tu voz</span></a>
-  </div>
+<main class="home">
+  <section class="hstats" aria-label="Tu día">
+    <div class="hpills">
+      <div class="hpill racha"><span class="pi" aria-hidden="true">🔥</span><div><small>Racha</small><b id="st-racha">0 días</b></div></div>
+      <div class="hpill meta"><span class="pi" aria-hidden="true">🎯</span><div><small>Meta diaria</small><b id="st-meta">0/20 min</b></div></div>
+    </div>
+    <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="st-bar"><i></i></div>
+  </section>
+  <h2 class="htit">¿Qué querés practicar hoy?</h2>
+  <p class="hsub">Elegí una categoría de actividades</p>
+  <div class="chips" id="chips" role="tablist"></div>
+  <div id="secs"></div>
 </main>
-<script src="idioma.js?v=12"></script>
-<script src="marco.js?v=12"></script>
+<script>
+(function(){
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+  const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+  const R={};dom.resumen().forEach(r=>R[r.key]=r);
+  /* sección -> filas: [clave de dominio, página, ícono, título, etiqueta, descripción, color, otras categorías] */
+  const SECS=[
+    {id:"gram",t:"Gramática y verbos",c:"--c6",rows:[
+      ["verbos","verbos.html","🔤","Verbos irregulares","Repaso espaciado","98 verbos por familias, con repaso espaciado.","--c6"],
+      ["perfect","perfect.html","⏳","Present Perfect","Simple y continuous","Cinco actividades para dominar el present perfect.","--c2"],
+      ["prep","preposiciones.html","📍","Preposiciones","in, on, at","Cuándo va cada una, con explicaciones y seis actividades.","--c7"]]},
+    {id:"prac",t:"Práctica y pronunciación",c:"--c4",rows:[
+      ["oraciones","practicar.html","✍️","Verbos en oraciones","Presente, pasado, participio","Armá oraciones con cualquier verbo, regular o irregular.","--c4"],
+      ["ped","pronunciacion.html","🗣️","Pronunciación de -ed","Audio","Cuándo suena /t/, /d/ o /ɪd/, con audio.","--c3"],
+      ["spk","speaking.html","🎤","Speaking","Shadowing y charla","Hablá simple y con fluidez: repetí, respondé rápido y hablá 1 minuto.","--c1"]]},
+    {id:"voc",t:"Vocabulario y expresión",c:"--c2",rows:[
+      ["phr","phrasal.html","🧩","Phrasal Verbs","138 phrasal verbs","De los más usados a los específicos, en 10 grupos.","--c5"],
+      ["ehs","ehs.html","🦺","Inglés técnico (EHS)","Seguridad, salud y ambiente","Vocabulario de trabajo en 12 temas.","--c2","tec"],
+      ["lnk","linkers.html","🔗","Linkers","40 conectores","Palabras para unir ideas, en 5 grupos.","--c6"]]}];
+  const CH=[["todo","Todo"],["gram","Gramática"],["prac","Práctica & Audio"],["voc","Vocabulario"],["tec","EHS / Técnico"]];
+  let cur="todo";
+  const cta=r=>r.pct>=100?"REPASAR":r.learned>0?"CONTINUAR":"EMPEZAR";
+  function rowEl(x){const[k,href,ic,t,tag,d,col]=x,r=R[k];
+    const a=el("a","arow");a.href=href;a.style.setProperty("--tc","var("+col+")");
+    a.innerHTML='<div class="ainfo"><div class="atit"><span class="aic" aria-hidden="true">'+ic+'</span><b></b></div><span class="atag"></span><p></p>'+
+      '<div class="aprog"><div class="bar"><i style="width:'+r.pct+'%"></i></div><small></small></div></div><span class="acta"></span>';
+    a.querySelector("b").textContent=t;a.querySelector(".atag").textContent=tag;a.querySelector("p").textContent=d;
+    a.querySelector("small").textContent=r.learned+" / "+r.total+" "+r.noun;
+    a.querySelector(".acta").textContent=cta(r)+" →";return a}
+  function draw(){
+    const box=document.getElementById("secs");box.replaceChildren();
+    SECS.forEach(S=>{const rows=S.rows.filter(x=>cur==="todo"||cur===S.id||(cur==="tec"&&x[7]==="tec"));if(!rows.length)return;
+      const sec=el("section","hsec");sec.style.setProperty("--sc","var("+S.c+")");
+      const h=el("div","hh");const t=el("h3");t.textContent=S.t;const n=el("span","npill");n.textContent=rows.length+(rows.length===1?" ACTIVIDAD":" ACTIVIDADES");h.append(t,n);
+      sec.append(h,...rows.map(rowEl));box.append(sec)});
+    const cnt=id=>id==="todo"?9:id==="tec"?1:SECS.find(s=>s.id===id).rows.length;
+    document.getElementById("chips").replaceChildren(...CH.map(([id,n])=>{const b=el("button","chip"+(id===cur?" on":""));b.type="button";b.textContent=n+" ("+cnt(id)+")";b.setAttribute("role","tab");b.setAttribute("aria-selected",id===cur);b.onclick=()=>{cur=id;draw()};return b}))}
+  draw();
+  /* racha y meta */
+  const dia=d=>Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5);
+  const d0=new Date(),hoy=d0.getFullYear()*10000+d0.getMonth()*100+100+d0.getDate();
+  function stats(){const set=new Set((rd("ingles-racha-v1").days||[]).map(dia)),h=dia(hoy);let n=0,c=set.has(h)?h:h-1;while(set.has(c)){n++;c--}
+    document.getElementById("st-racha").textContent=n+(n===1?" día":" días");
+    const min=Math.floor(dom.segHoy()/60),meta=dom.meta(),p=Math.min(100,Math.round(min/meta*100));
+    document.getElementById("st-meta").textContent=min+"/"+meta+" min ("+p+"%)";
+    const b=document.getElementById("st-bar");b.firstElementChild.style.width=p+"%";b.setAttribute("aria-valuenow",p)}
+  stats();setInterval(stats,15000);window.onSync=()=>{draw();stats()};addEventListener("pageshow",()=>{draw();stats()});
+})();
+</script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 </body>
 </html>

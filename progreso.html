@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Progreso · English Gym</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css?v=13">
+<script src="dominio.js?v=13"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
+</head>
+<body>
+<main class="home">
+  <h2 class="htit">Tu progreso</h2>
+  <p class="hsub">Un ejercicio cuenta como aprendido cuando lo respondés bien 3 veces, en días distintos.</p>
+  <div class="hpills" id="pp"></div>
+  <h3 class="ptit">Últimos 7 días</h3>
+  <div class="week" id="wk" aria-label="Minutos por día"></div>
+  <h3 class="ptit">Por sección</h3>
+  <div id="sec"></div>
+</main>
+<script>
+(function(){
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+  const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
+  const key=d=>String(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate());
+  const dia=d=>Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5);
+  const fmt=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min"};
+  function draw(){
+    const T=rd("ingles-tiempo-v1"),set=new Set((rd("ingles-racha-v1").days||[]).map(dia)),h=dia(+key(new Date()));
+    let n=0,c=set.has(h)?h:h-1;while(set.has(c)){n++;c--}
+    const total=Object.values(T).reduce((a,b)=>a+b,0),R=dom.resumen(),L=R.reduce((a,r)=>a+r.learned,0),N=R.reduce((a,r)=>a+r.total,0);
+    const P=(ic,lab,val,col)=>{const p=el("div","hpill");p.style.background="color-mix(in srgb,var("+col+") 12%,var(--card))";const i=el("span","pi",ic);const d=el("div");d.append(el("small","",lab),el("b","",val));p.append(i,d);return p};
+    document.getElementById("pp").replaceChildren(P("🔥","Racha",n+(n===1?" día":" días"),"--c1"),P("🎯","Hoy",fmt(dom.segHoy())+" / "+dom.meta()+" min","--c6"),P("🏅","Aprendido",L+" de "+N,"--c4"),P("⏱️","Tiempo total",fmt(total),"--c7"));
+    const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push([d,T[key(d)]||0])}
+    const mx=Math.max(dom.meta()*60,...days.map(x=>x[1]));
+    document.getElementById("wk").replaceChildren(...days.map(([d,s])=>{const w=el("div","wd");const b=el("div","wb");const i=el("i");i.style.height=Math.max(s?6:0,Math.round(s/mx*100))+"%";if(s>=dom.meta()*60)i.className="ok";b.append(i);
+      w.append(el("small","",Math.round(s/60)+"'"),b,el("small","","DLMMJVS"[d.getDay()]));return w}));
+    document.getElementById("sec").replaceChildren(...R.map(r=>{const d=el("div","pr");d.style.setProperty("--tc","var("+r.color+")");
+      const t=el("div","pt");t.append(el("b","",r.name),el("span","",r.pct+"%"));const bar=el("div","bar");const i=el("i");i.style.width=r.pct+"%";bar.append(i);
+      d.append(t,bar,el("small","mute",r.learned+" de "+r.total+" "+r.noun));return d}))}
+  draw();window.onSync=draw;addEventListener("pageshow",draw);
+})();
+</script>
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js?v=13"></script>
+</body>
+</html>
