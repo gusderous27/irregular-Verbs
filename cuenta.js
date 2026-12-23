@@ -16,7 +16,9 @@
 
   window.cuenta={ready,get user(){return user},isGuest:()=>!user&&guest.on(),enterAsGuest:()=>guest.set(),
     push(){racha();if(!sb||!user)return;clearTimeout(timer);timer=setTimeout(sync,600)},
-    async login(){if(!sb){say(t("s.errLogin"));return}
+    async session(){if(!sb)return null;const{data}=await sb.auth.getSession();return data.session},
+    async login(){if(window.__EGAPP&&window.__nsr){__nsr.openLogin("https://gusderous27.github.io/irregular-Verbs/app-login.html");return}
+      if(!sb){say(t("s.errLogin"));return}
       const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:base+"index.html"}});
       if(error)say(t("s.errLogin"))},
     async perfil(){if(!sb||!user)return{};const{data,error}=await sb.from("eng_perfil").select("nombre,apellido,pais,foto").eq("user_id",user.id).maybeSingle();if(error)throw error;return data||{}},
@@ -29,6 +31,8 @@
 
   if(!window.supabase){say(t("s.sinSesion"));done(null);return}
   sb=window.supabase.createClient(URL_SB,KEY_SB);
+  /* en la app de Android: recibe la sesión que se inició en Chrome */
+  window.__egAuth=async(a,r)=>{try{const{error}=await sb.auth.setSession({access_token:a,refresh_token:r});if(!error){guest.del();location.href="menu.html"}else say(t("s.errLogin"))}catch(e){say(t("s.errLogin"))}};
 
   function merge(a,b){const out={verbos:{...a.verbos},perfect:{...a.perfect},prep:{...a.prep},ehs:{...a.ehs},phr:{...a.phr},lnk:{...a.lnk},ped:{...a.ped},spk:{...a.spk},dom:{},tiempo:{...a.tiempo},oraciones:{...a.oraciones,...b.oraciones}};
     for(const[k,v]of Object.entries(b.verbos||{}))if(!out.verbos[k]||(v.t||0)>(out.verbos[k].t||0))out.verbos[k]=v;

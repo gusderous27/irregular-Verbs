@@ -1,0 +1,6 @@
+{
+ "name":"English Gym","short_name":"English Gym","description":"Practicá inglés gratis: verbos irregulares, Present Perfect, preposiciones, inglés técnico y phrasal verbs.",
+ "lang":"es","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait",
+ "background_color":"#F4F6F9","theme_color":"#012169",
+ "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
+}

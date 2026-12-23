@@ -34,7 +34,15 @@
   document.getElementById("inv").onclick=()=>{try{localStorage.setItem("ingles-invitado","1")}catch(e){}go()};
   document.getElementById("g").onclick=()=>{if(c&&c.login)c.login();else st.textContent=I18N.t("login.error")};
   if(!c){show();st.textContent=I18N.t("login.error");return}
-  c.ready.then(u=>{if(u||c.isGuest())go();else show()});
+  c.ready.then(async u=>{
+    let flag=null;try{flag=localStorage.getItem("eg-app-login")}catch(e){}
+    if(u&&flag){try{localStorage.removeItem("eg-app-login")}catch(e){}
+      const s=await c.session();
+      if(s){const url="egym://auth?a="+encodeURIComponent(s.access_token)+"&r="+encodeURIComponent(s.refresh_token);
+        acc.hidden=true;st.textContent="Volviendo a English Gym…";delete st.dataset.i;
+        const b=document.createElement("a");b.className="authbtn prim";b.href=url;b.textContent="Abrir English Gym";b.style.display="block";b.style.textAlign="center";b.style.textDecoration="none";
+        st.after(b);location.href=url;return}}
+    if(u||c.isGuest())go();else show()});
   setTimeout(show,3000);
 })();
 </script>
