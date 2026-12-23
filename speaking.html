@@ -176,15 +176,21 @@ function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();retu
   const finish=(said,self)=>{if(finished||!S)return;finished=true;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
     const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;dom.hit("spk","f:"+Q[0],ok,true);mic.hidden=true;barw.hidden=true;live.textContent="";
     rc(out,el("b",{},ok?"¡A tiempo!":"Se te pasó el tiempo"),said?el("p",{},"Dijiste: “"+said+"”"):null,el("p",{class:"mute",style:"margin:4px 0 0"},"Una respuesta posible: ",el("i",{},Q[1])," ",voz.btn(Q[1],"Escuchar la respuesta")));out.hidden=false;foot.replaceChildren(next())};
-  const go=()=>{if(started)return;started=true;speechSynthesis&&speechSynthesis.cancel();mic.textContent=hasSR?"⏹ Listo":"⏹ Ya contesté";const t0=Date.now();
-    tmr=setInterval(()=>{const f=Math.min((Date.now()-t0)/(FSEC*1000),1);bar.style.width=(f*100)+"%";if(f>=1){clearInterval(tmr);hasSR?finish(live.textContent):finish("",false)}},100);
-    if(hasSR)listen({cont:false,keep:()=>!finished&&!live.textContent,onText:t=>{live.textContent=t},onEnd:t=>{if(!finished)finish(t||live.textContent)},onErr:c=>{live.textContent=errMsg(c)}});
-    mic.onclick=()=>{hasSR?finish(live.textContent):finish("",true)}};
+  let heard="",timing=false;const tk=tok;
+  const startTimer=()=>{if(timing||finished)return;timing=true;const t0=Date.now();
+    tmr=setInterval(()=>{const f=Math.min((Date.now()-t0)/(FSEC*1000),1);bar.style.width=(f*100)+"%";if(f>=1){clearInterval(tmr);hasSR?finish(heard):finish("",false)}},100)};
+  const go=()=>{if(started||finished||tk!==tok)return;started=true;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+    mic.textContent=hasSR?"⏹ Listo":"⏹ Ya contesté";
+    if(!hasSR){startTimer();mic.onclick=()=>finish("",true);return}
+    live.textContent="Preparando el micrófono…";setTimeout(startTimer,2500);
+    listen({cont:false,keep:()=>!finished&&!heard,onReady:()=>{live.textContent="🎙️ Hablá ahora…";startTimer()},onText:t=>{heard=t;live.textContent=t},onEnd:t=>{if(!finished)finish(t||heard)},onErr:c=>{if(!heard)live.textContent=errMsg(c)}});
+    mic.onclick=()=>finish(heard)};
   mic=el("button",{class:"mic",type:"button",onclick:go},"🎤 Hablar");
   const box=el("div",{class:"card qc"},el("p",{class:"qm"},`Tenés ${FSEC} segundos. Contestá corto, como puedas.`),
     el("div",{class:"vrow"},el("p",{class:"sh"},Q[0]),voz.btn(Q[0],"Escuchar la pregunta")),barw,mic,live);
   app.replaceChildren(el("h2",{class:"ejt"},"Respondé rápido"),el("p",{class:"ejn"},`Pregunta ${S.n+1} de ${S.q.length}`),box,out,foot,salir(home));
-  setTimeout(()=>voz.say(Q[0],0.9),200)}
+  /* lee la pregunta y, al terminar, abre el micrófono solo */
+  setTimeout(()=>{if(tk===tok)voz.say(Q[0],0.9,()=>{if(tk===tok&&!started)setTimeout(go,350)})},200)}
 
 /* ---------- 3. Hablá 30 segundos ---------- */
 const FIL=/\b(um+|uh+|uhm+|er|erm|hmm+)\b/g;
