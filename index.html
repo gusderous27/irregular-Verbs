@@ -38,10 +38,11 @@
     let flag=null;try{flag=localStorage.getItem("eg-app-login")}catch(e){}
     if(u&&flag){try{localStorage.removeItem("eg-app-login")}catch(e){}
       const s=await c.session();
-      if(s){const url="egym://auth?a="+encodeURIComponent(s.access_token)+"&r="+encodeURIComponent(s.refresh_token);
-        acc.hidden=true;st.textContent="Volviendo a English Gym…";delete st.dataset.i;
-        const b=document.createElement("a");b.className="authbtn prim";b.href=url;b.textContent="Abrir English Gym";b.style.display="block";b.style.textAlign="center";b.style.textDecoration="none";
-        st.after(b);location.href=url;return}}
+      if(s){const q="a="+encodeURIComponent(s.access_token)+"&r="+encodeURIComponent(s.refresh_token);
+        const url="intent://auth?"+q+"#Intent;scheme=egym;package=com.proyectohs.englishgym;end";
+        acc.hidden=true;st.textContent="Listo. Tocá el botón para volver a English Gym.";delete st.dataset.i;
+        const b=document.createElement("a");b.className="authbtn prim";b.href=url;b.textContent="Volver a English Gym";b.style.display="block";b.style.textAlign="center";b.style.textDecoration="none";
+        st.after(b);setTimeout(()=>{location.href=url},400);return}}
     if(u||c.isGuest())go();else show()});
   setTimeout(show,3000);
 })();
