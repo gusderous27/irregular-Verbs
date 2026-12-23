@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speaking · English Gym</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css?v=12">
+<style>
+.stack{display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.qc{padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.qt{font:700 26px/1.2 var(--fd);text-align:center;text-transform:none;margin:0;word-break:break-word}
+.qs{font:600 20px/1.4 var(--fb);text-align:center;margin:0}
+.qm{color:var(--muted);font-size:14px;text-align:center;margin:0}
+.opt{text-align:center;width:100%}
+.opt.ok{background:var(--primary-s);border-color:var(--ok,#3FA34D);box-shadow:inset 0 0 0 1px var(--ok,#3FA34D);font-weight:700}
+.opt.no{border-color:var(--c1);box-shadow:inset 0 0 0 1px var(--c1)}
+.fb{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14.5px;line-height:1.4}
+.fb b{display:block;margin-bottom:2px}
+.inp{width:100%;font-size:20px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:center}
+.ins{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wl .w{padding:10px 14px}
+.wl b{font-size:17px}.wl .e{color:var(--primary-d)}
+.wl small{display:block;color:var(--muted);margin-top:2px}
+.tiles.fams .tile .ic{font-size:26px;line-height:1}
+.big{text-align:center;font:700 44px/1 var(--fd)}
+.rl{padding:20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.tips{padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.tips p{margin:0}
+.priv{font-size:12.5px}
+.sh{font:700 24px/1.3 var(--fb);text-align:center;margin:0}
+.vrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.btnv{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 15px var(--fb);cursor:pointer}
+.mic{border:0;border-radius:999px;padding:16px 22px;background:var(--c1);color:#fff;font:700 18px var(--fb);cursor:pointer;align-self:center;min-width:180px}
+.mic.on{background:var(--c4);animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.7}}@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.live{min-height:24px;text-align:center;color:var(--muted);font-size:15px;margin:0}
+.cmp{font:600 20px/1.5 var(--fb);margin:6px 0 0}.wok{color:var(--c4)}.wno{color:var(--c1);text-decoration:underline}
+.bar.tm{height:8px}.bar.tm i{transition:width .1s linear}
+button.main.skip{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line)}
+.ex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chip{padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.fbx{padding:14px 16px;display:flex;flex-direction:column;gap:8px}.fbx h3{margin:0;font:700 20px var(--fd)}
+.st{display:flex;gap:10px}.st div{flex:1;background:var(--soft);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column}.st b{font:700 28px var(--fd)}.st span{font-size:12px;color:var(--muted)}
+.said{margin:0;font-style:italic;color:var(--muted)}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=12" defer></script>
+</head>
+<body>
+<main id="app"></main>
+<script src="voz.js?v=12"></script>
+<script src="speaking-data.js?v=12"></script>
+<script src="idioma.js?v=12"></script>
+<script src="marco.js?v=12"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js?v=12"></script>
+<script>
+(function(){
+const KEY="spk-v1",app=document.getElementById("app");
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,hasSR=!!SR;
+let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let view="home",G=null,S=null,rec=null,tmr=null,tok=0;
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push()}
+const up=(k,v)=>{if(!(best[k]>=v)){best[k]=v;save()}};
+const add=(k,v)=>{best[k]=(best[k]||0)+v;save()};
+const rc=(n,...k)=>n.replaceChildren(...k.filter(x=>x!=null));
+const salir=fn=>el("button",{class:"salir",type:"button",onclick:fn},"Cambiar de ejercicio");
+
+/* ---------- voz y micrófono ---------- */
+function stopAll(){tok++;clearInterval(tmr);tmr=null;if(rec){rec.stop();rec=null}try{speechSynthesis.cancel()}catch(e){}}
+function listen(o){ /* o: onText(texto parcial), onEnd(texto final), onErr(código), cont, keep() */
+  const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=!!o.cont;r.maxAlternatives=1;
+  let fin="",it="",live=true,done=false;
+  const finish=()=>{if(done)return;done=true;live=false;rec=null;o.onEnd((fin+" "+it).trim())};
+  r.onresult=e=>{it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=" "+t;else it+=" "+t}o.onText((fin+" "+it).trim())};
+  r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;o.onErr&&o.onErr(e.error)};
+  r.onend=()=>{if(live&&o.keep&&o.keep()){fin=(fin+" "+it).trim();it="";try{r.start();return}catch(e){}}finish()};
+  try{r.start()}catch(e){o.onErr&&o.onErr("start");return null}
+  rec={stop(){live=false;try{r.stop()}catch(e){}setTimeout(finish,600)}};return rec}
+const ERR={"not-allowed":"No tengo permiso para usar el micrófono. Habilitalo en los permisos del sitio y probá de nuevo.","service-not-allowed":"El navegador no permite el reconocimiento de voz acá.","audio-capture":"No encuentro un micrófono.",network:"El reconocimiento de voz necesita internet.",start:"No pude iniciar el micrófono. Probá de nuevo."};
+const errMsg=c=>ERR[c]||"El micrófono falló ("+c+"). Probá de nuevo.";
+
+/* ---------- comparar lo que dijiste con la frase ---------- */
+const EXP={"i'm":"i am","it's":"it is","don't":"do not","can't":"can not","cannot":"can not","i'd":"i would","i'll":"i will","we're":"we are","you're":"you are","they're":"they are","isn't":"is not","didn't":"did not","doesn't":"does not","won't":"will not","that's":"that is","what's":"what is","there's":"there is","let's":"let us","i've":"i have","we've":"we have","haven't":"have not","couldn't":"could not","wouldn't":"would not","aren't":"are not","wasn't":"was not","he's":"he is","she's":"she is","how's":"how is","who's":"who is","where's":"where is","you'll":"you will","we'll":"we will","they'll":"they will"};
+const toks=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean).flatMap(w=>(EXP[w]||w).split(" "));
+function compare(target,said){
+  const words=target.split(/\s+/),T=[],own=[];
+  words.forEach((w,i)=>toks(w).forEach(t=>{T.push(t);own.push(i)}));
+  const U=toks(said),n=T.length,m=U.length,D=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=T[i-1]===U[j-1]?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
+  const hit=new Set();let i=n,j=m;while(i>0&&j>0){if(T[i-1]===U[j-1]){hit.add(i-1);i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}
+  const ok=words.map((w,k)=>{const idx=own.map((o,p)=>o===k?p:-1).filter(p=>p>=0);return idx.length?idx.every(p=>hit.has(p)):true});
+  return{pct:n?Math.round(D[n][m]/n*100):0,words,ok}}
+
+/* ---------- inicio ---------- */
+window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else home();return true}};
+window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
+const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
+function home(){stopAll();view="home";G=S=null;
+  app.replaceChildren(...[el("h1",{},"Speaking"),
+    el("p",{class:"mute"},"Hablar simple, pero bien. Frases cortas, sin frenarte por un error: lo importante es que salgan las palabras."),
+    hasSR?null:el("div",{class:"fb"},el("b",{},"Tu navegador no entiende voz"),"Podés practicar igual: vas a escuchar y hablar, y marcar vos cómo te fue. Para que la app te escuche y compare, usá Chrome (Android o computadora)."),
+    el("div",{class:"tiles"},
+      el("button",{class:"tile",type:"button",onclick:shHome},el("span",{class:"ic","aria-hidden":"true"},"🎧"),el("b",{},"Shadowing"),el("span",{},`Escuchá y repetí frases, 6 temas · ${shPct()}%`)),
+      el("button",{class:"tile",type:"button",onclick:fastStart},el("span",{class:"ic","aria-hidden":"true"},"⚡"),el("b",{},"Respondé rápido"),el("span",{},"Preguntas simples, 10 segundos para contestar"+(best.fast!=null?` · mejor: ${best.fast} de 8`:""))),
+      el("button",{class:"tile",type:"button",onclick:()=>talkHome()},el("span",{class:"ic","aria-hidden":"true"},"🎤"),el("b",{},"Hablá 30 segundos"),el("span",{},"Un tema, tu voz y frases simples"+(best.talk?` · ${best.talk} práctica${best.talk>1?"s":""}`:"")))),
+    el("div",{class:"card tips"},el("b",{},"Tres reglas para soltarte"),
+      el("p",{},"1. Frases cortas: sujeto + verbo + algo. “I work in a factory.” ya está bien."),
+      el("p",{},"2. Si te trabás, seguí. Repetí la última palabra y avanzá, sin volver atrás."),
+      el("p",{},"3. Fórmula de 3 pasos: respuesta, porque, ejemplo. “I like summer. It's warm. For example, I go to the beach.”")),
+    el("p",{class:"mute priv"},"Cuando usás el micrófono, el navegador convierte tu voz en texto con su servicio de reconocimiento de voz (en Chrome, de Google). English Gym no guarda tu voz.")].filter(x=>x!=null));
+  scrollTo(0,0)}
+
+/* ---------- 1. Shadowing ---------- */
+function shHome(){stopAll();view="shhome";
+  app.replaceChildren(el("h2",{class:"ejt"},"Shadowing"),
+    el("p",{class:"qm"},"Escuchás una frase y la repetís en voz alta, pegada a la voz, con el mismo ritmo y la misma música. Primero lento, después normal."),
+    el("div",{class:"tiles fams"},...SHADOW.map(g=>{const p=Math.min(best["sh:"+g.id]||0,100),f=el("i");f.style.width=p+"%";
+      return el("button",{class:"tile",type:"button",onclick:()=>shStart(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},`${g.lines.length} frases · mejor: ${p}%`),el("div",{class:"bar"},f))})),
+    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));
+  scrollTo(0,0)}
+function shStart(g){stopAll();G=g;S={n:0,sc:[]};shCard();scrollTo(0,0)}
+function shEnd(){stopAll();view="shend";const avg=Math.round(S.sc.reduce((a,b)=>a+b,0)/G.lines.length);up("sh:"+G.id,avg);
+  app.replaceChildren(el("h2",{class:"ejt"},"Shadowing: "+G.name),
+    el("div",{class:"card rl"},el("div",{class:"big"},avg+"%"),el("p",{class:"qm"},avg>=85?"¡Muy claro! Probá el próximo tema.":avg>=60?"Bien. Repetí las frases que más te costaron.":"Escuchá de nuevo, más lento, y repetí de a poco.")),
+    el("button",{class:"main",type:"button",onclick:()=>shStart(G)},"Otra vez"),
+    el("button",{class:"salir",type:"button",onclick:shHome},"Cambiar de tema"));scrollTo(0,0)}
+function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();return}
+  const out=el("div",{class:"fb",role:"status"});out.hidden=true;const foot=el("div",{class:"col"});
+  const live=el("p",{class:"live"},"");let mic;
+  const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;shCard();scrollTo(0,0)}},S.n+1>=G.lines.length?"Ver resultado":"Siguiente");
+  const nx=next();
+  const show=pct=>{S.sc[S.n]=Math.max(S.sc[S.n]||0,pct)};
+  const done=said=>{mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
+    if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
+    const c=compare(L[0],said);show(c.pct);
+    rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
+      el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
+      el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;if(!nx.isConnected)foot.append(nx)};
+  if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}
+      speechSynthesis&&speechSynthesis.cancel();out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";
+      listen({onText:t=>{live.textContent=t},onEnd:done,onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})}},"🎤 Repetir")}
+  else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
+      el("button",{class:"opt",type:"button",onclick:()=>{show(100);rc(out,el("b",{},"Muy bien"));foot.replaceChildren(next())}},"La dije bien, fluida"),
+      el("button",{class:"opt",type:"button",onclick:()=>{show(50);rc(out,el("b",{},"Probá de nuevo, más lento"))}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya la repetí")}
+  const box=el("div",{class:"card qc"},el("p",{class:"qm"},"1. Escuchá · 2. Repetí en voz alta · 3. Tocá el micrófono"),
+    el("p",{class:"sh"},L[0]),el("p",{class:"qm"},L[1]),
+    el("div",{class:"vrow"},el("button",{class:"btnv",type:"button",onclick:()=>voz.say(L[0],1)},"🔊 Normal"),el("button",{class:"btnv",type:"button",onclick:()=>voz.say(L[0],0.65)},"🐢 Lenta")),
+    mic,live);
+  if(!voz.ok())box.insertBefore(el("p",{class:"qm"},"No hay voces en inglés en este dispositivo. Podés leer la frase y repetirla."),box.children[1]);
+  foot.append(el("button",{class:"main skip",type:"button",onclick:()=>{S.sc[S.n]=S.sc[S.n]||0;S.n++;shCard();scrollTo(0,0)}},"Saltar esta frase"));
+  app.replaceChildren(el("h2",{class:"ejt"},"Shadowing: "+G.name),el("p",{class:"ejn"},`Frase ${S.n+1} de ${G.lines.length}`),box,out,foot,salir(shHome));
+  setTimeout(()=>voz.say(L[0],0.8),200)}
+
+/* ---------- 2. Respondé rápido ---------- */
+const FSEC=10;
+function fastStart(){stopAll();S={q:mix(FAST).slice(0,8),n:0,ans:0,words:0};fastCard();scrollTo(0,0)}
+function fastEnd(){stopAll();view="fastend";up("fast",S.ans);
+  app.replaceChildren(el("h2",{class:"ejt"},"Respondé rápido"),
+    el("div",{class:"card rl"},el("div",{class:"big"},`${S.ans} de ${S.q.length}`),el("p",{class:"qm"},`Contestaste a tiempo ${S.ans} preguntas.`+(S.ans>=7?" ¡Muy fluido!":S.ans>=5?" Bien. Probá otra ronda.":" Está bien: contestá con 3 o 4 palabras y seguí."))),
+    el("button",{class:"main",type:"button",onclick:fastStart},"Otra ronda"),el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();return}
+  const bar=el("i"),barw=el("div",{class:"bar tm"},bar),live=el("p",{class:"live"},""),out=el("div",{class:"fb",role:"status"});out.hidden=true;
+  const foot=el("div",{class:"col"});let started=false,finished=false,mic;
+  const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;fastCard();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
+  const finish=(said,self)=>{if(finished)return;finished=true;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
+    const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;mic.hidden=true;barw.hidden=true;live.textContent="";
+    rc(out,el("b",{},ok?"¡A tiempo!":"Se te pasó el tiempo"),said?el("p",{},"Dijiste: “"+said+"”"):null,el("p",{class:"mute",style:"margin:4px 0 0"},"Una respuesta posible: ",el("i",{},Q[1])," ",voz.btn(Q[1],"Escuchar la respuesta")));out.hidden=false;foot.replaceChildren(next())};
+  const go=()=>{if(started)return;started=true;speechSynthesis&&speechSynthesis.cancel();mic.textContent=hasSR?"⏹ Listo":"⏹ Ya contesté";const t0=Date.now();
+    tmr=setInterval(()=>{const f=Math.min((Date.now()-t0)/(FSEC*1000),1);bar.style.width=(f*100)+"%";if(f>=1){clearInterval(tmr);hasSR?finish(live.textContent):finish("",false)}},100);
+    if(hasSR)listen({cont:false,keep:()=>!finished&&!live.textContent,onText:t=>{live.textContent=t},onEnd:t=>{if(!finished)finish(t||live.textContent)},onErr:c=>{live.textContent=errMsg(c)}});
+    mic.onclick=()=>{hasSR?finish(live.textContent):finish("",true)}};
+  mic=el("button",{class:"mic",type:"button",onclick:go},"🎤 Hablar");
+  const box=el("div",{class:"card qc"},el("p",{class:"qm"},`Tenés ${FSEC} segundos. Contestá corto, como puedas.`),
+    el("div",{class:"vrow"},el("p",{class:"sh"},Q[0]),voz.btn(Q[0],"Escuchar la pregunta")),barw,mic,live);
+  app.replaceChildren(el("h2",{class:"ejt"},"Respondé rápido"),el("p",{class:"ejn"},`Pregunta ${S.n+1} de ${S.q.length}`),box,out,foot,salir(home));
+  setTimeout(()=>voz.say(Q[0],0.9),200)}
+
+/* ---------- 3. Hablá 30 segundos ---------- */
+const FIL=/\b(um+|uh+|uhm+|er|erm|hmm+)\b/g;
+const CON=["and","but","because","so","then","first","after that","also","however","for example","finally","next","or","when","if","before","after","for instance","in addition"];
+let TL=30,TI=0,TQ=null;
+function talkHome(){stopAll();view="talkhome";TQ=TQ||mix(TALK);
+  app.replaceChildren(el("h2",{class:"ejt"},"Hablá 30 segundos"),
+    el("p",{class:"qm"},"Elegí cuánto querés hablar. Un tema, tu voz, y frases simples. No importa si no es perfecto: importa no parar."),
+    el("div",{class:"tiles"},...[[30,"30 segundos","Para empezar: 3 o 4 frases"],[60,"1 minuto","Para animarte a más"]].map(([s,n,d])=>
+      el("button",{class:"tile",type:"button",onclick:()=>{TL=s;talkCard()}},el("span",{class:"ic","aria-hidden":"true"},s===30?"⏱️":"⏲️"),el("b",{},n),el("span",{},d)))),
+    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+function talkCard(){stopAll();view="talk";const T=TQ[TI%TQ.length];
+  const bar=el("i"),barw=el("div",{class:"bar tm"},bar),live=el("p",{class:"live",style:"min-height:60px;text-align:left"},""),out=el("div",{class:"card fbx",role:"status"});out.hidden=true;
+  const foot=el("div",{class:"col"});let t0=0,running=false,finished=false,mic;
+  const another=()=>el("button",{class:"main",type:"button",onclick:()=>{TI++;talkCard();scrollTo(0,0)}},"Otro tema");
+  const finish=said=>{if(finished)return;finished=true;running=false;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
+    const secs=Math.max(1,Math.round((Date.now()-t0)/1000));mic.hidden=true;barw.hidden=true;live.hidden=true;
+    const tk=toks(said||""),n=tk.length;
+    if(!hasSR){add("talk",1);add("sec",secs);rc(out,el("h3",{},"¿Cómo te salió?"),el("div",{class:"col"},el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"¡Muy bien!"),el("p",{},"Hablaste en voz alta. Eso es lo que entrena la fluidez."))}},"Hablé todo el tiempo"),el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"Está bien"),el("p",{},"Probá de nuevo con la fórmula: respuesta, porque, ejemplo."))}},"Me quedé en silencio")));out.hidden=false;foot.replaceChildren(another());return}
+    if(n>=10){add("talk",1);add("sec",secs)}
+    const wpm=Math.round(n/secs*60),fil=((said||"").toLowerCase().match(FIL)||[]).length,low=(" "+tk.join(" ")+" "),used=CON.filter(c=>low.includes(" "+c+" "));
+    const tip=n<10?"No te escuché bien o hablaste poco. Probá de nuevo, más cerca del micrófono y con una frase corta para arrancar.":n<TL*1.0?"Muy bien por animarte. La próxima, intentá no frenar: frases cortas, una atrás de otra.":"¡Hablaste sin parar! Ahora cuidá una cosa: frases simples y claras.";
+    const gram=el("div",{class:"gram"});
+    rc(out,el("h3",{},"Tu resultado"),
+      el("div",{class:"st"},el("div",{},el("b",{},String(n)),el("span",{},"palabras")),el("div",{},el("b",{},String(wpm)),el("span",{},"por minuto")),el("div",{},el("b",{},String(fil)),el("span",{},"um / uh"))),
+      el("p",{class:"mute",style:"margin:8px 0 0"},"Dijiste:"),el("p",{class:"said"},said||"(nada)"),
+      used.length?el("p",{},"Conectores que usaste: ",el("b",{},used.join(", ")),". ¡Eso suena fluido!"):el("p",{class:"mute"},"Probá agregar un conector: and, but, because, then."),
+      el("p",{},tip),
+      n>=3?el("button",{class:"opt",type:"button",onclick:()=>checkGram(said,gram)},"Revisar mi gramática"):null,
+      n>=3?el("p",{class:"mute",style:"font-size:12.5px;margin:0"},"Al revisar, tu texto se envía a LanguageTool. No digas datos personales."):null,gram);out.hidden=false;foot.replaceChildren(another())};
+  const go=()=>{if(running)return;running=true;t0=Date.now();speechSynthesis&&speechSynthesis.cancel();mic.textContent="⏹ Terminar";
+    tmr=setInterval(()=>{const f=Math.min((Date.now()-t0)/(TL*1000),1);bar.style.width=(f*100)+"%";if(f>=1){clearInterval(tmr);hasSR?(rec?rec.stop():finish(live.textContent)):finish("")}},100);
+    if(hasSR)listen({cont:true,keep:()=>running&&!finished,onText:t=>{live.textContent=t},onEnd:t=>finish(t||live.textContent),onErr:c=>{live.textContent=errMsg(c)}});
+    mic.onclick=()=>{if(hasSR){if(rec)rec.stop();else finish(live.textContent)}else finish("")}};
+  mic=el("button",{class:"mic",type:"button",onclick:go},"🎤 Empezar");
+  const box=el("div",{class:"card qc"},el("p",{class:"sh"},T[0]),el("p",{class:"qm"},T[1]),
+    el("p",{class:"qm",style:"margin-top:4px"},"Podés empezar con:"),el("div",{class:"ex"},...T[2].map(s=>el("span",{class:"chip"},s))),
+    el("p",{class:"qm"},"Fórmula: respuesta · porque · ejemplo"),barw,mic,live);
+  foot.append(el("button",{class:"main skip",type:"button",onclick:()=>{TI++;talkCard()}},"Cambiar de tema"));
+  app.replaceChildren(el("h2",{class:"ejt"},"Hablá "+(TL===30?"30 segundos":"1 minuto")),box,out,foot,salir(talkHome));
+}
+const SKIP=["UPPERCASE_SENTENCE_START","PUNCTUATION_PARAGRAPH_END","COMMA_PARENTHESIS_WHITESPACE","MORFOLOGIK_RULE_EN_US"];
+async function checkGram(text,holder){rc(holder,el("p",{class:"mute"},"Revisando…"));
+  try{const T2=text.charAt(0).toUpperCase()+text.slice(1)+".";const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({language:"en-US",text:T2})});
+    if(!r.ok)throw new Error(r.status);
+    const ms=(await r.json()).matches.filter(m=>!SKIP.includes(m.rule.id)&&!["PUNCTUATION","CASING","TYPOGRAPHY","STYLE"].includes(m.rule.category.id));
+    holder.replaceChildren(...(ms.length?ms.slice(0,6).map(m=>el("p",{class:"bad"},`✗ “${T2.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ok"},"✓ No se encontraron errores de gramática.")]),
+      el("p",{class:"mute",style:"font-size:12.5px"},"El texto sale de lo que entendió el micrófono, así que puede haber errores que no son tuyos. Corrector: ",el("a",{href:"https://languagetool.org",target:"_blank"},"LanguageTool"),"."));
+  }catch(e){holder.replaceChildren(el("p",{class:"mute"},"No se pudo usar el corrector ahora."))}}
+home();
+})();
+</script>
+</body>
+</html>

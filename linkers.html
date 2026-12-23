@@ -33,6 +33,7 @@
 <body>
 <main id="app"></main>
 <script src="voz.js?v=12"></script>
+<script src="frases.js?v=12"></script>
 <script src="linkers-data.js?v=12"></script>
 <script src="idioma.js?v=12"></script>
 <script src="marco.js?v=12"></script>
@@ -41,14 +42,15 @@
 <script>
 (function(){
 const KEY="lnk-v1",N=8,app=document.getElementById("app");
-const ACTS=[["sig","Significado","Elegí qué significa el linker","🎯"],["ctx","Completá la oración","Una oración en inglés, tres opciones","🧩"],["esc","Escribí el linker","Leés la oración y lo escribís vos","⌨️"]];
+const ACTS=[["sig","Significado","Elegí qué significa el linker","🎯"],["ctx","Completá la oración","Una oración en inglés, tres opciones","🧩"],["esc","Escribí el linker","Leés la oración y lo escribís vos","⌨️"],["mia","Escribí tu oración","Usá el linker en una oración tuya","✍️"]];
 let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let C=null,A=null,S=null,view="home";
 function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e}
 const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"");
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-const pct=c=>Math.round(ACTS.reduce((s,a)=>s+Math.min(best[c.id+":"+a[0]]||0,N),0)/(ACTS.length*N)*100);
+const mx=id=>id==="mia"?5:N;
+const pct=c=>Math.round(ACTS.reduce((s,a)=>s+Math.min(best[c.id+":"+a[0]]||0,mx(a[0])),0)/ACTS.reduce((s,a)=>s+mx(a[0]),0)*100);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}window.cuenta?.push()}
 const salir=fn=>el("button",{class:"salir",type:"button",onclick:fn},"Cambiar de ejercicio");
 const total=LNK.reduce((s,c)=>s+c.words.length,0);
@@ -79,7 +81,7 @@ function list(c){view="list";
   scrollTo(0,0)}
 
 function start(id){A=id;view="act";
-  const ws=mix(C.words).slice(0,N);
+  const ws=mix(C.words).slice(0,mx(id));
   S={id,q:ws,n:0,good:0};card();scrollTo(0,0)}
 
 function head(){const nm=ACTS.find(a=>a[0]===A)[1];return[el("h2",{class:"ejt"},C.name+": "+nm),el("p",{class:"ejn"},`Ejercicio ${S.n+1} de ${S.q.length}`)]}
@@ -91,7 +93,7 @@ function others(w,n){const used=new Set([w[1]]),out=[];
 function end(){const g=S.good,k=C.id+":"+A;if(!(best[k]>=g))best[k]=g;save();
   const id=A;
   app.replaceChildren(el("h2",{class:"ejt"},C.name+": "+ACTS.find(a=>a[0]===id)[1]),
-    el("div",{class:"card rl"},el("div",{class:"big"},`${g} de ${S.q.length}`),el("p",{class:"qm"},g>=7?"Excelente. Ya manejás estos conectores.":g>=5?"Bien. Repasá el vocabulario y probá otra ronda.":"Mirá el vocabulario de nuevo y volvé a intentar.")),
+    el("div",{class:"card rl"},el("div",{class:"big"},`${g} de ${S.q.length}`),el("p",{class:"qm"},g/S.q.length>=0.85?"Excelente. Ya manejás estos conectores.":g/S.q.length>=0.6?"Bien. Repasá el vocabulario y probá otra ronda.":"Mirá el vocabulario de nuevo y volvé a intentar.")),
     el("button",{class:"main",type:"button",onclick:()=>start(id)},"Otra ronda"),
     el("button",{class:"main",type:"button",onclick:()=>list(C)},"Ver la lista"),
     el("button",{class:"salir",type:"button",onclick:()=>cat(C)},"Cambiar de ejercicio"));
@@ -110,6 +112,16 @@ function card(){const w=S.q[S.n];if(!w){end();return}
     box=el("div",{class:"card qc"},A==="sig"?el("p",{class:"qm"},"¿Qué significa?"):el("p",{class:"qm"},"Elegí el linker que completa la oración"),
       A==="sig"?el("div",{class:"vrow"},el("p",{class:"qt"},w[0]),voz.btn(w[0],"Escuchar "+w[0])):el("p",{class:"qs"},w[3].replace(new RegExp(w[0].replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&"),"i"),"_____")),
       el("div",{class:"col"},...btns));
+  }else if(A==="mia"){
+    const ta=el("textarea",{class:"inp",rows:"3",autocomplete:"off",autocapitalize:"sentences",spellcheck:"false","aria-label":"Tu oración",placeholder:"Escribí tu oración en inglés"});
+    const gram=el("div",{class:"col"}),note=el("p",{class:"ins"},"");let tries=0;
+    const go=()=>{const t=ta.value.trim();if(!t)return;const ok=usaFrase(t,w[0],true);
+      if(!ok&&tries<1){tries++;note.textContent="No encontré “"+w[0]+"” en tu oración. Probá de nuevo"+(true?".":" (podés conjugar el verbo: narrowed down, narrowing down).");return}
+      ta.readOnly=true;note.textContent="";show(ok,el("span",{},(ok?"Usaste “"+w[0]+"”. ":"Tenías que usar “"+w[0]+"”. ")+"Mirá cómo se usa: ",el("i",{},w[3])));
+      if(ok)fb.append(el("button",{class:"opt",type:"button",style:"margin-top:8px",onclick:()=>grammar(t,gram)},"Revisar mi gramática"),el("p",{class:"ins",style:"margin-top:6px"},"Al revisar, tu texto se envía a LanguageTool. No escribas datos personales. ",el("a",{href:"https://languagetool.org",target:"_blank"},"LanguageTool")),gram)};
+    foot.append(el("button",{class:"main",type:"button",onclick:go},"Comprobar"));
+    box=el("div",{class:"card qc"},el("p",{class:"qm"},"Escribí una oración tuya usando:"),el("p",{class:"qt"},w[0]),el("p",{class:"qs",style:"font-size:16px"},w[1]),ta,note);
+    setTimeout(()=>ta.focus(),0);
   }else{
     const inp=el("input",{class:"inp",type:"text",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Tu respuesta",placeholder:"Escribilo en inglés"});
     const words=w[0].split(/\s+/).length,go=()=>{const t=inp.value.trim();if(!t)return;
@@ -124,6 +136,12 @@ function card(){const w=S.q[S.n];if(!w){end();return}
     setTimeout(()=>inp.focus(),0);
   }
   app.replaceChildren(...head(),box,fb,foot,salir(()=>cat(C)))}
+const SKIP=["UPPERCASE_SENTENCE_START","PUNCTUATION_PARAGRAPH_END"];
+async function grammar(text,holder){holder.replaceChildren(el("p",{class:"ins"},"Revisando…"));
+  try{const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({language:"en-US",text})});if(!r.ok)throw new Error(r.status);
+    const ms=(await r.json()).matches.filter(m=>!SKIP.includes(m.rule.id));
+    holder.replaceChildren(...(ms.length?ms.slice(0,5).map(m=>el("p",{class:"ins",style:"text-align:left;color:var(--c1)"},`✗ “${text.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ins",style:"color:var(--c4)"},"✓ No se encontraron errores de gramática.")]))}
+  catch(e){holder.replaceChildren(el("p",{class:"ins"},"No se pudo usar el corrector ahora."))}}
 home();
 })();
 </script>
