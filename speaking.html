@@ -141,20 +141,25 @@ function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();re
     rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
       el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
       el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;if(!nx.isConnected)foot.append(nx)};
-  if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}
-      speechSynthesis&&speechSynthesis.cancel();out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";
-      listen({onText:t=>{live.textContent=t},onEnd:done,onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})}},"🎤 Repetir")}
+  let retry=false,pid=0;const tk=tok;
+  const startMic=()=>{if(rec||tk!==tok)return;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";const t0=Date.now();
+    listen({onText:t=>{live.textContent=t},
+      onEnd:t=>{if(!toks(t).length&&Date.now()-t0<2500&&!retry){retry=true;setTimeout(()=>{if(tk===tok&&!rec)startMic()},250);return}done(t)},
+      onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})};
+  /* escucha la frase y, al terminar, deja el micrófono abierto solo */
+  const play=rt=>{if(rec)return;const id=++pid;voz.say(L[0],rt,()=>{if(hasSR&&id===pid&&tk===tok&&!rec)setTimeout(()=>{if(id===pid&&tk===tok&&!rec)startMic()},350)})};
+  if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}retry=false;startMic()}},"🎤 Repetir")}
   else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
       el("button",{class:"opt",type:"button",onclick:()=>{show(100);dom.hit("spk","s:"+L[0],true,true);rc(out,el("b",{},"Muy bien"));foot.replaceChildren(next())}},"La dije bien, fluida"),
       el("button",{class:"opt",type:"button",onclick:()=>{show(50);rc(out,el("b",{},"Probá de nuevo, más lento"))}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya la repetí")}
   const box=el("div",{class:"card qc"},el("p",{class:"qm"},"1. Escuchá · 2. Repetí en voz alta · 3. Tocá el micrófono"),
     el("p",{class:"sh"},L[0]),el("p",{class:"qm"},L[1]),
-    el("div",{class:"vrow"},el("button",{class:"btnv",type:"button",onclick:()=>voz.say(L[0],1)},"🔊 Normal"),el("button",{class:"btnv",type:"button",onclick:()=>voz.say(L[0],0.65)},"🐢 Lenta")),
+    el("div",{class:"vrow"},el("button",{class:"btnv",type:"button",onclick:()=>play(1)},"🔊 Normal"),el("button",{class:"btnv",type:"button",onclick:()=>play(0.65)},"🐢 Lenta")),
     mic,live);
   if(!voz.ok())box.insertBefore(el("p",{class:"qm"},"No hay voces en inglés en este dispositivo. Podés leer la frase y repetirla."),box.children[1]);
   foot.append(el("button",{class:"main skip",type:"button",onclick:()=>{S.sc[S.n]=S.sc[S.n]||0;S.n++;shCard();scrollTo(0,0)}},"Saltar esta frase"));
   app.replaceChildren(el("h2",{class:"ejt"},"Shadowing: "+G.name),el("p",{class:"ejn"},`Frase ${S.n+1} de ${G.lines.length}`),box,out,foot,salir(shHome));
-  setTimeout(()=>voz.say(L[0],0.8),200)}
+  setTimeout(()=>{if(tk===tok)play(0.8)},200)}
 
 /* ---------- 2. Respondé rápido ---------- */
 const FSEC=10;
