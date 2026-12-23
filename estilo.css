@@ -237,3 +237,20 @@ button.salir:hover:not(:disabled){color:var(--primary);border:0}
 .wb{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--soft);border-radius:8px;overflow:hidden}.wb i{display:block;width:100%;background:var(--c5)}.wb i.ok{background:var(--c4)}
 #sec .pr{margin-bottom:12px}#sec .pr small{display:block;margin-top:3px;font-size:12px}
 .arow[style*="--c3"] .acta,.arow[style*="--c2"] .acta{color:#1b1b1b}
+
+/* estadísticas (solo dueño) */
+#stbody .kp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+@media(min-width:560px){.kp{grid-template-columns:repeat(4,1fr)}}
+#stbody .kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#stbody .kp b{display:block;font:700 28px/1 var(--fd)}.kp small{color:var(--muted);font-size:12px}
+#stbody h2{font:700 18px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.4px;margin:22px 0 8px}
+#stbody .chart{display:flex;align-items:flex-end;gap:3px;height:120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px 6px}
+#stbody .chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+#stbody .chart i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--c5);min-height:0}
+#stbody .chart i.n{background:var(--c4)}
+#stbody .leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c5)}.leg span.n:before{background:var(--c4)}
+#stbody .rw{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}.rw .nm{width:42%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stbody .rw .bar{flex:1;height:8px}.rw em{font-style:normal;width:28px;text-align:right;color:var(--muted)}
+#stbody .lst{background:var(--card);border:1px solid var(--line);border-radius:14px}.lst div{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}.lst div:last-child{border:0}.lst small{color:var(--muted)}
+#stbody .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+#stbody .msg a{display:inline-block;margin-top:10px}

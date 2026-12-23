@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuenta · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=13">
-<script src="dominio.js?v=13"></script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
+<link rel="stylesheet" href="estilo.css?v=14">
+<script src="dominio.js?v=14"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=14" defer></script>
 </head>
 <body>
 <main>
@@ -39,6 +39,11 @@
     </div>
   </details>
 
+
+  <details class="acord" id="sec-stats" hidden>
+    <summary><span class="ai" aria-hidden="true">📈</span><span>Estadísticas de English Gym</span></summary>
+    <div class="cuerpo"><p class="mute" id="stsub">Cargando…</p><div id="stbody"></div></div>
+  </details>
 
   <details class="acord pref" id="sec-pref">
     <summary><span class="ai" aria-hidden="true">⚙️</span><span data-i="c.prefs">Preferencias</span></summary>
@@ -78,11 +83,11 @@
     <small class="c" data-i="c.pie">© 2026 English Gym</small>
   </section>
 </main>
-<script src="voz.js?v=13"></script>
-<script src="idioma.js?v=13"></script>
-<script src="marco.js?v=13"></script>
+<script src="voz.js?v=14"></script>
+<script src="idioma.js?v=14"></script>
+<script src="marco.js?v=14"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=13"></script>
+<script src="cuenta.js?v=14"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id), T=I18N.t;
@@ -118,9 +123,26 @@
     im.onload=()=>{const S=160,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),m=Math.min(im.width,im.height);
       g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};
     im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
+  async function cargarStats(){
+    const sub=$("stsub"),out=$("stbody");
+    const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+    sub.textContent="Cargando…";
+    let data=null;try{data=await window.cuenta.stats()}catch(e){}
+    if(!data){sub.textContent="No se pudieron cargar las estadísticas.";return}
+    sub.textContent="Actualizado "+new Date(data.generado).toLocaleString("es-AR");
+    const kp=el("div","kp");[["Registrados",data.registrados],["Activos hoy",data.activos_24h],["Activos 7 días",data.activos_7d],["Activos 30 días",data.activos_30d]].forEach(([l,v])=>{const d=el("div");d.append(el("b","",v),el("small","",l));kp.append(d)});
+    const mx=Math.max(1,...data.dias.map(d=>Math.max(d.nuevos,d.activos)));
+    const ch=el("div","chart");data.dias.forEach(d=>{const c=el("div","c");c.title=d.dia+": "+d.activos+" activos, "+d.nuevos+" nuevos";const a=el("i");a.style.height=(d.activos/mx*100)+"%";const n=el("i","n");n.style.height=(d.nuevos/mx*100)+"%";c.append(n,a);ch.append(c)});
+    const leg=el("div","leg");leg.append(el("span","","Activos por día"),el("span","n","Nuevos registros"));
+    const rows=items=>{const w=el("div");const m=Math.max(1,...items.map(i=>i[1]));items.forEach(([n,v])=>{const r=el("div","rw");r.append(el("span","nm",n));const b=el("div","bar");const i=el("i");i.style.width=(v/m*100)+"%";b.append(i);r.append(b,el("em","",v));w.append(r)});if(!items.length)w.append(el("p","mute","Todavía no hay datos."));return w};
+    const N={verbos:"Verbos irregulares",perfect:"Present Perfect",prep:"Preposiciones",oraciones:"Verbos en oraciones",ped:"Pronunciación -ed",spk:"Speaking",phr:"Phrasal Verbs",ehs:"Inglés técnico (EHS)",lnk:"Linkers"};
+    const sec=Object.entries(data.secciones).filter(([k])=>N[k]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[N[k],v]);
+    const ul=el("div","lst");data.ultimos.forEach(u=>{const d=el("div");d.append(el("span","",u.nombre+(u.pais?" · "+u.pais:"")),el("small","",new Date(u.visto).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"})));ul.append(d)});
+    out.replaceChildren(kp,el("h2","","Últimos 30 días"),ch,leg,el("h2","","Países"),rows(data.paises.map(p=>[p.pais,p.n])),el("h2","","Secciones usadas (personas)"),rows(sec),el("h2","","Última actividad"),ul)}
   window.cuenta.ready.then(async u=>{
     if(!u){$("vinvitado").hidden=false;$("bentrar").onclick=()=>window.cuenta.login();return}
     $("vuser").hidden=false;$("borrar").hidden=false;
+    if((u.email||"").toLowerCase()==="gusderous27@gmail.com"){$("sec-stats").hidden=false;$("sec-stats").addEventListener("toggle",e=>{if(e.target.open)cargarStats()});}
     try{P=await window.cuenta.perfil()}catch(e){P={}}
     const meta=u.user_metadata||{};
     const show=()=>{const nom=[P.nombre,P.apellido].filter(Boolean).join(" ")||meta.full_name||T("c.sinNombre");

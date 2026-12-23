@@ -16,6 +16,7 @@
 
   window.cuenta={ready,get user(){return user},isGuest:()=>!user&&guest.on(),enterAsGuest:()=>guest.set(),
     push(){racha();if(!sb||!user)return;clearTimeout(timer);timer=setTimeout(sync,600)},
+    async stats(){if(!sb||!user)return null;const{data,error}=await sb.rpc("eng_admin_stats");return error?null:data},
     async session(){if(!sb)return null;const{data}=await sb.auth.getSession();return data.session},
     async login(){if(window.__EGAPP&&window.__nsr){__nsr.openLogin("https://gusderous27.github.io/irregular-Verbs/app-login.html");return}
       if(!sb){say(t("s.errLogin"));return}
