@@ -76,6 +76,7 @@ function listen(o){ /* o: onText(texto parcial), onEnd(texto final), onErr(códi
   let fin="",it="",live=true,done=false;
   const finish=()=>{if(done)return;done=true;live=false;rec=null;o.onEnd((fin+" "+it).trim())};
   r.onresult=e=>{it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=" "+t;else it+=" "+t}o.onText((fin+" "+it).trim())};
+  r.onstart=()=>{o.onReady&&o.onReady()};
   r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;o.onErr&&o.onErr(e.error)};
   r.onend=()=>{if(live&&o.keep&&o.keep()){fin=(fin+" "+it).trim();it="";try{r.start();return}catch(e){}}finish()};
   try{r.start()}catch(e){o.onErr&&o.onErr("start");return null}
@@ -135,16 +136,16 @@ function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();re
   const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;shCard();scrollTo(0,0)}},S.n+1>=G.lines.length?"Ver resultado":"Siguiente");
   const nx=next();
   const show=pct=>{S.sc[S.n]=Math.max(S.sc[S.n]||0,pct)};
-  const done=said=>{if(!S)return;mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
+  const done=said=>{if(!S)return;if(/^(Preparando|🎙️)/.test(said||""))said="";mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
     if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
     const c=compare(L[0],said);show(c.pct);dom.hit("spk","s:"+L[0],c.pct>=70,true);
     rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
       el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
       el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;if(!nx.isConnected)foot.append(nx)};
   let retry=false,pid=0;const tk=tok;
-  const startMic=()=>{if(rec||tk!==tok)return;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";const t0=Date.now();
-    listen({onText:t=>{live.textContent=t},
-      onEnd:t=>{if(!toks(t).length&&Date.now()-t0<2500&&!retry){retry=true;setTimeout(()=>{if(tk===tok&&!rec)startMic()},250);return}done(t)},
+  const startMic=()=>{if(rec||tk!==tok)return;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";const t0=Date.now();live.textContent="Preparando el micrófono…";
+    listen({onReady:()=>{if(!live.textContent||live.textContent.startsWith("Preparando"))live.textContent="🎙️ Hablá ahora…"},onText:t=>{live.textContent=t},
+      onEnd:t=>{if(/^(Preparando|🎙️)/.test(t))t="";if(!toks(t).length&&Date.now()-t0<2500&&!retry){retry=true;setTimeout(()=>{if(tk===tok&&!rec)startMic()},250);return}done(t)},
       onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})};
   /* escucha la frase y, al terminar, deja el micrófono abierto solo */
   const play=rt=>{if(rec)return;const id=++pid;voz.say(L[0],rt,()=>{if(hasSR&&id===pid&&tk===tok&&!rec)setTimeout(()=>{if(id===pid&&tk===tok&&!rec)startMic()},350)})};
