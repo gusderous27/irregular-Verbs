@@ -4,11 +4,11 @@
 (function(){
   const K="dominio-v1",KT="dominio-tot-v1",NEED=3;
   /* Totales por defecto (se corrigen solos cuando abrís cada sección) */
-  const TOT={verbos:98,perfect:122,prep:175,oraciones:127,ped:75,spk_sh:152,spk_fast:80,spk_talk:47,spk_gu:208,phr:138,ehs:215,lnk:58,fon:44};
+  const TOT={verbos:98,perfect:122,prep:175,oraciones:127,ped:75,spk_sh:152,spk_fast:80,spk_talk:47,spk_gu:208,phr:138,ehs:256,ehs_gu:90,ehs_int:24,lnk:58,fon:44};
   const SEC=[
     ["verbos","Irregular Verbs","--c6","verbos repasados"],["perfect","Present Perfect","--c2","oraciones aprendidas"],["prep","Preposiciones","--c7","ejercicios aprendidos"],
     ["oraciones","Verbos en oraciones","--c4","verbos aprendidos"],["ped","Pronunciación de -ed","--c3","verbos aprendidos"],["spk_sh","Shadowing","--c1","frases logradas"],["spk_fast","Respondé rápido","--c2","preguntas logradas"],["spk_talk","Hablá 30 s / 1 min","--c3","temas logrados"],["spk_gu","Guiones","--c5","líneas logradas"],
-    ["phr","Phrasal Verbs","--c5","phrasal verbs aprendidos"],["ehs","Inglés técnico (EHS)","--c2","términos aprendidos"],["lnk","Linkers","--c6","conectores aprendidos"],["fon","Fonemas","--c3","sonidos aprendidos"]];
+    ["phr","Phrasal Verbs","--c5","phrasal verbs aprendidos"],["ehs","Inglés técnico (EHS)","--c2","términos aprendidos"],["ehs_gu","Charlas de seguridad","--c3","líneas logradas"],["ehs_int","Simulacro de entrevista","--c5","preguntas logradas"],["lnk","Linkers","--c6","conectores aprendidos"],["fon","Fonemas","--c3","sonidos aprendidos"]];
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};

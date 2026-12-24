@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Speaking · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=16">
+<link rel="stylesheet" href="estilo.css?v=18">
 <script src="dominio.js?v=16"></script>
 <style>
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -65,6 +65,8 @@ button.main.skip{background:transparent;color:var(--muted);box-shadow:none;borde
 <script src="speaking-mas.js?v=16"></script>
 <script src="guiones-data.js?v=16"></script>
 <script src="guiones-series.js?v=16"></script>
+<script src="guiones-ehs.js?v=18"></script>
+<script src="entrevista-data.js?v=18"></script>
 <script src="idioma.js?v=16"></script>
 <script src="marco.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -113,15 +115,17 @@ function compare(target,said){
 
 /* ---------- 4. Guiones ---------- */
 let GU=null;const guPct=g=>Math.min(best["gu:"+g.id]||0,100);
-function guHome(){stopAll();view="guhome";GU=null;
+let GUONLY=false;
+function guHome(f){stopAll();view="guhome";GU=null;if(f==="ehs"||f==="all")GUONLY=f==="ehs";const only=GUONLY;
   const tile=g=>{const p=guPct(g),f=el("i");f.style.width=p+"%";
     return el("button",{class:"tile",type:"button",onclick:()=>guIntro(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},g.desc+(p?` · mejor: ${p}%`:"")),el("div",{class:"bar"},f))};
-  const dia=GUIONES.filter(g=>g.cat!=="serie"),ser=GUIONES.filter(g=>g.cat==="serie");
-  app.replaceChildren(el("h2",{class:"ejt"},"Guiones"),
+  const dia=GUIONES.filter(g=>g.cat!=="serie"&&g.cat!=="ehs"),ser=GUIONES.filter(g=>g.cat==="serie"),eh=GUIONES.filter(g=>g.cat==="ehs");
+  const secE=[el("h3",{class:"gsec"},"Charlas de seguridad (EHS)"),el("p",{class:"mute",style:"margin:0 0 10px"},"Situaciones de trabajo para practicar inglés de seguridad: reportar, frenar una tarea, dar una charla."),el("div",{class:"tiles fams"},...eh.map(tile))];
+  const secD=[el("h3",{class:"gsec"},"Situaciones de todos los días"),el("div",{class:"tiles fams"},...dia.map(tile))];
+  const secS=[el("h3",{class:"gsec"},"Estilo serie de TV"),el("p",{class:"mute",style:"margin:0 0 10px"},"Escenas originales, con el humor, el drama y el suspenso de los géneros que ves en la tele."),el("div",{class:"tiles fams"},...ser.map(tile))];
+  app.replaceChildren(el("h2",{class:"ejt"},only?"Charlas de seguridad":"Guiones"),
     el("p",{class:"qm"},"Conversaciones para practicar. La app dice la parte de la otra persona y vos decís la tuya."),
-    el("h3",{class:"gsec"},"Situaciones de todos los días"),el("div",{class:"tiles fams"},...dia.map(tile)),
-    el("h3",{class:"gsec"},"Estilo serie de TV"),el("p",{class:"mute",style:"margin:0 0 10px"},"Escenas originales, con el humor, el drama y el suspenso de los géneros que ves en la tele."),
-    el("div",{class:"tiles fams"},...ser.map(tile)),
+    ...(only?secE:[...secD,...secE,...secS]),
     el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
 const who=(g,l)=>l[0]==="y"?"Vos":g.otro;
 function guIntro(g){stopAll();view="guintro";GU=g;let hide=false;
@@ -163,7 +167,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
     const nb=el("button",{class:"main",type:"button",onclick:nxt},n+1>=g.lines.length?"Ver resultado":"Siguiente");
     const done=said=>{if(tk!==tok||id!==n)return;if(/^(Preparando|🎙️)/.test(said||""))said="";mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
       if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
-      const c=compare(l[1],said);best0=Math.max(best0,c.pct);dom.hit("spk_gu","g:"+l[1],c.pct>=70,true);
+      const c=compare(l[1],said);best0=Math.max(best0,c.pct);dom.hit(g.cat==="ehs"?"ehs_gu":"spk_gu","g:"+l[1],c.pct>=70,true);
       rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
         el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
         el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;txt.textContent=l[1];if(!nb.isConnected)foot.prepend(nb)};
@@ -173,7 +177,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
         onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})};
     if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}retry=false;startMic()}},"🎤 Hablar")}
     else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
-      el("button",{class:"opt",type:"button",onclick:()=>{best0=100;dom.hit("spk_gu","g:"+l[1],true,true);txt.textContent=l[1];rc(out,el("b",{},"Muy bien"));foot.prepend(nb)}},"La dije bien"),
+      el("button",{class:"opt",type:"button",onclick:()=>{best0=100;dom.hit(g.cat==="ehs"?"ehs_gu":"spk_gu","g:"+l[1],true,true);txt.textContent=l[1];rc(out,el("b",{},"Muy bien"));foot.prepend(nb)}},"La dije bien"),
       el("button",{class:"opt",type:"button",onclick:()=>{best0=Math.max(best0,50);txt.textContent=l[1];rc(out,el("b",{},"Probá de nuevo, más lento"));foot.prepend(nb)}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya lo dije")}
     const row=[el("button",{class:"btnv",type:"button",onclick:()=>{pid++;voz.say(l[1],0.9)}},"🔊 Cómo se dice")];
     if(hide)row.push(el("button",{class:"btnv",type:"button",onclick:()=>{txt.textContent=l[1]}},"👁 Ver texto"));
@@ -189,9 +193,9 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
   step()}
 
 /* ---------- inicio ---------- */
-window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else home();return true}};
+window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else if(view==="intq")INTCAT?intList(INTCAT):intHome();else if(view==="intlist")intHome();else home();return true}};
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
-dom.setTotal("spk_sh",SHADOW.reduce((s,g)=>s+g.lines.length,0));dom.setTotal("spk_fast",FAST.length);dom.setTotal("spk_talk",TALK.length);dom.setTotal("spk_gu",GUIONES.reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));
+dom.setTotal("spk_sh",SHADOW.reduce((s,g)=>s+g.lines.length,0));dom.setTotal("spk_fast",FAST.length);dom.setTotal("spk_talk",TALK.length);dom.setTotal("spk_gu",GUIONES.filter(g=>g.cat!=="ehs").reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));dom.setTotal("ehs_gu",GUIONES.filter(g=>g.cat==="ehs").reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));dom.setTotal("ehs_int",INTV.length);
 const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
 function home(){stopAll();view="home";G=S=null;
   app.replaceChildren(...[el("h1",{},"Speaking"),
@@ -201,7 +205,7 @@ function home(){stopAll();view="home";G=S=null;
       el("button",{class:"tile",type:"button",onclick:shHome},el("span",{class:"ic","aria-hidden":"true"},"🎧"),el("b",{},"Shadowing"),el("span",{},`Escuchá y repetí frases, 6 temas · ${shPct()}%`)),
       el("button",{class:"tile",type:"button",onclick:fastStart},el("span",{class:"ic","aria-hidden":"true"},"⚡"),el("b",{},"Respondé rápido"),el("span",{},"Preguntas simples, 10 segundos para contestar"+(best.fast!=null?` · mejor: ${best.fast} de 8`:""))),
       el("button",{class:"tile",type:"button",onclick:()=>talkHome()},el("span",{class:"ic","aria-hidden":"true"},"🎤"),el("b",{},"Hablá 30 segundos"),el("span",{},"Un tema, tu voz y frases simples"+(best.talk?` · ${best.talk} práctica${best.talk>1?"s":""}`:""))),
-      el("button",{class:"tile",type:"button",onclick:guHome},el("span",{class:"ic","aria-hidden":"true"},"💬"),el("b",{},"Guiones"),el("span",{},`Situaciones de todos los días y estilo serie de TV`))),
+      el("button",{class:"tile",type:"button",onclick:()=>guHome("all")},el("span",{class:"ic","aria-hidden":"true"},"💬"),el("b",{},"Guiones"),el("span",{},`Situaciones de todos los días y estilo serie de TV`))),
     el("div",{class:"card tips"},el("b",{},"Tres reglas para soltarte"),
       el("p",{},"1. Frases cortas: sujeto + verbo + algo. “I work in a factory.” ya está bien."),
       el("p",{},"2. Si te trabás, seguí. Repetí la última palabra y avanzá, sin volver atrás."),
@@ -332,6 +336,51 @@ function talkCard(){stopAll();view="talk";const T=fresh("talk",TALK,1,x=>x[0])[0
   foot.append(el("button",{class:"main skip",type:"button",onclick:()=>{TI++;talkCard()}},"Cambiar de tema"));
   app.replaceChildren(el("h2",{class:"ejt"},"Hablá "+(TL===30?"30 segundos":"1 minuto")),box,out,foot,salir(talkHome));
 }
+
+/* ---------- 5. Simulacro de entrevista EHS ---------- */
+let INTCAT=null;
+function intHome(){stopAll();view="inthome";INTCAT=null;
+  const done=c=>INTV.filter(x=>x.c===c&&best["iv:"+x.q]).length;
+  app.replaceChildren(el("h2",{class:"ejt"},"Simulacro de entrevista"),
+    el("p",{class:"qm"},"Preguntas típicas de una entrevista de EHS. Contestá en voz alta, mirá cómo te salió y compará con una respuesta de ejemplo."),
+    el("div",{class:"tiles"},
+      el("button",{class:"tile",type:"button",onclick:()=>intCard(fresh("intv",INTV,1,x=>x.q)[0],null)},el("span",{class:"ic","aria-hidden":"true"},"🎲"),el("b",{},"Pregunta al azar"),el("span",{},"Una que todavía no viste")),
+      ...INTV_CATS.map(c=>el("button",{class:"tile",type:"button",onclick:()=>intList(c)},el("span",{class:"ic","aria-hidden":"true"},c.icon),el("b",{},c.name),el("span",{},`${INTV.filter(x=>x.c===c.id).length} preguntas · ${done(c.id)} practicadas`)))),
+    el("p",{class:"mute priv"},"Las respuestas de ejemplo son modelos. Cambialas por lo que de verdad hiciste: en una entrevista cuenta tu experiencia real."),
+    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+function intList(c){stopAll();view="intlist";INTCAT=c;
+  app.replaceChildren(el("h2",{class:"ejt"},c.icon+" "+c.name),el("p",{class:"qm"},"Elegí una pregunta."),
+    el("div",{class:"col"},...INTV.filter(x=>x.c===c.id).map(x=>el("button",{class:"opt",type:"button",onclick:()=>intCard(x,c)},(best["iv:"+x.q]?"✔ ":"")+x.q))),
+    el("button",{class:"salir",type:"button",onclick:intHome},"Volver"));scrollTo(0,0)}
+function intCard(Q,c){stopAll();view="intq";INTCAT=c;const tk=tok;
+  const live=el("p",{class:"live",style:"min-height:60px;text-align:left"},""),out=el("div",{class:"card fbx",role:"status"}),model=el("div",{class:"fb"}),foot=el("div",{class:"col"});
+  out.hidden=true;model.hidden=true;let running=false,finished=false,mic,sayd="";
+  const showModel=()=>{if(!model.hidden)return;rc(model,el("b",{},"Respuesta de ejemplo"),el("p",{style:"margin:6px 0"},Q.a),voz.btn(Q.a,"Escuchar la respuesta de ejemplo"),el("small",{class:"mute",style:"display:block;margin-top:6px"},Q.ae),el("p",{class:"mute",style:"font-size:12.5px;margin:8px 0 0"},"Es un ejemplo. Cambialo por lo que de verdad hiciste."));model.hidden=false};
+  const otra=()=>el("button",{class:"main",type:"button",onclick:()=>intCard(c?mix(INTV.filter(x=>x.c===c.id&&x!==Q))[0]:fresh("intv",INTV,1,x=>x.q)[0],c)},"Otra pregunta");
+  const finish=said=>{if(finished)return;finished=true;running=false;if(rec){const r=rec;rec=null;r.stop()}mic.hidden=true;live.hidden=true;
+    if(!hasSR){rc(out,el("h3",{},"¿Cómo te salió?"),el("div",{class:"col"},
+      el("button",{class:"opt",type:"button",onclick:()=>{dom.hit("ehs_int","i:"+Q.q,true,true);best["iv:"+Q.q]=1;save();rc(out,el("b",{},"¡Muy bien!"),el("p",{},"Contestaste en voz alta. Compará con el ejemplo."))}},"Contesté completo"),
+      el("button",{class:"opt",type:"button",onclick:()=>rc(out,el("b",{},"Está bien."),el("p",{},"Leé el ejemplo, escuchalo y probá de nuevo."))},"Me trabé")));
+    }else{const n=toks(said||"").length,ok=n>=25;dom.hit("ehs_int","i:"+Q.q,ok,true);if(n>=10){best["iv:"+Q.q]=1;save()}
+      const gram=el("div",{class:"gram"});
+      rc(out,el("h3",{},"Tu respuesta"),el("p",{class:"said"},said||"(nada)"),
+        el("p",{},n<10?"No te escuché bien o contestaste muy corto. Probá de nuevo, cerca del micrófono.":n<25?"Buen comienzo. En una entrevista conviene contestar con 4 o 5 frases: respuesta, ejemplo y resultado.":"Muy bien: contestaste con una respuesta completa. Compará con el ejemplo."),
+        n>=3?el("button",{class:"opt",type:"button",onclick:()=>checkGram(said,gram)},"Revisar mi gramática"):null,
+        n>=3?el("p",{class:"mute",style:"font-size:12.5px;margin:0"},"Al revisar, tu texto se envía a LanguageTool. No digas datos personales."):null,gram)}
+    out.hidden=false;showModel();foot.replaceChildren(el("button",{class:"main skip",type:"button",onclick:()=>intCard(Q,c)},"Probar de nuevo"),otra())};
+  const go=()=>{if(running||finished)return;running=true;try{speechSynthesis.cancel()}catch(e){}mic.textContent="⏹ Terminar";
+    if(hasSR)listen({cont:true,keep:()=>running&&!finished,onText:t=>{sayd=t;live.textContent=t},onEnd:t=>finish(t||sayd),onErr:e=>{live.textContent=errMsg(e)}});
+    else live.textContent="Contestá en voz alta. Tocá Terminar cuando termines.";
+    mic.onclick=()=>{if(hasSR){if(rec)rec.stop();else finish(sayd)}else finish("")}};
+  mic=el("button",{class:"mic",type:"button",onclick:go},"🎤 Contestar");
+  const cat=INTV_CATS.find(x=>x.id===Q.c);
+  const box=el("div",{class:"card qc"},el("p",{class:"qm"},cat?cat.icon+" "+cat.name:""),
+    el("div",{class:"vrow"},el("p",{class:"sh"},Q.q),voz.btn(Q.q,"Escuchar la pregunta")),el("p",{class:"qm"},Q.qe),
+    el("p",{class:"qm",style:"margin-top:4px"},"Frases que podés usar:"),el("div",{class:"ex"},...Q.k.map(s=>el("span",{class:"chip"},s))),
+    el("p",{class:"qm"},"Contestá con 4 o 5 frases: respuesta, ejemplo y resultado."),mic,live);
+  foot.append(el("button",{class:"main skip",type:"button",onclick:()=>{rc(foot);showModel();foot.append(otra())}},"Ver la respuesta de ejemplo"));
+  app.replaceChildren(el("h2",{class:"ejt"},"Simulacro de entrevista"),box,out,model,foot,el("button",{class:"salir",type:"button",onclick:()=>c?intList(c):intHome()},"Volver"));
+  scrollTo(0,0);setTimeout(()=>{if(tk===tok)voz.say(Q.q,0.9)},300)}
 const SKIP=["UPPERCASE_SENTENCE_START","PUNCTUATION_PARAGRAPH_END","COMMA_PARENTHESIS_WHITESPACE","MORFOLOGIK_RULE_EN_US"];
 async function checkGram(text,holder){rc(holder,el("p",{class:"mute"},"Revisando…"));
   try{const T2=text.charAt(0).toUpperCase()+text.slice(1)+".";const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({language:"en-US",text:T2})});
@@ -340,7 +389,7 @@ async function checkGram(text,holder){rc(holder,el("p",{class:"mute"},"Revisando
     holder.replaceChildren(...(ms.length?ms.slice(0,6).map(m=>el("p",{class:"bad"},`✗ “${T2.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ok"},"✓ No se encontraron errores de gramática.")]),
       el("p",{class:"mute",style:"font-size:12.5px"},"El texto sale de lo que entendió el micrófono, así que puede haber errores que no son tuyos. Corrector: ",el("a",{href:"https://languagetool.org",target:"_blank"},"LanguageTool"),"."));
   }catch(e){holder.replaceChildren(el("p",{class:"mute"},"No se pudo usar el corrector ahora."))}}
-{const h=(location.hash||"").slice(1),M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:guHome};(M[h]||home)()}
+{const h=(location.hash||"").slice(1),M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:()=>guHome("all"),charlas:()=>guHome("ehs"),entrevista:intHome};(M[h]||home)()}
 })();
 </script>
 </body>
