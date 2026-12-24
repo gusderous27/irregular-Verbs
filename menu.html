@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Menú · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=13">
-<script src="dominio.js?v=13"></script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
+<link rel="stylesheet" href="estilo.css?v=14">
+<script src="dominio.js?v=14"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=14" defer></script>
 </head>
 <body>
 <main class="home">
@@ -37,11 +37,12 @@
     {id:"prac",t:"Práctica y pronunciación",c:"--c4",rows:[
       ["oraciones","practicar.html","✍️","Verbos en oraciones","Presente, pasado, participio","Armá oraciones con cualquier verbo, regular o irregular.","--c4"],
       ["ped","pronunciacion.html","🗣️","Pronunciación de -ed","Audio","Cuándo suena /t/, /d/ o /ɪd/, con audio.","--c3"],
+      ["fon","fonemas.html","🔠","Fonemas","44 sonidos","Vocales, diptongos y consonantes: cómo suenan, cómo se hacen y ejercicios.","--c5"],
       ["spk","speaking.html","🎤","Speaking","Shadowing y charla","Hablá simple y con fluidez: repetí, respondé rápido y hablá 1 minuto.","--c1"]]},
     {id:"voc",t:"Vocabulario y expresión",c:"--c2",rows:[
       ["phr","phrasal.html","🧩","Phrasal Verbs","138 phrasal verbs","De los más usados a los específicos, en 10 grupos.","--c5"],
       ["ehs","ehs.html","🦺","Inglés técnico (EHS)","Seguridad, salud y ambiente","Vocabulario de trabajo en 12 temas.","--c2","tec"],
-      ["lnk","linkers.html","🔗","Linkers","40 conectores","Palabras para unir ideas, en 5 grupos.","--c6"]]}];
+      ["lnk","linkers.html","🔗","Linkers","58 conectores","Palabras para unir ideas, en 8 grupos.","--c6"]]}];
   const CH=[["todo","Todo"],["gram","Gramática"],["prac","Práctica & Audio"],["voc","Vocabulario"],["tec","EHS / Técnico"]];
   let cur="todo";
   const cta=r=>r.pct>=100?"REPASAR":r.learned>0?"CONTINUAR":"EMPEZAR";
@@ -58,7 +59,7 @@
       const sec=el("section","hsec");sec.style.setProperty("--sc","var("+S.c+")");
       const h=el("div","hh");const t=el("h3");t.textContent=S.t;const n=el("span","npill");n.textContent=rows.length+(rows.length===1?" ACTIVIDAD":" ACTIVIDADES");h.append(t,n);
       sec.append(h,...rows.map(rowEl));box.append(sec)});
-    const cnt=id=>id==="todo"?9:id==="tec"?1:SECS.find(s=>s.id===id).rows.length;
+    const cnt=id=>id==="todo"?SECS.reduce((s,x)=>s+x.rows.length,0):id==="tec"?1:SECS.find(s=>s.id===id).rows.length;
     document.getElementById("chips").replaceChildren(...CH.map(([id,n])=>{const b=el("button","chip"+(id===cur?" on":""));b.type="button";b.textContent=n+" ("+cnt(id)+")";b.setAttribute("role","tab");b.setAttribute("aria-selected",id===cur);b.onclick=()=>{cur=id;draw()};return b}))}
   draw();
   /* racha y meta */
@@ -72,9 +73,9 @@
   stats();setInterval(stats,15000);window.onSync=()=>{draw();stats()};addEventListener("pageshow",()=>{draw();stats()});
 })();
 </script>
-<script src="idioma.js?v=13"></script>
-<script src="marco.js?v=13"></script>
+<script src="idioma.js?v=14"></script>
+<script src="marco.js?v=14"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=13"></script>
+<script src="cuenta.js?v=14"></script>
 </body>
 </html>

@@ -4,11 +4,11 @@
 (function(){
   const K="dominio-v1",KT="dominio-tot-v1",NEED=3;
   /* Totales por defecto (se corrigen solos cuando abrís cada sección) */
-  const TOT={verbos:98,perfect:122,prep:175,oraciones:127,ped:75,spk:108,phr:138,ehs:215,lnk:40};
+  const TOT={verbos:98,perfect:122,prep:175,oraciones:127,ped:75,spk:108,phr:138,ehs:215,lnk:58,fon:44};
   const SEC=[
     ["verbos","Irregular Verbs","--c6","verbos repasados"],["perfect","Present Perfect","--c2","oraciones aprendidas"],["prep","Preposiciones","--c7","ejercicios aprendidos"],
     ["oraciones","Verbos en oraciones","--c4","verbos aprendidos"],["ped","Pronunciación de -ed","--c3","verbos aprendidos"],["spk","Speaking","--c1","frases y temas logrados"],
-    ["phr","Phrasal Verbs","--c5","phrasal verbs aprendidos"],["ehs","Inglés técnico (EHS)","--c2","términos aprendidos"],["lnk","Linkers","--c6","conectores aprendidos"]];
+    ["phr","Phrasal Verbs","--c5","phrasal verbs aprendidos"],["ehs","Inglés técnico (EHS)","--c2","términos aprendidos"],["lnk","Linkers","--c6","conectores aprendidos"],["fon","Fonemas","--c3","sonidos aprendidos"]];
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
