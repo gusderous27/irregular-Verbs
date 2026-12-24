@@ -274,8 +274,9 @@ button.salir:hover:not(:disabled){color:var(--primary);border:0}
 .cdots{display:flex;justify-content:center;gap:10px;margin:2px 0 6px}
 .cdot{width:10px;height:10px;min-width:0;min-height:0;padding:0;flex:none;border:0;border-radius:50%;background:var(--line);cursor:pointer}.cdot.on{background:var(--c6);transform:scale(1.2)}
 .cnav{display:none;position:absolute;top:45%;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.cnav.prev{left:2px}.cnav.next{right:2px}.cnav:disabled{opacity:.35;cursor:default}
+.cnav.prev{left:2px}.cnav.next{right:2px}
 @media(min-width:600px){.cnav{display:block}.ctrack{padding:8px 14%}}
 .gback{border:0;background:none;color:var(--c6);font:700 14px var(--fb);padding:6px 0 10px;cursor:pointer}
 .ghead{--gc:var(--c6);display:flex;align-items:center;gap:12px;margin:0 0 12px}.ghead .htit{margin:0}.ghead .hsub{margin:2px 0 0}
 @media(prefers-reduced-motion:reduce){.cgrp{transition:none}}
+.cgrp[style*="--c2"] .gcta,.cgrp[style*="--c3"] .gcta{color:#1b1b1b}
