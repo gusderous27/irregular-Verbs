@@ -30,6 +30,7 @@
 .rl{padding:20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .tips{padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.tips p{margin:0}
 .priv{font-size:12.5px}
+.gsec{font:700 18px var(--fd);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 10px}
 .mixt{width:100%;margin:0 0 12px;--tc:var(--c5)}
 .guv{padding:6px 12px;display:flex;flex-direction:column;gap:2px}
 .gl{padding:8px 12px;border-radius:12px;margin:4px 0;max-width:92%;border:1px solid var(--line);background:var(--card)}
@@ -63,6 +64,7 @@ button.main.skip{background:transparent;color:var(--muted);box-shadow:none;borde
 <script src="speaking-data.js?v=14"></script>
 <script src="speaking-mas.js?v=15"></script>
 <script src="guiones-data.js?v=14"></script>
+<script src="guiones-series.js?v=16"></script>
 <script src="idioma.js?v=13"></script>
 <script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -112,10 +114,14 @@ function compare(target,said){
 /* ---------- 4. Guiones ---------- */
 let GU=null;const guPct=g=>Math.min(best["gu:"+g.id]||0,100);
 function guHome(){stopAll();view="guhome";GU=null;
+  const tile=g=>{const p=guPct(g),f=el("i");f.style.width=p+"%";
+    return el("button",{class:"tile",type:"button",onclick:()=>guIntro(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},g.desc+(p?` · mejor: ${p}%`:"")),el("div",{class:"bar"},f))};
+  const dia=GUIONES.filter(g=>g.cat!=="serie"),ser=GUIONES.filter(g=>g.cat==="serie");
   app.replaceChildren(el("h2",{class:"ejt"},"Guiones"),
-    el("p",{class:"qm"},"Conversaciones de todos los días. La app dice la parte de la otra persona y vos decís la tuya."),
-    el("div",{class:"tiles fams"},...GUIONES.map(g=>{const p=guPct(g),f=el("i");f.style.width=p+"%";
-      return el("button",{class:"tile",type:"button",onclick:()=>guIntro(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},g.desc+(p?` · mejor: ${p}%`:"")),el("div",{class:"bar"},f))})),
+    el("p",{class:"qm"},"Conversaciones para practicar. La app dice la parte de la otra persona y vos decís la tuya."),
+    el("h3",{class:"gsec"},"Situaciones de todos los días"),el("div",{class:"tiles fams"},...dia.map(tile)),
+    el("h3",{class:"gsec"},"Estilo serie de TV"),el("p",{class:"mute",style:"margin:0 0 10px"},"Escenas originales, con el humor, el drama y el suspenso de los géneros que ves en la tele."),
+    el("div",{class:"tiles fams"},...ser.map(tile)),
     el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
 const who=(g,l)=>l[0]==="y"?"Vos":g.otro;
 function guIntro(g){stopAll();view="guintro";GU=g;let hide=false;
@@ -195,7 +201,7 @@ function home(){stopAll();view="home";G=S=null;
       el("button",{class:"tile",type:"button",onclick:shHome},el("span",{class:"ic","aria-hidden":"true"},"🎧"),el("b",{},"Shadowing"),el("span",{},`Escuchá y repetí frases, 6 temas · ${shPct()}%`)),
       el("button",{class:"tile",type:"button",onclick:fastStart},el("span",{class:"ic","aria-hidden":"true"},"⚡"),el("b",{},"Respondé rápido"),el("span",{},"Preguntas simples, 10 segundos para contestar"+(best.fast!=null?` · mejor: ${best.fast} de 8`:""))),
       el("button",{class:"tile",type:"button",onclick:()=>talkHome()},el("span",{class:"ic","aria-hidden":"true"},"🎤"),el("b",{},"Hablá 30 segundos"),el("span",{},"Un tema, tu voz y frases simples"+(best.talk?` · ${best.talk} práctica${best.talk>1?"s":""}`:""))),
-      el("button",{class:"tile",type:"button",onclick:guHome},el("span",{class:"ic","aria-hidden":"true"},"💬"),el("b",{},"Guiones"),el("span",{},`Conversaciones de todos los días · ${GUIONES.length} situaciones`))),
+      el("button",{class:"tile",type:"button",onclick:guHome},el("span",{class:"ic","aria-hidden":"true"},"💬"),el("b",{},"Guiones"),el("span",{},`Situaciones de todos los días y estilo serie de TV`))),
     el("div",{class:"card tips"},el("b",{},"Tres reglas para soltarte"),
       el("p",{},"1. Frases cortas: sujeto + verbo + algo. “I work in a factory.” ya está bien."),
       el("p",{},"2. Si te trabás, seguí. Repetí la última palabra y avanzá, sin volver atrás."),
