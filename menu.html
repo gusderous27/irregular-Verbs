@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Menú · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=14">
-<script src="dominio.js?v=14"></script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=14" defer></script>
+<link rel="stylesheet" href="estilo.css?v=15">
+<script src="dominio.js?v=15"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=15" defer></script>
 </head>
 <body>
 <main class="home">
@@ -18,49 +18,89 @@
     </div>
     <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="st-bar"><i></i></div>
   </section>
-  <h2 class="htit">¿Qué querés practicar hoy?</h2>
-  <p class="hsub">Elegí una categoría de actividades</p>
-  <div class="chips" id="chips" role="tablist"></div>
-  <div id="secs"></div>
+  <div id="vista"></div>
 </main>
 <script>
 (function(){
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   const R={};dom.resumen().forEach(r=>R[r.key]=r);
-  /* sección -> filas: [clave de dominio, página, ícono, título, etiqueta, descripción, color, otras categorías] */
-  const SECS=[
-    {id:"gram",t:"Gramática y verbos",c:"--c6",rows:[
+  /* grupo -> filas: [clave de dominio, página, ícono, título, etiqueta, descripción, color] */
+  const GR=[
+    {id:"gram",t:"Gramática y Verbos",c:"--c6",ic:"🔤",rows:[
       ["verbos","verbos.html","🔤","Verbos irregulares","Repaso espaciado","98 verbos por familias, con repaso espaciado.","--c6"],
       ["perfect","perfect.html","⏳","Present Perfect","Simple y continuous","Cinco actividades para dominar el present perfect.","--c2"],
       ["prep","preposiciones.html","📍","Preposiciones","in, on, at","Cuándo va cada una, con explicaciones y seis actividades.","--c7"]]},
-    {id:"prac",t:"Práctica y pronunciación",c:"--c4",rows:[
+    {id:"prac",t:"Práctica y Pronunciación",c:"--c4",ic:"🎧",rows:[
       ["oraciones","practicar.html","✍️","Verbos en oraciones","Presente, pasado, participio","Armá oraciones con cualquier verbo, regular o irregular.","--c4"],
       ["ped","pronunciacion.html","🗣️","Pronunciación de -ed","Audio","Cuándo suena /t/, /d/ o /ɪd/, con audio.","--c3"],
       ["fon","fonemas.html","🔠","Fonemas","44 sonidos","Vocales, diptongos y consonantes: cómo suenan, cómo se hacen y ejercicios.","--c5"],
-      ["spk","speaking.html","🎤","Speaking","Shadowing y charla","Hablá simple y con fluidez: repetí, respondé rápido y hablá 1 minuto.","--c1"]]},
-    {id:"voc",t:"Vocabulario y expresión",c:"--c2",rows:[
+      ["spk","speaking.html","🎤","Speaking","Shadowing, guiones y charla","Hablá simple y con fluidez: repetí, conversá con guiones y hablá 1 minuto.","--c1"]]},
+    {id:"voc",t:"Vocabulario y Expresión",c:"--c7",ic:"📚",rows:[
       ["phr","phrasal.html","🧩","Phrasal Verbs","138 phrasal verbs","De los más usados a los específicos, en 10 grupos.","--c5"],
-      ["ehs","ehs.html","🦺","Inglés técnico (EHS)","Seguridad, salud y ambiente","Vocabulario de trabajo en 12 temas.","--c2","tec"],
+      ["ehs","ehs.html","🦺","Inglés técnico (EHS)","Seguridad, salud y ambiente","Vocabulario de trabajo en 12 temas.","--c2"],
       ["lnk","linkers.html","🔗","Linkers","58 conectores","Palabras para unir ideas, en 8 grupos.","--c6"]]}];
-  const CH=[["todo","Todo"],["gram","Gramática"],["prac","Práctica & Audio"],["voc","Vocabulario"],["tec","EHS / Técnico"]];
-  let cur="todo";
+  const KU="ingles-ultima",KG="ingles-grupo";
+  const ult=()=>rd(KU);
   const cta=r=>r.pct>=100?"REPASAR":r.learned>0?"CONTINUAR":"EMPEZAR";
-  function rowEl(x){const[k,href,ic,t,tag,d,col]=x,r=R[k];
+  const sumG=G=>{const L=G.rows.reduce((a,x)=>a+R[x[0]].learned,0),T=G.rows.reduce((a,x)=>a+R[x[0]].total,0);return{L,T,p:T?Math.min(100,Math.round(L/T*100)):0}};
+  function resume(G){const u=ult()[G.id];let k=null;
+    if(u&&R[u]&&R[u].pct<100&&G.rows.some(x=>x[0]===u))k=u;
+    else{let b=-1;G.rows.forEach(x=>{const r=R[x[0]];if(r.learned>0&&r.pct<100&&r.pct>b){b=r.pct;k=x[0]}})}
+    return k?G.rows.find(x=>x[0]===k):null}
+  const store=(G,k)=>{try{const o=ult();o[G.id]=k;localStorage.setItem(KU,JSON.stringify(o))}catch(e){}};
+  const vista=document.getElementById("vista");
+  const txt=(e,sel,t)=>{e.querySelector(sel).textContent=t;return e};
+  function rowEl(G,x){const[k,href,ic,t,tag,d,col]=x,r=R[k];
     const a=el("a","arow");a.href=href;a.style.setProperty("--tc","var("+col+")");
     a.innerHTML='<div class="ainfo"><div class="atit"><span class="aic" aria-hidden="true">'+ic+'</span><b></b></div><span class="atag"></span><p></p>'+
       '<div class="aprog"><div class="bar"><i style="width:'+r.pct+'%"></i></div><small></small></div></div><span class="acta"></span>';
-    a.querySelector("b").textContent=t;a.querySelector(".atag").textContent=tag;a.querySelector("p").textContent=d;
-    a.querySelector("small").textContent=r.learned+" / "+r.total+" "+r.noun;
-    a.querySelector(".acta").textContent=cta(r)+" →";return a}
-  function draw(){
-    const box=document.getElementById("secs");box.replaceChildren();
-    SECS.forEach(S=>{const rows=S.rows.filter(x=>cur==="todo"||cur===S.id||(cur==="tec"&&x[7]==="tec"));if(!rows.length)return;
-      const sec=el("section","hsec");sec.style.setProperty("--sc","var("+S.c+")");
-      const h=el("div","hh");const t=el("h3");t.textContent=S.t;const n=el("span","npill");n.textContent=rows.length+(rows.length===1?" ACTIVIDAD":" ACTIVIDADES");h.append(t,n);
-      sec.append(h,...rows.map(rowEl));box.append(sec)});
-    const cnt=id=>id==="todo"?SECS.reduce((s,x)=>s+x.rows.length,0):id==="tec"?1:SECS.find(s=>s.id===id).rows.length;
-    document.getElementById("chips").replaceChildren(...CH.map(([id,n])=>{const b=el("button","chip"+(id===cur?" on":""));b.type="button";b.textContent=n+" ("+cnt(id)+")";b.setAttribute("role","tab");b.setAttribute("aria-selected",id===cur);b.onclick=()=>{cur=id;draw()};return b}))}
+    txt(a,"b",t);txt(a,".atag",tag);txt(a,"p",d);txt(a,"small",r.learned+" / "+r.total+" "+r.noun);txt(a,".acta",cta(r)+" →");
+    a.addEventListener("click",()=>store(G,k));return a}
+  /* ---- vista 1: carrusel de grupos ---- */
+  let idx=0;
+  try{idx=Math.max(0,GR.findIndex(g=>g.id===sessionStorage.getItem(KG)))}catch(e){}
+  function carrusel(){
+    const car=el("div","car");car.setAttribute("role","region");car.setAttribute("aria-roledescription","carousel");car.setAttribute("aria-label","Grupos de actividades");
+    const prev=el("button","cnav prev","‹"),next=el("button","cnav next","›");[prev,next].forEach(b=>b.type="button");
+    prev.setAttribute("aria-label","Grupo anterior");next.setAttribute("aria-label","Grupo siguiente");
+    const tr=el("div","ctrack");tr.tabIndex=0;
+    const dots=el("div","cdots");dots.setAttribute("role","tablist");
+    const cards=GR.map((G,n)=>{const g=sumG(G),rs=resume(G);
+      const c=el("article","cgrp");c.style.setProperty("--gc","var("+G.c+")");c.setAttribute("role","group");c.setAttribute("aria-roledescription","slide");c.setAttribute("aria-label",(n+1)+" de "+GR.length+": "+G.t);
+      c.innerHTML='<div class="gic" aria-hidden="true"></div><h3 class="gt"></h3><span class="gpill"></span>'+
+        '<div class="gprog"><div class="bar"><i style="width:'+g.p+'%"></i></div><div class="gl2"><span></span><span></span></div></div>'+
+        (rs?'<a class="gres"><b></b><small></small></a>':'')+'<button type="button" class="gcta">EXPLORAR GRUPO →</button>';
+      txt(c,".gic",G.ic);txt(c,".gt",G.t);txt(c,".gpill",G.rows.length+" ACTIVIDADES");
+      const sp=c.querySelectorAll(".gl2 span");sp[0].textContent="Progreso: "+g.p+"%";sp[1].textContent=g.L+" / "+g.T+" aprendidos";
+      if(rs){const a=c.querySelector(".gres");a.href=rs[1];a.querySelector("b").textContent="Retomar: "+rs[3]+" →";a.querySelector("small").textContent=R[rs[0]].learned+" / "+R[rs[0]].total+" "+R[rs[0]].noun;a.addEventListener("click",e=>{e.stopPropagation();store(G,rs[0])})}
+      const open=()=>{location.hash=G.id};
+      c.querySelector(".gcta").addEventListener("click",e=>{e.stopPropagation();open()});
+      c.addEventListener("click",e=>{if(!e.target.closest("a,button"))open()});
+      const d=el("button","cdot");d.type="button";d.setAttribute("role","tab");d.setAttribute("aria-label","Ir a "+G.t);d.onclick=()=>go(n);dots.append(d);
+      return c});
+    tr.append(...cards);car.append(prev,tr,next);
+    const step=()=>cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:tr.clientWidth;
+    function mark(n){idx=n;cards.forEach((c,k)=>c.classList.toggle("on",k===n));[...dots.children].forEach((d,k)=>{d.classList.toggle("on",k===n);d.setAttribute("aria-selected",k===n)});
+      prev.disabled=n===0;next.disabled=n===GR.length-1;try{sessionStorage.setItem(KG,GR[n].id)}catch(e){}}
+    function go(n,smooth){n=Math.max(0,Math.min(GR.length-1,n));tr.scrollTo({left:n*step(),behavior:smooth===false?"auto":"smooth"});mark(n)}
+    let t=0;tr.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const n=Math.round(tr.scrollLeft/step());if(n!==idx)mark(Math.max(0,Math.min(GR.length-1,n)))},60)},{passive:true});
+    prev.onclick=()=>go(idx-1);next.onclick=()=>go(idx+1);
+    tr.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){go(idx+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(idx-1);e.preventDefault()}});
+    vista.replaceChildren(el("h2","htit","¿Qué querés practicar hoy?"),el("p","hsub","Deslizá para elegir un grupo"),car,dots);
+    mark(idx);requestAnimationFrame(()=>tr.scrollTo({left:idx*step(),behavior:"auto"}))}
+  /* ---- vista 2: actividades del grupo ---- */
+  function grupo(G){
+    const g=sumG(G),back=el("button","gback","← Grupos");back.type="button";back.onclick=()=>{location.hash=""};
+    const sec=el("section","hsec");sec.style.setProperty("--sc","var("+G.c+")");
+    sec.append(...G.rows.map(x=>rowEl(G,x)));
+    const head=el("div","ghead");head.style.setProperty("--gc","var("+G.c+")");
+    head.innerHTML='<span class="gic sm" aria-hidden="true"></span><div><h2 class="htit"></h2><p class="hsub"></p></div>';
+    txt(head,".gic",G.ic);txt(head,".htit",G.t);txt(head,".hsub",G.rows.length+" actividades · "+g.p+"% · "+g.L+" / "+g.T+" aprendidos");
+    vista.replaceChildren(back,head,sec);scrollTo(0,0)}
+  function draw(){const id=(location.hash||"").slice(1),G=GR.find(x=>x.id===id);G?grupo(G):carrusel()}
+  window.atras=()=>{if(location.hash){history.length>1?history.back():(location.hash="");return true}};
+  addEventListener("hashchange",()=>{dom.resumen().forEach(r=>R[r.key]=r);draw()});
   draw();
   /* racha y meta */
   const dia=d=>Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5);
@@ -70,12 +110,12 @@
     const min=Math.floor(dom.segHoy()/60),meta=dom.meta(),p=Math.min(100,Math.round(min/meta*100));
     document.getElementById("st-meta").textContent=min+"/"+meta+" min ("+p+"%)";
     const b=document.getElementById("st-bar");b.firstElementChild.style.width=p+"%";b.setAttribute("aria-valuenow",p)}
-  stats();setInterval(stats,15000);window.onSync=()=>{draw();stats()};addEventListener("pageshow",()=>{draw();stats()});
+  stats();setInterval(stats,15000);const refresh=()=>{dom.resumen().forEach(r=>R[r.key]=r);draw();stats()};window.onSync=refresh;addEventListener("pageshow",e=>{if(e.persisted)refresh();else stats()});
 })();
 </script>
-<script src="idioma.js?v=14"></script>
-<script src="marco.js?v=14"></script>
+<script src="idioma.js?v=15"></script>
+<script src="marco.js?v=15"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=14"></script>
+<script src="cuenta.js?v=15"></script>
 </body>
 </html>
