@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Speaking · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=13">
-<script src="dominio.js?v=13"></script>
+<link rel="stylesheet" href="estilo.css?v=16">
+<script src="dominio.js?v=16"></script>
 <style>
 .stack{display:flex;flex-direction:column;gap:12px}
 .col{display:flex;flex-direction:column;gap:8px}
@@ -55,20 +55,20 @@ button.main.skip{background:transparent;color:var(--muted);box-shadow:none;borde
 .st{display:flex;gap:10px}.st div{flex:1;background:var(--soft);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column}.st b{font:700 28px var(--fd)}.st span{font-size:12px;color:var(--muted)}
 .said{margin:0;font-style:italic;color:var(--muted)}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=16" defer></script>
 </head>
 <body>
 <main id="app"></main>
-<script src="voz.js?v=13"></script>
-<script src="frescas.js?v=14"></script>
-<script src="speaking-data.js?v=14"></script>
-<script src="speaking-mas.js?v=15"></script>
-<script src="guiones-data.js?v=14"></script>
+<script src="voz.js?v=16"></script>
+<script src="frescas.js?v=16"></script>
+<script src="speaking-data.js?v=16"></script>
+<script src="speaking-mas.js?v=16"></script>
+<script src="guiones-data.js?v=16"></script>
 <script src="guiones-series.js?v=16"></script>
-<script src="idioma.js?v=13"></script>
-<script src="marco.js?v=13"></script>
+<script src="idioma.js?v=16"></script>
+<script src="marco.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=13"></script>
+<script src="cuenta.js?v=16"></script>
 <script>
 (function(){
 const KEY="spk-v1",app=document.getElementById("app");
@@ -163,7 +163,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
     const nb=el("button",{class:"main",type:"button",onclick:nxt},n+1>=g.lines.length?"Ver resultado":"Siguiente");
     const done=said=>{if(tk!==tok||id!==n)return;if(/^(Preparando|🎙️)/.test(said||""))said="";mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
       if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
-      const c=compare(l[1],said);best0=Math.max(best0,c.pct);dom.hit("spk","g:"+l[1],c.pct>=70,true);
+      const c=compare(l[1],said);best0=Math.max(best0,c.pct);dom.hit("spk_gu","g:"+l[1],c.pct>=70,true);
       rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
         el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
         el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;txt.textContent=l[1];if(!nb.isConnected)foot.prepend(nb)};
@@ -173,7 +173,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
         onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})};
     if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}retry=false;startMic()}},"🎤 Hablar")}
     else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
-      el("button",{class:"opt",type:"button",onclick:()=>{best0=100;dom.hit("spk","g:"+l[1],true,true);txt.textContent=l[1];rc(out,el("b",{},"Muy bien"));foot.prepend(nb)}},"La dije bien"),
+      el("button",{class:"opt",type:"button",onclick:()=>{best0=100;dom.hit("spk_gu","g:"+l[1],true,true);txt.textContent=l[1];rc(out,el("b",{},"Muy bien"));foot.prepend(nb)}},"La dije bien"),
       el("button",{class:"opt",type:"button",onclick:()=>{best0=Math.max(best0,50);txt.textContent=l[1];rc(out,el("b",{},"Probá de nuevo, más lento"));foot.prepend(nb)}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya lo dije")}
     const row=[el("button",{class:"btnv",type:"button",onclick:()=>{pid++;voz.say(l[1],0.9)}},"🔊 Cómo se dice")];
     if(hide)row.push(el("button",{class:"btnv",type:"button",onclick:()=>{txt.textContent=l[1]}},"👁 Ver texto"));
@@ -191,7 +191,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
 /* ---------- inicio ---------- */
 window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else home();return true}};
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
-dom.setTotal("spk",SHADOW.reduce((s,g)=>s+g.lines.length,0)+FAST.length+TALK.length+GUIONES.reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));
+dom.setTotal("spk_sh",SHADOW.reduce((s,g)=>s+g.lines.length,0));dom.setTotal("spk_fast",FAST.length);dom.setTotal("spk_talk",TALK.length);dom.setTotal("spk_gu",GUIONES.reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));
 const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
 function home(){stopAll();view="home";G=S=null;
   app.replaceChildren(...[el("h1",{},"Speaking"),
@@ -235,7 +235,7 @@ function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();re
   const show=pct=>{S.sc[S.n]=Math.max(S.sc[S.n]||0,pct)};
   const done=said=>{if(!S)return;if(/^(Preparando|🎙️)/.test(said||""))said="";mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
     if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
-    const c=compare(L[0],said);show(c.pct);dom.hit("spk","s:"+L[0],c.pct>=70,true);
+    const c=compare(L[0],said);show(c.pct);dom.hit("spk_sh","s:"+L[0],c.pct>=70,true);
     rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
       el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
       el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;if(!nx.isConnected)foot.append(nx)};
@@ -248,7 +248,7 @@ function shCard(){stopAll();view="shcard";const L=G.lines[S.n];if(!L){shEnd();re
   const play=rt=>{if(rec)return;const id=++pid;voz.say(L[0],rt,()=>{if(hasSR&&id===pid&&tk===tok&&!rec)setTimeout(()=>{if(id===pid&&tk===tok&&!rec)startMic()},350)})};
   if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}retry=false;startMic()}},"🎤 Repetir")}
   else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
-      el("button",{class:"opt",type:"button",onclick:()=>{show(100);dom.hit("spk","s:"+L[0],true,true);rc(out,el("b",{},"Muy bien"));foot.replaceChildren(next())}},"La dije bien, fluida"),
+      el("button",{class:"opt",type:"button",onclick:()=>{show(100);dom.hit("spk_sh","s:"+L[0],true,true);rc(out,el("b",{},"Muy bien"));foot.replaceChildren(next())}},"La dije bien, fluida"),
       el("button",{class:"opt",type:"button",onclick:()=>{show(50);rc(out,el("b",{},"Probá de nuevo, más lento"))}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya la repetí")}
   const box=el("div",{class:"card qc"},el("p",{class:"qm"},"1. Escuchá · 2. Repetí en voz alta · 3. Tocá el micrófono"),
     el("p",{class:"sh"},L[0]),el("p",{class:"qm"},L[1]),
@@ -271,7 +271,7 @@ function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();retu
   const foot=el("div",{class:"col"});let started=false,finished=false,mic;
   const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;fastCard();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
   const finish=(said,self)=>{if(finished||!S)return;finished=true;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
-    const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;dom.hit("spk","f:"+Q[0],ok,true);mic.hidden=true;barw.hidden=true;live.textContent="";
+    const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;dom.hit("spk_fast","f:"+Q[0],ok,true);mic.hidden=true;barw.hidden=true;live.textContent="";
     const gram=el("div",{class:"gram"});
     rc(out,el("b",{},ok?"¡A tiempo!":"Se te pasó el tiempo"),said?el("p",{},"Dijiste: “"+said+"”"):null,el("p",{class:"mute",style:"margin:4px 0 0"},"Una respuesta posible: ",el("i",{},Q[1])," ",voz.btn(Q[1],"Escuchar la respuesta")),
       n>=2?el("button",{class:"opt",type:"button",style:"margin-top:10px",onclick:()=>checkGram(said,gram)},"Revisar mi gramática"):null,
@@ -309,8 +309,8 @@ function talkCard(){stopAll();view="talk";const T=fresh("talk",TALK,1,x=>x[0])[0
   const finish=said=>{if(finished)return;finished=true;running=false;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
     const secs=Math.max(1,Math.round((Date.now()-t0)/1000));mic.hidden=true;barw.hidden=true;live.hidden=true;
     const tk=toks(said||""),n=tk.length;
-    if(!hasSR){add("talk",1);add("sec",secs);rc(out,el("h3",{},"¿Cómo te salió?"),el("div",{class:"col"},el("button",{class:"opt",type:"button",onclick:()=>{dom.hit("spk","t:"+T[0],true,true);rc(out,el("b",{},"¡Muy bien!"),el("p",{},"Hablaste en voz alta. Eso es lo que entrena la fluidez."))}},"Hablé todo el tiempo"),el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"Está bien"),el("p",{},"Probá de nuevo con la fórmula: respuesta, porque, ejemplo."))}},"Me quedé en silencio")));out.hidden=false;foot.replaceChildren(another());return}
-    if(n>=10){add("talk",1);add("sec",secs);dom.hit("spk","t:"+T[0],true,true)}
+    if(!hasSR){add("talk",1);add("sec",secs);rc(out,el("h3",{},"¿Cómo te salió?"),el("div",{class:"col"},el("button",{class:"opt",type:"button",onclick:()=>{dom.hit("spk_talk","t:"+T[0],true,true);rc(out,el("b",{},"¡Muy bien!"),el("p",{},"Hablaste en voz alta. Eso es lo que entrena la fluidez."))}},"Hablé todo el tiempo"),el("button",{class:"opt",type:"button",onclick:()=>{rc(out,el("b",{},"Está bien"),el("p",{},"Probá de nuevo con la fórmula: respuesta, porque, ejemplo."))}},"Me quedé en silencio")));out.hidden=false;foot.replaceChildren(another());return}
+    if(n>=10){add("talk",1);add("sec",secs);dom.hit("spk_talk","t:"+T[0],true,true)}
     const wpm=Math.round(n/secs*60),fil=((said||"").toLowerCase().match(FIL)||[]).length,low=(" "+tk.join(" ")+" "),used=CON.filter(c=>low.includes(" "+c+" "));
     const tip=n<10?"No te escuché bien o hablaste poco. Probá de nuevo, más cerca del micrófono y con una frase corta para arrancar.":n<TL*1.0?"Muy bien por animarte. La próxima, intentá no frenar: frases cortas, una atrás de otra.":"¡Hablaste sin parar! Ahora cuidá una cosa: frases simples y claras.";
     const gram=el("div",{class:"gram"});
@@ -340,7 +340,7 @@ async function checkGram(text,holder){rc(holder,el("p",{class:"mute"},"Revisando
     holder.replaceChildren(...(ms.length?ms.slice(0,6).map(m=>el("p",{class:"bad"},`✗ “${T2.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ok"},"✓ No se encontraron errores de gramática.")]),
       el("p",{class:"mute",style:"font-size:12.5px"},"El texto sale de lo que entendió el micrófono, así que puede haber errores que no son tuyos. Corrector: ",el("a",{href:"https://languagetool.org",target:"_blank"},"LanguageTool"),"."));
   }catch(e){holder.replaceChildren(el("p",{class:"mute"},"No se pudo usar el corrector ahora."))}}
-home();
+{const h=(location.hash||"").slice(1),M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:guHome};(M[h]||home)()}
 })();
 </script>
 </body>

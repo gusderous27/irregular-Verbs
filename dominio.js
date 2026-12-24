@@ -4,10 +4,10 @@
 (function(){
   const K="dominio-v1",KT="dominio-tot-v1",NEED=3;
   /* Totales por defecto (se corrigen solos cuando abrís cada sección) */
-  const TOT={verbos:98,perfect:122,prep:175,oraciones:127,ped:75,spk:108,phr:138,ehs:215,lnk:58,fon:44};
+  const TOT={verbos:98,perfect:122,prep:175,oraciones:127,ped:75,spk_sh:152,spk_fast:80,spk_talk:47,spk_gu:208,phr:138,ehs:215,lnk:58,fon:44};
   const SEC=[
     ["verbos","Irregular Verbs","--c6","verbos repasados"],["perfect","Present Perfect","--c2","oraciones aprendidas"],["prep","Preposiciones","--c7","ejercicios aprendidos"],
-    ["oraciones","Verbos en oraciones","--c4","verbos aprendidos"],["ped","Pronunciación de -ed","--c3","verbos aprendidos"],["spk","Speaking","--c1","frases y temas logrados"],
+    ["oraciones","Verbos en oraciones","--c4","verbos aprendidos"],["ped","Pronunciación de -ed","--c3","verbos aprendidos"],["spk_sh","Shadowing","--c1","frases logradas"],["spk_fast","Respondé rápido","--c2","preguntas logradas"],["spk_talk","Hablá 30 s / 1 min","--c3","temas logrados"],["spk_gu","Guiones","--c5","líneas logradas"],
     ["phr","Phrasal Verbs","--c5","phrasal verbs aprendidos"],["ehs","Inglés técnico (EHS)","--c2","términos aprendidos"],["lnk","Linkers","--c6","conectores aprendidos"],["fon","Fonemas","--c3","sonidos aprendidos"]];
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -30,5 +30,20 @@
   const hoyKey=()=>{const d=new Date();return String(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())};
   const meta=()=>{const m=parseInt(get("ingles-meta"),10);return[10,15,20,30,45,60].includes(m)?m:20};
   const segHoy=()=>rd("ingles-tiempo-v1")[hoyKey()]||0;
-  window.dom={hit,learned,total,setTotal,resumen,NEED,meta,segHoy,SEC};
+  function migrate(from,to,ids){const o=rd(K),f=o[from]||{},t=o[to]||(o[to]={});let n=0;ids.forEach(id=>{const k=h(String(id)),v=f[k];if(v&&!(t[k]>=v)){t[k]=v;n++}});if(n)wr(K,o);return n}
+  /* una sola vez: el progreso viejo de Speaking se reparte en sus cuatro actividades */
+  function migrarSpk(){const F="dominio-mig-spk-v1";if(get(F))return;
+    const o=rd(K);if(!o.spk||!Object.keys(o.spk).length){try{localStorage.setItem(F,"1")}catch(e){}return}
+    const run=()=>{try{const W=window;
+      migrate("spk","spk_sh",W.SHADOW.flatMap(g=>g.lines.map(l=>"s:"+l[0])));
+      migrate("spk","spk_fast",W.FAST.map(q=>"f:"+q[0]));
+      migrate("spk","spk_talk",W.TALK.map(t=>"t:"+t[0]));
+      migrate("spk","spk_gu",W.GUIONES.flatMap(g=>g.lines.filter(l=>l[0]==="y").map(l=>"g:"+l[1])));
+      localStorage.setItem(F,"1");try{window.cuenta&&window.cuenta.push()}catch(e){}}catch(e){}};
+    if(window.SHADOW&&window.FAST&&window.TALK&&window.GUIONES)return run();
+    const files=["speaking-data.js","speaking-mas.js","guiones-data.js","guiones-series.js"];
+    const next=i=>{if(i>=files.length)return run();const sc=document.createElement("script");sc.src=files[i]+"?v=16";sc.onload=()=>next(i+1);sc.onerror=()=>{};document.head.appendChild(sc)};
+    next(0)}
+  addEventListener("load",()=>setTimeout(migrarSpk,300));
+  window.dom={hit,learned,total,setTotal,resumen,NEED,meta,segHoy,SEC,migrate};
 })();

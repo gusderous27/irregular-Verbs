@@ -280,3 +280,20 @@ button.salir:hover:not(:disabled){color:var(--primary);border:0}
 .ghead{--gc:var(--c6);display:flex;align-items:center;gap:12px;margin:0 0 12px}.ghead .htit{margin:0}.ghead .hsub{margin:2px 0 0}
 @media(prefers-reduced-motion:reduce){.cgrp{transition:none}}
 .cgrp[style*="--c2"] .gcta,.cgrp[style*="--c3"] .gcta{color:#1b1b1b}
+
+/* escritorio y tablet ancha */
+@media(min-width:900px){
+  .hrow{max-width:720px}.nrow{max-width:640px}
+  body:has(main.home) .hrow{max-width:1120px}
+  main{max-width:720px}
+  main.home{max-width:1120px}
+  .home .hpills{max-width:560px}
+  .ctrack{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;overflow:visible;padding:8px 0 14px;margin:0;scroll-snap-type:none}
+  .cgrp[aria-hidden="true"]{display:none}
+  .cgrp,.cgrp.on{opacity:1;transform:none;flex:none}
+  .cgrp:hover{box-shadow:0 10px 26px rgba(20,30,60,.14)}
+  .cnav,.cdots{display:none}
+  #vista .hsec{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  #vista .hsec .arow{margin:0}
+}
+@media(min-width:1300px){.ctrack{grid-template-columns:repeat(3,1fr)}}

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Menú · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=15">
-<script src="dominio.js?v=15"></script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=15" defer></script>
+<link rel="stylesheet" href="estilo.css?v=16">
+<script src="dominio.js?v=16"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=16" defer></script>
 </head>
 <body>
 <main class="home">
@@ -32,10 +32,14 @@
       ["oraciones","practicar.html","✍️","Verbos en oraciones","Presente, pasado, participio","Armá oraciones con cualquier verbo, regular o irregular.","--c4"],
       ["perfect","perfect.html","⏳","Present Perfect","Simple y continuous","Cinco actividades para dominar el present perfect.","--c2"],
       ["prep","preposiciones.html","📍","Preposiciones","in, on, at","Cuándo va cada una, con explicaciones y seis actividades.","--c7"]]},
-    {id:"prac",t:"Práctica y Pronunciación",c:"--c4",ic:"🎧",rows:[
+    {id:"pron",t:"Pronunciación",c:"--c4",ic:"🗣️",rows:[
       ["ped","pronunciacion.html","🗣️","Pronunciación de -ed","Audio","Cuándo suena /t/, /d/ o /ɪd/, con audio.","--c3"],
-      ["fon","fonemas.html","🔠","Fonemas","44 sonidos","Vocales, diptongos y consonantes: cómo suenan, cómo se hacen y ejercicios.","--c5"],
-      ["spk","speaking.html","🎤","Speaking","Shadowing, guiones y charla","Hablá simple y con fluidez: repetí, conversá con guiones y hablá 1 minuto.","--c1"]]},
+      ["fon","fonemas.html","🔠","Fonemas","44 sonidos","Vocales, diptongos y consonantes: cómo suenan, cómo se hacen y ejercicios.","--c5"]]},
+    {id:"spk",t:"Speaking",c:"--c1",ic:"🎤",rows:[
+      ["spk_sh","speaking.html#shadowing","🎧","Shadowing","Escuchá y repetí","Frases por tema, con tu voz: primero lento, después normal.","--c1"],
+      ["spk_fast","speaking.html#rapido","⚡","Respondé rápido","10 segundos","Preguntas simples para contestar sin pensar de más.","--c2"],
+      ["spk_talk","speaking.html#hablar","⏱️","Hablá 30 segundos","30 s o 1 minuto","Un tema, tu voz y frases simples.","--c3"],
+      ["spk_gu","speaking.html#guiones","💬","Guiones","35 conversaciones","Situaciones de todos los días y estilo serie de TV.","--c5"]]},
     {id:"voc",t:"Vocabulario y Expresión",c:"--c7",ic:"📚",rows:[
       ["phr","phrasal.html","🧩","Phrasal Verbs","138 phrasal verbs","De los más usados a los específicos, en 10 grupos.","--c5"],
       ["lnk","linkers.html","🔗","Linkers","58 conectores","Palabras para unir ideas, en 8 grupos.","--c6"]]},
@@ -83,7 +87,7 @@
     const cards=[0,1,2].flatMap(cp=>GR.map((G,n)=>build(G,n,cp)));
     GR.forEach((G,n)=>{const d=el("button","cdot");d.type="button";d.setAttribute("role","tab");d.setAttribute("aria-label","Ir a "+G.t);d.onclick=()=>goTo(n);dots.append(d)});
     tr.append(...cards);car.append(prev,tr,next);
-    const step=()=>cards[1].offsetLeft-cards[0].offsetLeft;
+    const step=()=>(cards[1].offsetLeft-cards[0].offsetLeft)||1;
     const cur=()=>Math.round(tr.scrollLeft/step());
     function mark(k){const n=((k%NG)+NG)%NG;idx=n;cards.forEach((c,i)=>c.classList.toggle("on",i===k));[...dots.children].forEach((d,i)=>{d.classList.toggle("on",i===n);d.setAttribute("aria-selected",i===n)});try{sessionStorage.setItem(KG,GR[n].id)}catch(e){}}
     function goK(k,smooth){tr.scrollTo({left:k*step(),behavior:smooth?"smooth":"auto"});mark(k)}
@@ -93,7 +97,7 @@
       if(k<NG||k>=2*NG){k=NG+(((k%NG)+NG)%NG);tr.scrollTo({left:k*step(),behavior:"auto"})}mark(k)},90)},{passive:true});
     prev.onclick=()=>goK(cur()-1,true);next.onclick=()=>goK(cur()+1,true);
     tr.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){goK(cur()+1,true);e.preventDefault()}else if(e.key==="ArrowLeft"){goK(cur()-1,true);e.preventDefault()}});
-    vista.replaceChildren(el("h2","htit","¿Qué querés practicar hoy?"),el("p","hsub","Deslizá para elegir un grupo"),car,dots);
+    vista.replaceChildren(el("h2","htit","¿Qué querés practicar hoy?"),el("p","hsub",matchMedia("(min-width:900px)").matches?"Elegí un grupo":"Deslizá para elegir un grupo"),car,dots);
     mark(NG+idx);requestAnimationFrame(()=>tr.scrollTo({left:(NG+idx)*step(),behavior:"auto"}))}
   /* ---- vista 2: actividades del grupo ---- */
   function grupo(G){
@@ -119,9 +123,9 @@
   stats();setInterval(stats,15000);const refresh=()=>{dom.resumen().forEach(r=>R[r.key]=r);draw();stats()};window.onSync=refresh;addEventListener("pageshow",e=>{if(e.persisted)refresh();else stats()});
 })();
 </script>
-<script src="idioma.js?v=15"></script>
-<script src="marco.js?v=15"></script>
+<script src="idioma.js?v=16"></script>
+<script src="marco.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="cuenta.js?v=15"></script>
+<script src="cuenta.js?v=16"></script>
 </body>
 </html>
