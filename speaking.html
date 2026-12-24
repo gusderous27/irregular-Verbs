@@ -30,6 +30,15 @@
 .rl{padding:20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .tips{padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.tips p{margin:0}
 .priv{font-size:12.5px}
+.mixt{width:100%;margin:0 0 12px;--tc:var(--c5)}
+.guv{padding:6px 12px;display:flex;flex-direction:column;gap:2px}
+.gl{padding:8px 12px;border-radius:12px;margin:4px 0;max-width:92%;border:1px solid var(--line);background:var(--card)}
+.gl b{font:700 11px var(--fb);text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.gl .gen{margin:2px 0 0;font:600 16px/1.35 var(--fb)}.gl small{color:var(--muted);font-size:13px}
+.gl.y{margin-left:auto;background:var(--soft);border-color:var(--c1)}
+.gl.now{outline:3px solid var(--c3)}
+.hist{display:flex;flex-direction:column;max-height:34vh;overflow:auto}
+.gme .gmes{font:600 18px/1.35 var(--fb);color:var(--ink);text-align:center}
 .sh{font:700 24px/1.3 var(--fb);text-align:center;margin:0}
 .vrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .btnv{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 15px var(--fb);cursor:pointer}
@@ -50,7 +59,10 @@ button.main.skip{background:transparent;color:var(--muted);box-shadow:none;borde
 <body>
 <main id="app"></main>
 <script src="voz.js?v=13"></script>
-<script src="speaking-data.js?v=13"></script>
+<script src="frescas.js?v=14"></script>
+<script src="speaking-data.js?v=14"></script>
+<script src="speaking-mas.js?v=14"></script>
+<script src="guiones-data.js?v=14"></script>
 <script src="idioma.js?v=13"></script>
 <script src="marco.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -96,10 +108,84 @@ function compare(target,said){
   const ok=words.map((w,k)=>{const idx=own.map((o,p)=>o===k?p:-1).filter(p=>p>=0);return idx.length?idx.every(p=>hit.has(p)):true});
   return{pct:n?Math.round(D[n][m]/n*100):0,words,ok}}
 
+
+/* ---------- 4. Guiones ---------- */
+let GU=null;const guPct=g=>Math.min(best["gu:"+g.id]||0,100);
+function guHome(){stopAll();view="guhome";GU=null;
+  app.replaceChildren(el("h2",{class:"ejt"},"Guiones"),
+    el("p",{class:"qm"},"Conversaciones de todos los días. La app dice la parte de la otra persona y vos decís la tuya."),
+    el("div",{class:"tiles fams"},...GUIONES.map(g=>{const p=guPct(g),f=el("i");f.style.width=p+"%";
+      return el("button",{class:"tile",type:"button",onclick:()=>guIntro(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},g.desc+(p?` · mejor: ${p}%`:"")),el("div",{class:"bar"},f))})),
+    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+const who=(g,l)=>l[0]==="y"?"Vos":g.otro;
+function guIntro(g){stopAll();view="guintro";GU=g;let hide=false;
+  const hb=el("button",{class:"opt",type:"button",onclick:()=>{hide=!hide;hb.textContent=hide?"✔ Practicar sin ver mi texto":"Practicar sin ver mi texto"}},"Practicar sin ver mi texto");
+  app.replaceChildren(el("h2",{class:"ejt"},g.icon+" "+g.name),
+    el("p",{class:"qm"},`${g.desc} Vos hablás con: ${g.otro}.`),
+    el("div",{class:"col"},el("button",{class:"main",type:"button",onclick:()=>guListen(g)},"🎧 Escuchar el guión"),
+      el("button",{class:"main",type:"button",onclick:()=>guPractice(g,hide)},"🎭 Practicar mi parte"),hb),
+    el("div",{class:"card guv"},...g.lines.map(l=>el("div",{class:"gl "+l[0]},el("b",{},who(g,l)),el("p",{class:"gen"},l[1]),el("small",{},l[2])))),
+    el("button",{class:"salir",type:"button",onclick:guHome},"Cambiar de guión"));scrollTo(0,0)}
+function guListen(g){stopAll();view="gulisten";const tk=tok;let i=0;
+  const rows=g.lines.map(l=>el("div",{class:"gl "+l[0]},el("b",{},who(g,l)),el("p",{class:"gen"},l[1]),el("small",{},l[2])));
+  const st=el("p",{class:"live"},voz.ok()?"":"No hay voces en inglés en este dispositivo. Podés leer el guión.");
+  const step=()=>{if(tk!==tok)return;rows.forEach((r,k)=>r.classList.toggle("now",k===i));
+    if(i>=g.lines.length){st.textContent="Fin del guión.";return}
+    rows[i].scrollIntoView({block:"center",behavior:"smooth"});
+    voz.say(g.lines[i][1],0.9,()=>{if(tk!==tok)return;i++;setTimeout(step,450)})};
+  app.replaceChildren(el("h2",{class:"ejt"},g.icon+" "+g.name),el("p",{class:"ejn"},"Escuchá la conversación completa"),st,
+    el("div",{class:"card guv"},...rows),
+    el("div",{class:"col"},el("button",{class:"main",type:"button",onclick:()=>guListen(g)},"Volver a escuchar"),el("button",{class:"main",type:"button",onclick:()=>guPractice(g,false)},"🎭 Practicar mi parte")),
+    salir(()=>guIntro(g)));scrollTo(0,0);if(voz.ok())setTimeout(step,300)}
+function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=[];
+  const hist=el("div",{class:"hist"}),stage=el("div",{class:"col"}),prog=el("p",{class:"ejn"},"");
+  app.replaceChildren(el("h2",{class:"ejt"},g.icon+" "+g.name),prog,hist,stage,salir(()=>guIntro(g)));
+  const bub=l=>hist.append(el("div",{class:"gl "+l[0]},el("b",{},who(g,l)),el("p",{class:"gen"},l[1])));
+  const move=()=>{n++;step();scrollTo(0,document.body.scrollHeight>2000?0:0)};
+  const step=()=>{if(tk!==tok)return;if(n>=g.lines.length){end();return}
+    prog.textContent=`Línea ${n+1} de ${g.lines.length}`;const l=g.lines[n];l[0]==="o"?otro(l):vos(l)};
+  const otro=l=>{const id=n;let pid=0,gone=false;
+    const go=()=>{if(gone||tk!==tok||id!==n)return;gone=true;try{speechSynthesis.cancel()}catch(e){}bub(l);move()};
+    const play=()=>{const my=++pid;voz.say(l[1],0.9,()=>{if(my===pid&&voz.ok())setTimeout(go,500)})};
+    stage.replaceChildren(el("div",{class:"card qc"},el("p",{class:"qm"},g.otro+" dice:"),el("p",{class:"sh"},l[1]),el("p",{class:"qm"},l[2]),
+      el("div",{class:"vrow"},el("button",{class:"btnv",type:"button",onclick:play},"🔊 Otra vez"),el("button",{class:"btnv",type:"button",onclick:go},"Siguiente ▶"))));
+    if(voz.ok())play()};
+  const vos=l=>{const id=n;let retry=false,pid=0,mic,best0=0,shown=!hide;
+    const out=el("div",{class:"fb",role:"status"});out.hidden=true;const live=el("p",{class:"live"},"");const foot=el("div",{class:"col"});
+    const txt=el("p",{class:"sh"},shown?l[1]:"• • •");
+    const nxt=()=>{if(id!==n)return;sc[id]=best0;bub(l);move()};
+    const nb=el("button",{class:"main",type:"button",onclick:nxt},n+1>=g.lines.length?"Ver resultado":"Siguiente");
+    const done=said=>{if(tk!==tok||id!==n)return;if(/^(Preparando|🎙️)/.test(said||""))said="";mic.classList.remove("on");mic.textContent="🎤 Probar de nuevo";live.textContent="";
+      if(!toks(said).length){rc(out,el("b",{},"No te escuché"),"Hablá más cerca del micrófono y probá de nuevo.");out.hidden=false;return}
+      const c=compare(l[1],said);best0=Math.max(best0,c.pct);dom.hit("spk","g:"+l[1],c.pct>=70,true);
+      rc(out,el("b",{},c.pct>=85?`Muy bien · ${c.pct}%`:c.pct>=60?`Bien · ${c.pct}%`:`Probá otra vez · ${c.pct}%`),
+        el("p",{class:"cmp"},...c.words.flatMap((w,i)=>[el("span",{class:c.ok[i]?"wok":"wno"},w)," "])),
+        el("p",{class:"mute",style:"margin:6px 0 0"},"Te escuché: “"+said+"”"));out.hidden=false;txt.textContent=l[1];if(!nb.isConnected)foot.prepend(nb)};
+    const startMic=()=>{if(rec||tk!==tok||id!==n)return;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}out.hidden=true;mic.classList.add("on");mic.textContent="⏹ Listo";const t0=Date.now();live.textContent="Preparando el micrófono…";
+      listen({onReady:()=>{if(!live.textContent||live.textContent.startsWith("Preparando"))live.textContent="🎙️ Hablá ahora…"},onText:t=>{live.textContent=t},
+        onEnd:t=>{if(/^(Preparando|🎙️)/.test(t))t="";if(!toks(t).length&&Date.now()-t0<2500&&!retry){retry=true;setTimeout(()=>{if(tk===tok&&id===n&&!rec)startMic()},250);return}done(t)},
+        onErr:c=>{mic.classList.remove("on");mic.textContent="🎤 Repetir";live.textContent=errMsg(c)}})};
+    if(hasSR){mic=el("button",{class:"mic",type:"button",onclick:()=>{if(rec){rec.stop();return}retry=false;startMic()}},"🎤 Hablar")}
+    else{mic=el("button",{class:"mic",type:"button",onclick:()=>{rc(out,el("b",{},"¿Cómo te salió?"),el("div",{class:"col",style:"margin-top:8px"},
+      el("button",{class:"opt",type:"button",onclick:()=>{best0=100;dom.hit("spk","g:"+l[1],true,true);txt.textContent=l[1];rc(out,el("b",{},"Muy bien"));foot.prepend(nb)}},"La dije bien"),
+      el("button",{class:"opt",type:"button",onclick:()=>{best0=Math.max(best0,50);txt.textContent=l[1];rc(out,el("b",{},"Probá de nuevo, más lento"));foot.prepend(nb)}},"Me costó, la repito")));out.hidden=false}},"🎤 Ya lo dije")}
+    const row=[el("button",{class:"btnv",type:"button",onclick:()=>{pid++;voz.say(l[1],0.9)}},"🔊 Cómo se dice")];
+    if(hide)row.push(el("button",{class:"btnv",type:"button",onclick:()=>{txt.textContent=l[1]}},"👁 Ver texto"));
+    stage.replaceChildren(el("div",{class:"card qc gme"},el("p",{class:"qm"},"Tu turno. Decí en inglés:"),el("p",{class:"qm gmes"},l[2]),txt,el("div",{class:"vrow"},...row),mic,live),out,foot);
+    foot.append(el("button",{class:"main skip",type:"button",onclick:nxt},"Saltar"));
+    scrollTo(0,0);if(hasSR)setTimeout(()=>{if(tk===tok&&id===n&&!rec)startMic()},400)};
+  const end=()=>{stopAll();view="guend";const ys=g.lines.map((l,i)=>l[0]==="y"?(sc[i]||0):null).filter(x=>x!=null);const avg=Math.round(ys.reduce((a,b)=>a+b,0)/ys.length);up("gu:"+g.id,avg);
+    app.replaceChildren(el("h2",{class:"ejt"},g.icon+" "+g.name),
+      el("div",{class:"card rl"},el("div",{class:"big"},avg+"%"),el("p",{class:"qm"},avg>=85?"¡Conversación lograda! Probá otra situación.":avg>=60?"Bien. Repetila para que te salga más fluida.":"Escuchá el guión de nuevo y volvé a practicar de a poco.")),
+      el("button",{class:"main",type:"button",onclick:()=>guPractice(g,hide)},"Practicar otra vez"),
+      el("button",{class:"main",type:"button",onclick:()=>guListen(g)},"Escuchar el guión"),
+      el("button",{class:"salir",type:"button",onclick:guHome},"Cambiar de guión"));scrollTo(0,0)};
+  step()}
+
 /* ---------- inicio ---------- */
-window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else home();return true}};
+window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else home();return true}};
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
-dom.setTotal("spk",SHADOW.reduce((s,g)=>s+g.lines.length,0)+FAST.length+TALK.length);
+dom.setTotal("spk",SHADOW.reduce((s,g)=>s+g.lines.length,0)+FAST.length+TALK.length+GUIONES.reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));
 const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
 function home(){stopAll();view="home";G=S=null;
   app.replaceChildren(...[el("h1",{},"Speaking"),
@@ -108,7 +194,8 @@ function home(){stopAll();view="home";G=S=null;
     el("div",{class:"tiles"},
       el("button",{class:"tile",type:"button",onclick:shHome},el("span",{class:"ic","aria-hidden":"true"},"🎧"),el("b",{},"Shadowing"),el("span",{},`Escuchá y repetí frases, 6 temas · ${shPct()}%`)),
       el("button",{class:"tile",type:"button",onclick:fastStart},el("span",{class:"ic","aria-hidden":"true"},"⚡"),el("b",{},"Respondé rápido"),el("span",{},"Preguntas simples, 10 segundos para contestar"+(best.fast!=null?` · mejor: ${best.fast} de 8`:""))),
-      el("button",{class:"tile",type:"button",onclick:()=>talkHome()},el("span",{class:"ic","aria-hidden":"true"},"🎤"),el("b",{},"Hablá 30 segundos"),el("span",{},"Un tema, tu voz y frases simples"+(best.talk?` · ${best.talk} práctica${best.talk>1?"s":""}`:"")))),
+      el("button",{class:"tile",type:"button",onclick:()=>talkHome()},el("span",{class:"ic","aria-hidden":"true"},"🎤"),el("b",{},"Hablá 30 segundos"),el("span",{},"Un tema, tu voz y frases simples"+(best.talk?` · ${best.talk} práctica${best.talk>1?"s":""}`:""))),
+      el("button",{class:"tile",type:"button",onclick:guHome},el("span",{class:"ic","aria-hidden":"true"},"💬"),el("b",{},"Guiones"),el("span",{},`Conversaciones de todos los días · ${GUIONES.length} situaciones`))),
     el("div",{class:"card tips"},el("b",{},"Tres reglas para soltarte"),
       el("p",{},"1. Frases cortas: sujeto + verbo + algo. “I work in a factory.” ya está bien."),
       el("p",{},"2. Si te trabás, seguí. Repetí la última palabra y avanzá, sin volver atrás."),
@@ -117,11 +204,15 @@ function home(){stopAll();view="home";G=S=null;
   scrollTo(0,0)}
 
 /* ---------- 1. Shadowing ---------- */
+const shDone=g=>Math.min(best["sh:"+g.id]||0,100)>=80;
+function shMix(){const pool=SHADOW.flatMap(g=>g.lines);const lines=fresh("shmix",pool,8,x=>x[0]);shStart({id:"mix",name:"Mezcla nueva",icon:"🔀",lines})}
 function shHome(){stopAll();view="shhome";
+  const lista=[...SHADOW.filter(g=>!shDone(g)),...SHADOW.filter(shDone)];
   app.replaceChildren(el("h2",{class:"ejt"},"Shadowing"),
     el("p",{class:"qm"},"Escuchás una frase y la repetís en voz alta, pegada a la voz, con el mismo ritmo y la misma música. Primero lento, después normal."),
-    el("div",{class:"tiles fams"},...SHADOW.map(g=>{const p=Math.min(best["sh:"+g.id]||0,100),f=el("i");f.style.width=p+"%";
-      return el("button",{class:"tile",type:"button",onclick:()=>shStart(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},`${g.lines.length} frases · mejor: ${p}%`),el("div",{class:"bar"},f))})),
+    el("button",{class:"tile mixt",type:"button",onclick:shMix},el("span",{class:"ic","aria-hidden":"true"},"🔀"),el("b",{},"Mezcla nueva"),el("span",{},`8 frases de todos los temas que todavía no practicaste · ${SHADOW.length} temas en total`)),
+    el("div",{class:"tiles fams"},...lista.map(g=>{const p=Math.min(best["sh:"+g.id]||0,100),f=el("i");f.style.width=p+"%";
+      return el("button",{class:"tile",type:"button",onclick:()=>shStart(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},(shDone(g)?"✔ ":"")+g.name),el("span",{},`${g.lines.length} frases · mejor: ${p}%`),el("div",{class:"bar"},f))})),
     el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));
   scrollTo(0,0)}
 function shStart(g){stopAll();G=g;S={n:0,sc:[]};shCard();scrollTo(0,0)}
