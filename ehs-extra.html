@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Práctica EHS · English Gym</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css?v=18">
+<script src="dominio.js?v=13"></script>
+<style>
+.stack{display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.qc{padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.qt{font:700 26px/1.2 var(--fd);text-align:center;text-transform:none;margin:0;word-break:break-word}
+.qs{font:600 20px/1.4 var(--fb);text-align:center;margin:0}
+.qm{color:var(--muted);font-size:14px;text-align:center;margin:0}
+.opt{text-align:center;width:100%}
+.opt.ok{background:var(--primary-s);border-color:var(--ok,#3FA34D);box-shadow:inset 0 0 0 1px var(--ok,#3FA34D);font-weight:700}
+.opt.no{border-color:var(--c1);box-shadow:inset 0 0 0 1px var(--c1)}
+.fb{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14.5px;line-height:1.4}
+.fb b{display:block;margin-bottom:2px}
+.inp{width:100%;font-size:20px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:center}
+.ins{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wl .w{padding:10px 14px}
+.wl b{font-size:17px}.wl .e{color:var(--primary-d)}
+.wl small{display:block;color:var(--muted);margin-top:2px}
+.tiles.fams .tile .ic{font-size:26px;line-height:1}
+.big{text-align:center;font:700 44px/1 var(--fd)}
+.rl{padding:20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.sg{border-radius:10px;overflow:hidden;border:3px solid #222;max-width:340px;margin:0 auto;width:100%;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.sg b{display:block;padding:8px 10px;font:800 20px/1 var(--fd);letter-spacing:.08em;text-transform:uppercase}
+.sg p{margin:0;padding:16px 12px;font:700 21px/1.25 var(--fb)}
+.sg.danger b{background:#C8102E;color:#fff}.sg.danger p{background:#fff;color:#111}
+.sg.warning b{background:#F28C00;color:#111}.sg.warning p{background:#fff;color:#111}
+.sg.caution b{background:#FFD100;color:#111}.sg.caution p{background:#fff;color:#111}
+.sg.notice b{background:#1F5FA8;color:#fff}.sg.notice p{background:#fff;color:#111}
+.sg.safety b,.sg.safety p{background:#1E8F4E;color:#fff}
+.sg.required b,.sg.required p{background:#1F5FA8;color:#fff}
+.sg.prohibited{border-color:#C8102E}.sg.prohibited b{background:#fff;color:#C8102E;border-bottom:3px solid #C8102E}.sg.prohibited p{background:#fff;color:#C8102E}
+.dif{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dif>div{padding:10px;border-radius:10px;background:var(--soft);font-size:13.5px;line-height:1.35}
+.dif b{display:block;font-size:16px;margin-bottom:2px}
+.cmp span.wok{color:var(--ok,#3FA34D);font-weight:700}.cmp span.wno{color:var(--c1);font-weight:700;text-decoration:underline}
+.rep{display:flex;flex-direction:column;gap:6px;padding:14px;text-align:left}
+.rep p{margin:0}.rep small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.sto{padding:12px 14px;font-size:15px;line-height:1.4;text-align:left}
+textarea.inp{font-size:17px;min-height:84px;text-align:left;font-family:inherit}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
+</head>
+<body>
+<main id="app"></main>
+<script src="voz.js?v=18"></script>
+<script src="frescas.js?v=18"></script>
+<script src="ehs-data.js?v=18"></script>
+<script src="ehs-siglas.js?v=18"></script>
+<script src="ehs-extra-data.js?v=18"></script>
+<script src="idioma.js?v=18"></script>
+<script src="marco.js?v=18"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js?v=18"></script>
+<script>
+(function(){
+const app=document.getElementById("app");
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const rc=(n,...k)=>n.replaceChildren(...k.filter(x=>x!=null));
+const toks=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);
+let view="home";
+const WORDS=EHS.flatMap(c=>c.words);
+dom.setTotal("ehs_cart",CARTEL.length);dom.setTotal("ehs_dict",WORDS.length);dom.setTotal("ehs_rep",REPORTES.length*REP_PARTS.length);dom.setTotal("ehs_conf",CONF_ITEMS.length);
+window.atras=()=>{if(view!=="home"){try{speechSynthesis.cancel()}catch(e){}home();return true}};
+const salir=(fn,t)=>el("button",{class:"salir",type:"button",onclick:fn||home},t||"Cambiar de ejercicio");
+const final=(titulo,g,n,again,msg)=>{app.replaceChildren(el("h2",{class:"ejt"},titulo),
+  el("div",{class:"card rl"},el("div",{class:"big"},`${g} de ${n}`),el("p",{class:"qm"},msg(g,n))),
+  el("button",{class:"main",type:"button",onclick:again},"Otra ronda"),salir(home,"Volver a las actividades"));scrollTo(0,0)};
+
+/* ---------- inicio ---------- */
+function home(){view="home";
+  const T=[["cartel","🪧","Leé el cartel","Carteles de planta: DANGER, WARNING, CAUTION y más",cartel],["dictado","🎧","Escuchá y escribí","Un dictado con frases de seguridad",dictado],["reporte","📝","Armá un reporte","Un incidente, paso a paso, en inglés",reporte],["confunden","🔀","Términos que confunden","Hazard o risk, incident o accident, shall o should",confunden]];
+  app.replaceChildren(el("h1",{},"Práctica EHS"),el("p",{class:"mute"},"Actividades para usar el inglés técnico como en el trabajo."),
+    el("div",{class:"tiles"},...T.map(t=>el("button",{class:"tile",type:"button",onclick:t[5]},el("span",{class:"ic","aria-hidden":"true"},t[1]),el("b",{},t[2]),el("span",{},t[3])))),
+    el("p",{class:"mute priv"},"Para el vocabulario y las siglas, andá a Inglés técnico (EHS)."));scrollTo(0,0)}
+
+/* ---------- 1. Leé el cartel ---------- */
+function cartel(){view="cartel";const S={q:fresh("cart",CARTEL,8,x=>x[1]),n:0,g:0};cartelCard(S)}
+function cartelCard(S){const w=S.q[S.n];if(!w){final("Leé el cartel",S.g,S.q.length,cartel,g=>g>=7?"Excelente. Ya leés los carteles de planta.":g>=5?"Bien. Repasá los colores y probá otra ronda.":"Repasá qué significa cada color y volvé a intentar.");return}
+  const foot=el("div",{class:"col"}),fb=el("div",{class:"fb",role:"status"});fb.hidden=true;
+  const opts=mix(mix(CARTEL.filter(x=>x!==w&&x[2]!==w[2])).slice(0,3).concat([w])),btns=[];
+  const pick=(o,b)=>{btns.forEach(x=>x.disabled=true);btns.forEach((x,i)=>{if(opts[i]===w)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+    const ok=o===w;if(ok)S.g++;dom.hit("ehs_cart","c:"+w[1],ok);
+    rc(fb,el("b",{},ok?"Correcto":"Todavía no"),w[1]+" = "+w[2]+" ",w[3]," ",voz.btn(w[1],"Escuchar el cartel"));fb.hidden=false;
+    foot.replaceChildren(el("button",{class:"main",type:"button",onclick:()=>{S.n++;cartelCard(S);scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente"))};
+  opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pick(o,b)},o[2]);btns.push(b)});
+  app.replaceChildren(el("h2",{class:"ejt"},"Leé el cartel"),el("p",{class:"ejn"},`Cartel ${S.n+1} de ${S.q.length}`),
+    el("div",{class:"card qc"},el("div",{class:"sg "+w[0].toLowerCase()},el("b",{},w[0]),el("p",{},w[1])),el("p",{class:"qm"},"¿Qué quiere decir?"),el("div",{class:"col"},...btns)),fb,foot,salir());scrollTo(0,0)}
+
+/* ---------- 2. Escuchá y escribí ---------- */
+function dictado(){view="dictado";if(!voz.ok()&&!window.__nov){}
+  const pool=WORDS.filter(w=>toks(w[3]).length>=5);const S={q:fresh("dict",pool,6,x=>x[0]),n:0,g:0};dictCard(S)}
+function lcs(T,U){const n=T.length,m=U.length,D=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=T[i-1]===U[j-1]?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
+  const hit=new Set();let i=n,j=m;while(i>0&&j>0){if(T[i-1]===U[j-1]){hit.add(i-1);i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}return{hit,pct:n?Math.round(D[n][m]/n*100):0}}
+function dictCard(S){const w=S.q[S.n];if(!w){final("Escuchá y escribí",S.g,S.q.length,dictado,g=>g>=5?"Muy bien. Tu oído ya entiende el inglés de seguridad.":g>=3?"Bien. Escuchá de nuevo las frases que te costaron.":"Probá escuchar más lento y de a una palabra.");return}
+  const sent=w[3],tk=toks(sent),foot=el("div",{class:"col"}),fb=el("div",{class:"fb",role:"status"});fb.hidden=true;
+  const inp=el("textarea",{class:"inp",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Escribí lo que escuchaste",placeholder:"Escribí lo que escuchaste"});
+  const ok0=voz.ok();
+  const play=(r)=>voz.say(sent,r||0.9);
+  const go=()=>{const t=inp.value.trim();if(!t)return;inp.readOnly=true;const U=toks(t),r=lcs(tk,U),ok=r.pct>=85&&Math.abs(U.length-tk.length)<=2;if(ok)S.g++;dom.hit("ehs_dict","d:"+w[0],ok);
+    rc(fb,el("b",{},ok?`Correcto · ${r.pct}%`:`Casi · ${r.pct}%`),el("p",{class:"cmp",style:"margin:4px 0"},...sent.split(/\s+/).flatMap(x=>{const ts=toks(x);const k=ts.length?tk.indexOf(ts[0]):-1;return[el("span",{class:ts.every(z=>U.includes(z))?"wok":"wno"},x)," "]})),
+      el("p",{class:"mute",style:"margin:4px 0 0"},w[0]+" = "+w[1]+". ",voz.btn(sent,"Escuchar la frase")));fb.hidden=false;
+    foot.replaceChildren(el("button",{class:"main",type:"button",onclick:()=>{S.n++;dictCard(S);scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente"))};
+  foot.append(el("button",{class:"main",type:"button",onclick:go},"Comprobar"));
+  app.replaceChildren(el("h2",{class:"ejt"},"Escuchá y escribí"),el("p",{class:"ejn"},`Frase ${S.n+1} de ${S.q.length}`),
+    el("div",{class:"card qc"},el("p",{class:"qm"},ok0?"Escuchá la frase y escribila en inglés.":"No hay voz en inglés en este dispositivo. Probá en Chrome o en la app."),
+      el("div",{class:"vrow",style:"justify-content:center;gap:10px"},el("button",{class:"btnv",type:"button",onclick:()=>play(0.9)},"🔊 Escuchar"),el("button",{class:"btnv",type:"button",onclick:()=>play(0.6)},"🐢 Más lento")),inp,
+      el("p",{class:"ins"},"Pista: es una frase del tema “"+w[0]+"”.")),fb,foot,salir());
+  scrollTo(0,0);if(ok0)setTimeout(()=>play(0.9),300)}
+
+/* ---------- 3. Armá un reporte ---------- */
+function reporte(){view="reporte";const R=fresh("rep",REPORTES,1,x=>x.id)[0];repStep({R,i:0,g:0,out:[]})}
+function repStep(S){const R=S.R;
+  if(S.i>=REP_PARTS.length){const full=S.out.join(" ");
+    app.replaceChildren(el("h2",{class:"ejt"},"Tu reporte"),
+      el("div",{class:"card rl"},el("div",{class:"big"},`${S.g} de ${REP_PARTS.length}`),el("p",{class:"qm"},S.g===4?"Reporte completo y bien escrito.":S.g>=2?"Buen reporte. Fijate en los consejos de cada parte.":"Repasá cómo se escribe cada parte y probá con otro caso.")),
+      el("div",{class:"card rep"},...REP_PARTS.flatMap((p,k)=>[el("small",{},p[0]),el("p",{},S.out[k])])),
+      el("div",{class:"vrow",style:"justify-content:center"},voz.btn(full,"Escuchar el reporte completo"),el("span",{class:"qm"},"Escuchá el reporte completo")),
+      el("button",{class:"main",type:"button",onclick:reporte},"Otro incidente"),salir(home,"Volver a las actividades"));scrollTo(0,0);return}
+  const p=R.parts[S.i],good=p[0],opts=mix(p),foot=el("div",{class:"col"}),fb=el("div",{class:"fb",role:"status"});fb.hidden=true;const btns=[];
+  const pick=(o,b)=>{btns.forEach(x=>x.disabled=true);btns.forEach((x,i)=>{if(opts[i]===good)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+    const ok=o===good;if(ok)S.g++;dom.hit("ehs_rep","r:"+R.id+":"+S.i,ok);S.out.push(good);
+    rc(fb,el("b",{},ok?"Correcto":"Mejor así"),REP_PARTS[S.i][1]," ",voz.btn(good,"Escuchar la frase"));fb.hidden=false;
+    foot.replaceChildren(el("button",{class:"main",type:"button",onclick:()=>{S.i++;repStep(S);scrollTo(0,0)}},S.i+1>=REP_PARTS.length?"Ver el reporte":"Siguiente"))};
+  opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",style:"text-align:left",onclick:()=>pick(o,b)},o);btns.push(b)});
+  app.replaceChildren(el("h2",{class:"ejt"},"Armá un reporte"),el("p",{class:"ejn"},`Parte ${S.i+1} de ${REP_PARTS.length}: ${REP_PARTS[S.i][0]}`),
+    el("div",{class:"card sto"},el("b",{},"El caso: "),R.es),
+    el("div",{class:"card qc"},el("p",{class:"qm"},`¿Cómo se escribe “${REP_PARTS[S.i][0]}” en el reporte?`),el("div",{class:"col"},...btns)),fb,foot,salir());scrollTo(0,0)}
+
+/* ---------- 4. Términos que confunden ---------- */
+function confunden(){view="confunden";
+  app.replaceChildren(el("h2",{class:"ejt"},"Términos que confunden"),el("p",{class:"qm"},"Pares de palabras que se parecen y se usan distinto en seguridad."),
+    el("div",{class:"col"},el("button",{class:"main",type:"button",onclick:confStart},"Practicar"),el("button",{class:"opt",type:"button",onclick:confTabla},"📖 Ver la tabla de diferencias")),salir(home,"Volver a las actividades"));scrollTo(0,0)}
+function confTabla(){view="conftabla";
+  app.replaceChildren(el("h2",{class:"ejt"},"Diferencias"),el("div",{class:"col"},...CONF_PAIRS.map(p=>el("div",{class:"card",style:"padding:12px"},el("div",{class:"dif"},el("div",{},el("b",{},p[0]),p[2]),el("div",{},el("b",{},p[1]),p[3]))))),
+    el("button",{class:"main",type:"button",onclick:confStart},"Practicar"),salir(confunden,"Volver"));scrollTo(0,0)}
+function confStart(){view="conf";const S={q:fresh("conf",CONF_ITEMS,8,x=>x[1]),n:0,g:0};confCard(S)}
+function confCard(S){const it=S.q[S.n];if(!it){final("Términos que confunden",S.g,S.q.length,confStart,g=>g>=7?"Excelente. Ya distinguís estos términos.":g>=5?"Bien. Mirá la tabla de diferencias y probá otra ronda.":"Mirá la tabla de diferencias y volvé a intentar.");return}
+  const p=CONF_PAIRS[it[0]],foot=el("div",{class:"col"}),fb=el("div",{class:"fb",role:"status"});fb.hidden=true;const btns=[];
+  const ans=it[2]==="a"?p[0]:p[1];
+  const pick=(o,b)=>{btns.forEach(x=>x.disabled=true);btns.forEach(x=>{if(x.textContent===ans)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+    const ok=o===ans;if(ok)S.g++;dom.hit("ehs_conf","x:"+it[1],ok);
+    rc(fb,el("b",{},ok?"Correcto":"Todavía no"),it[3],el("div",{class:"dif",style:"margin-top:8px"},el("div",{},el("b",{},p[0]),p[2]),el("div",{},el("b",{},p[1]),p[3])));fb.hidden=false;
+    foot.replaceChildren(el("button",{class:"main",type:"button",onclick:()=>{S.n++;confCard(S);scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente"))};
+  mix([p[0],p[1]]).forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pick(o,b)},o);btns.push(b)});
+  const parts=it[1].split("___");
+  app.replaceChildren(el("h2",{class:"ejt"},"Términos que confunden"),el("p",{class:"ejn"},`Ejercicio ${S.n+1} de ${S.q.length}`),
+    el("div",{class:"card qc"},el("p",{class:"qm"},"Completá la oración"),el("p",{class:"qs"},parts[0],el("span",{style:"display:inline-block;min-width:80px;border-bottom:2px solid currentColor"},"\u00a0"),parts[1]),el("div",{class:"col"},...btns)),fb,foot,salir(confunden,"Volver"));scrollTo(0,0)}
+
+{const h=(location.hash||"").slice(1),M={cartel,dictado,reporte,confunden};(M[h]||home)()}
+})();
+</script>
+</body>
+</html>

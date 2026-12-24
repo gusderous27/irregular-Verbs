@@ -115,7 +115,9 @@ function compare(target,said){
 
 /* ---------- 4. Guiones ---------- */
 let GU=null;const guPct=g=>Math.min(best["gu:"+g.id]||0,100);
-let GUONLY=false;
+let GUONLY=false,ORIGEN=null;
+const volver=()=>{if(ORIGEN==="ehs")location.href="menu.html#ehs";else home()};
+const volverTxt=()=>ORIGEN==="ehs"?"Volver a Inglés técnico (EHS)":"Volver a Speaking";
 function guHome(f){stopAll();view="guhome";GU=null;if(f==="ehs"||f==="all")GUONLY=f==="ehs";const only=GUONLY;
   const tile=g=>{const p=guPct(g),f=el("i");f.style.width=p+"%";
     return el("button",{class:"tile",type:"button",onclick:()=>guIntro(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},g.name),el("span",{},g.desc+(p?` · mejor: ${p}%`:"")),el("div",{class:"bar"},f))};
@@ -126,7 +128,7 @@ function guHome(f){stopAll();view="guhome";GU=null;if(f==="ehs"||f==="all")GUONL
   app.replaceChildren(el("h2",{class:"ejt"},only?"Charlas de seguridad":"Guiones"),
     el("p",{class:"qm"},"Conversaciones para practicar. La app dice la parte de la otra persona y vos decís la tuya."),
     ...(only?secE:[...secD,...secE,...secS]),
-    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+    el("button",{class:"salir",type:"button",onclick:volver},volverTxt()));scrollTo(0,0)}
 const who=(g,l)=>l[0]==="y"?"Vos":g.otro;
 function guIntro(g){stopAll();view="guintro";GU=g;let hide=false;
   const hb=el("button",{class:"opt",type:"button",onclick:()=>{hide=!hide;hb.textContent=hide?"✔ Practicar sin ver mi texto":"Practicar sin ver mi texto"}},"Practicar sin ver mi texto");
@@ -193,7 +195,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
   step()}
 
 /* ---------- inicio ---------- */
-window.atras=()=>{if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else if(view==="intq")INTCAT?intList(INTCAT):intHome();else if(view==="intlist")intHome();else home();return true}};
+window.atras=()=>{if((view==="guhome"||view==="inthome")&&ORIGEN==="ehs"){stopAll();volver();return true}if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else if(view==="intq")INTCAT?intList(INTCAT):intHome();else if(view==="intlist")intHome();else volver();return true}};
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
 dom.setTotal("spk_sh",SHADOW.reduce((s,g)=>s+g.lines.length,0));dom.setTotal("spk_fast",FAST.length);dom.setTotal("spk_talk",TALK.length);dom.setTotal("spk_gu",GUIONES.filter(g=>g.cat!=="ehs").reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));dom.setTotal("ehs_gu",GUIONES.filter(g=>g.cat==="ehs").reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));dom.setTotal("ehs_int",INTV.length);
 const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
@@ -347,7 +349,7 @@ function intHome(){stopAll();view="inthome";INTCAT=null;
       el("button",{class:"tile",type:"button",onclick:()=>intCard(fresh("intv",INTV,1,x=>x.q)[0],null)},el("span",{class:"ic","aria-hidden":"true"},"🎲"),el("b",{},"Pregunta al azar"),el("span",{},"Una que todavía no viste")),
       ...INTV_CATS.map(c=>el("button",{class:"tile",type:"button",onclick:()=>intList(c)},el("span",{class:"ic","aria-hidden":"true"},c.icon),el("b",{},c.name),el("span",{},`${INTV.filter(x=>x.c===c.id).length} preguntas · ${done(c.id)} practicadas`)))),
     el("p",{class:"mute priv"},"Las respuestas de ejemplo son modelos. Cambialas por lo que de verdad hiciste: en una entrevista cuenta tu experiencia real."),
-    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+    el("button",{class:"salir",type:"button",onclick:volver},volverTxt()));scrollTo(0,0)}
 function intList(c){stopAll();view="intlist";INTCAT=c;
   app.replaceChildren(el("h2",{class:"ejt"},c.icon+" "+c.name),el("p",{class:"qm"},"Elegí una pregunta."),
     el("div",{class:"col"},...INTV.filter(x=>x.c===c.id).map(x=>el("button",{class:"opt",type:"button",onclick:()=>intCard(x,c)},(best["iv:"+x.q]?"✔ ":"")+x.q))),
@@ -389,7 +391,7 @@ async function checkGram(text,holder){rc(holder,el("p",{class:"mute"},"Revisando
     holder.replaceChildren(...(ms.length?ms.slice(0,6).map(m=>el("p",{class:"bad"},`✗ “${T2.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ok"},"✓ No se encontraron errores de gramática.")]),
       el("p",{class:"mute",style:"font-size:12.5px"},"El texto sale de lo que entendió el micrófono, así que puede haber errores que no son tuyos. Corrector: ",el("a",{href:"https://languagetool.org",target:"_blank"},"LanguageTool"),"."));
   }catch(e){holder.replaceChildren(el("p",{class:"mute"},"No se pudo usar el corrector ahora."))}}
-{const h=(location.hash||"").slice(1),M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:()=>guHome("all"),charlas:()=>guHome("ehs"),entrevista:intHome};(M[h]||home)()}
+{const h=(location.hash||"").slice(1);ORIGEN=(h==="charlas"||h==="entrevista")?"ehs":null;const M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:()=>guHome("all"),charlas:()=>guHome("ehs"),entrevista:intHome};(M[h]||home)()}
 })();
 </script>
 </body>
