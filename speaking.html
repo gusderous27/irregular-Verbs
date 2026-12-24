@@ -272,7 +272,10 @@ function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();retu
   const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;fastCard();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
   const finish=(said,self)=>{if(finished||!S)return;finished=true;clearInterval(tmr);if(rec){const r=rec;rec=null;r.stop()}
     const n=toks(said||"").length,ok=self!==undefined?self:n>=2;if(ok)S.ans++;dom.hit("spk","f:"+Q[0],ok,true);mic.hidden=true;barw.hidden=true;live.textContent="";
-    rc(out,el("b",{},ok?"¡A tiempo!":"Se te pasó el tiempo"),said?el("p",{},"Dijiste: “"+said+"”"):null,el("p",{class:"mute",style:"margin:4px 0 0"},"Una respuesta posible: ",el("i",{},Q[1])," ",voz.btn(Q[1],"Escuchar la respuesta")));out.hidden=false;foot.replaceChildren(next())};
+    const gram=el("div",{class:"gram"});
+    rc(out,el("b",{},ok?"¡A tiempo!":"Se te pasó el tiempo"),said?el("p",{},"Dijiste: “"+said+"”"):null,el("p",{class:"mute",style:"margin:4px 0 0"},"Una respuesta posible: ",el("i",{},Q[1])," ",voz.btn(Q[1],"Escuchar la respuesta")),
+      n>=2?el("button",{class:"opt",type:"button",style:"margin-top:10px",onclick:()=>checkGram(said,gram)},"Revisar mi gramática"):null,
+      n>=2?el("p",{class:"mute",style:"font-size:12.5px;margin:6px 0 0"},"Al revisar, tu texto se envía a LanguageTool. No digas datos personales."):null,gram);out.hidden=false;foot.replaceChildren(next())};
   let heard="",timing=false;const tk=tok;
   const startTimer=()=>{if(timing||finished)return;timing=true;const t0=Date.now();
     tmr=setInterval(()=>{const f=Math.min((Date.now()-t0)/(FSEC*1000),1);bar.style.width=(f*100)+"%";if(f>=1){clearInterval(tmr);hasSR?finish(heard):finish("",false)}},100)};
