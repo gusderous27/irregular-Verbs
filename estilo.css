@@ -283,17 +283,18 @@ button.salir:hover:not(:disabled){color:var(--primary);border:0}
 
 /* escritorio y tablet ancha */
 @media(min-width:900px){
-  .hrow{max-width:720px}.nrow{max-width:640px}
+  .hrow{max-width:840px}.nrow{max-width:640px}
   body:has(main.home) .hrow{max-width:1120px}
-  main{max-width:720px}
+  main{max-width:840px}
   main.home{max-width:1120px}
   .home .hpills{max-width:560px}
-  .ctrack{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;overflow:visible;padding:8px 0 14px;margin:0;scroll-snap-type:none}
+  .tiles.fams{grid-template-columns:repeat(3,1fr)}
+  .ctrack{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;overflow:visible;padding:8px 0 14px;margin:0;scroll-snap-type:none}
   .cgrp[aria-hidden="true"]{display:none}
-  .cgrp,.cgrp.on{opacity:1;transform:none;flex:none}
+  .cgrp,.cgrp.on{opacity:1;transform:none;flex:0 0 calc((100% - 18px)/2)}
   .cgrp:hover{box-shadow:0 10px 26px rgba(20,30,60,.14)}
   .cnav,.cdots{display:none}
   #vista .hsec{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   #vista .hsec .arow{margin:0}
 }
-@media(min-width:1300px){.ctrack{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1300px){.cgrp,.cgrp.on{flex:0 0 calc((100% - 36px)/3)}}
