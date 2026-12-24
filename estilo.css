@@ -287,7 +287,9 @@ button.salir:hover:not(:disabled){color:var(--primary);border:0}
   body:has(main.home) .hrow{max-width:1120px}
   main{max-width:840px}
   main.home{max-width:1120px}
-  .home .hpills{max-width:560px}
+  .hpills{gap:20px}.hpill{padding:16px 22px}
+  #pp.hpills{grid-template-columns:repeat(4,1fr);gap:16px}
+  body:has(#sec-cuenta) .hrow{max-width:960px}main:has(#sec-cuenta){max-width:960px}
   .tiles.fams{grid-template-columns:repeat(3,1fr)}
   .ctrack{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;overflow:visible;padding:8px 0 14px;margin:0;scroll-snap-type:none}
   .cgrp[aria-hidden="true"]{display:none}
