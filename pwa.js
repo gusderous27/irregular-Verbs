@@ -1,5 +1,5 @@
 /* Registra el service worker, busca versiones nuevas y recarga solo cuando hay una. */
-window.EG_VER="32";
+window.EG_VER="33";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const hadCtl=!!navigator.serviceWorker.controller;let rec=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!rec){rec=true;location.reload()}});

@@ -70,18 +70,14 @@ const toks=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g," ")
 let view="home";
 const WORDS=EHS.flatMap(c=>c.words);
 dom.setTotal("ehs_cart",CARTEL.length);dom.setTotal("ehs_dict",WORDS.length);dom.setTotal("ehs_rep",REPORTES.length*REP_PARTS.length);dom.setTotal("ehs_conf",CONF_ITEMS.length);
-window.atras=()=>{if(view!=="home"){try{speechSynthesis.cancel()}catch(e){}home();return true}};
+window.atras=()=>{try{speechSynthesis.cancel()}catch(e){}if(view==="conf"||view==="conftabla"){confunden();return true}home();return true};
 const salir=(fn,t)=>el("button",{class:"salir",type:"button",onclick:fn||home},t||"Cambiar de ejercicio");
 const final=(titulo,g,n,again,msg)=>{app.replaceChildren(el("h2",{class:"ejt"},titulo),
   el("div",{class:"card rl"},el("div",{class:"big"},`${g} de ${n}`),el("p",{class:"qm"},msg(g,n))),
   el("button",{class:"main",type:"button",onclick:again},"Otra ronda"),salir(home,"Volver a las actividades"));scrollTo(0,0)};
 
 /* ---------- inicio ---------- */
-function home(){view="home";
-  const T=[["cartel","🪧","Leé el cartel","Carteles de planta: DANGER, WARNING, CAUTION y más",cartel],["dictado","🎧","Escuchá y escribí","Un dictado con frases de seguridad",dictado],["reporte","📝","Armá un reporte","Un incidente, paso a paso, en inglés",reporte],["confunden","🔀","Términos que confunden","Hazard o risk, incident o accident, shall o should",confunden]];
-  app.replaceChildren(el("h1",{},"Práctica EHS"),el("p",{class:"mute"},"Actividades para usar el inglés técnico como en el trabajo."),
-    el("div",{class:"tiles"},...T.map(t=>el("button",{class:"tile",type:"button",onclick:t[5]},el("span",{class:"ic","aria-hidden":"true"},t[1]),el("b",{},t[2]),el("span",{},t[3])))),
-    el("p",{class:"mute priv"},"Para el vocabulario y las siglas, andá a Inglés técnico (EHS)."));scrollTo(0,0)}
+function home(){window.alGrupo("ehs")}
 
 /* ---------- 1. Leé el cartel ---------- */
 function cartel(){view="cartel";const S={q:fresh("cart",CARTEL,8,x=>x[1]),n:0,g:0};cartelCard(S)}

@@ -116,7 +116,7 @@ function compare(target,said){
 /* ---------- 4. Guiones ---------- */
 let GU=null;const guPct=g=>Math.min(best["gu:"+g.id]||0,100);
 let GUONLY=false,ORIGEN=null;
-const volver=()=>{if(ORIGEN==="ehs")location.href="menu.html#ehs";else home()};
+const volver=()=>{if(ORIGEN)window.alGrupo(ORIGEN);else home()};
 const volverTxt=()=>ORIGEN==="ehs"?"Volver a Inglés técnico (EHS)":"Volver a Speaking";
 function guHome(f){stopAll();view="guhome";GU=null;if(f==="ehs"||f==="all")GUONLY=f==="ehs";const only=GUONLY;
   const tile=g=>{const p=guPct(g),f=el("i");f.style.width=p+"%";
@@ -127,7 +127,7 @@ function guHome(f){stopAll();view="guhome";GU=null;if(f==="ehs"||f==="all")GUONL
   const secS=[el("h3",{class:"gsec"},"Estilo serie de TV"),el("p",{class:"mute",style:"margin:0 0 10px"},"Escenas originales, con el humor, el drama y el suspenso de los géneros que ves en la tele."),el("div",{class:"tiles fams"},...ser.map(tile))];
   app.replaceChildren(el("h2",{class:"ejt"},only?"Charlas de seguridad":"Guiones"),
     el("p",{class:"qm"},"Conversaciones para practicar. La app dice la parte de la otra persona y vos decís la tuya."),
-    ...(only?secE:[...secD,...secE,...secS]),
+    ...(only?secE:[...secD,...secS]),
     el("button",{class:"salir",type:"button",onclick:volver},volverTxt()));scrollTo(0,0)}
 const who=(g,l)=>l[0]==="y"?"Vos":g.otro;
 function guIntro(g){stopAll();view="guintro";GU=g;let hide=false;
@@ -195,7 +195,7 @@ function guPractice(g,hide){stopAll();view="gupr";const tk=tok;let n=0;const sc=
   step()}
 
 /* ---------- inicio ---------- */
-window.atras=()=>{if((view==="guhome"||view==="inthome")&&ORIGEN==="ehs"){stopAll();volver();return true}if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else if(view==="intq")INTCAT?intList(INTCAT):intHome();else if(view==="intlist")intHome();else volver();return true}};
+window.atras=()=>{if(ORIGEN&&["shhome","fast","fastend","talkhome","guhome","inthome"].includes(view)){stopAll();volver();return true}if(view!=="home"){stopAll();if(view==="shcard"||view==="shend")shHome();else if(view==="gulisten"||view==="gupr"||view==="guend")guIntro(GU);else if(view==="guintro")guHome();else if(view==="intq")INTCAT?intList(INTCAT):intHome();else if(view==="intlist")intHome();else if(view==="talk")talkHome();else volver();return true}};
 window.onSync=()=>{try{best=JSON.parse(localStorage.getItem(KEY))||best}catch(e){}if(view==="home")home()};
 dom.setTotal("spk_sh",SHADOW.reduce((s,g)=>s+g.lines.length,0));dom.setTotal("spk_fast",FAST.length);dom.setTotal("spk_talk",TALK.length);dom.setTotal("spk_gu",GUIONES.filter(g=>g.cat!=="ehs").reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));dom.setTotal("ehs_gu",GUIONES.filter(g=>g.cat==="ehs").reduce((s,g)=>s+g.lines.filter(l=>l[0]==="y").length,0));dom.setTotal("ehs_int",INTV.length);
 const shPct=()=>Math.round(SHADOW.reduce((s,g)=>s+Math.min(best["sh:"+g.id]||0,100),0)/(SHADOW.length*100)*100);
@@ -225,7 +225,7 @@ function shHome(){stopAll();view="shhome";
     el("button",{class:"tile mixt",type:"button",onclick:shMix},el("span",{class:"ic","aria-hidden":"true"},"🔀"),el("b",{},"Mezcla nueva"),el("span",{},`8 frases de todos los temas que todavía no practicaste · ${SHADOW.length} temas en total`)),
     el("div",{class:"tiles fams"},...lista.map(g=>{const p=Math.min(best["sh:"+g.id]||0,100),f=el("i");f.style.width=p+"%";
       return el("button",{class:"tile",type:"button",onclick:()=>shStart(g)},el("span",{class:"ic","aria-hidden":"true"},g.icon),el("b",{},(shDone(g)?"✔ ":"")+g.name),el("span",{},`${g.lines.length} frases · mejor: ${p}%`),el("div",{class:"bar"},f))})),
-    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));
+    el("button",{class:"salir",type:"button",onclick:volver},volverTxt()));
   scrollTo(0,0)}
 function shStart(g){stopAll();G=g;S={n:0,sc:[]};shCard();scrollTo(0,0)}
 function shEnd(){stopAll();view="shend";const avg=Math.round(S.sc.reduce((a,b)=>a+b,0)/G.lines.length);up("sh:"+G.id,avg);
@@ -271,7 +271,7 @@ function fastStart(){stopAll();S={q:fresh("fast",FAST,8,x=>x[0]),n:0,ans:0,words
 function fastEnd(){stopAll();view="fastend";up("fast",S.ans);
   app.replaceChildren(el("h2",{class:"ejt"},"Respondé rápido"),
     el("div",{class:"card rl"},el("div",{class:"big"},`${S.ans} de ${S.q.length}`),el("p",{class:"qm"},`Contestaste a tiempo ${S.ans} preguntas.`+(S.ans>=7?" ¡Muy fluido!":S.ans>=5?" Bien. Probá otra ronda.":" Está bien: contestá con 3 o 4 palabras y seguí."))),
-    el("button",{class:"main",type:"button",onclick:fastStart},"Otra ronda"),el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+    el("button",{class:"main",type:"button",onclick:fastStart},"Otra ronda"),el("button",{class:"salir",type:"button",onclick:volver},volverTxt()));scrollTo(0,0)}
 function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();return}
   const bar=el("i"),barw=el("div",{class:"bar tm"},bar),live=el("p",{class:"live"},""),out=el("div",{class:"fb",role:"status"});out.hidden=true;
   const foot=el("div",{class:"col"});let started=false,finished=false,mic;
@@ -294,7 +294,7 @@ function fastCard(){stopAll();view="fast";const Q=S.q[S.n];if(!Q){fastEnd();retu
   mic=el("button",{class:"mic",type:"button",onclick:go},"🎤 Hablar");
   const box=el("div",{class:"card qc"},el("p",{class:"qm"},`Tenés ${FSEC} segundos. Contestá corto, como puedas.`),
     el("div",{class:"vrow"},el("p",{class:"sh"},Q[0]),voz.btn(Q[0],"Escuchar la pregunta")),barw,mic,live);
-  app.replaceChildren(el("h2",{class:"ejt"},"Respondé rápido"),el("p",{class:"ejn"},`Pregunta ${S.n+1} de ${S.q.length}`),box,out,foot,salir(home));
+  app.replaceChildren(el("h2",{class:"ejt"},"Respondé rápido"),el("p",{class:"ejn"},`Pregunta ${S.n+1} de ${S.q.length}`),box,out,foot,salir(volver));
   /* lee la pregunta y, al terminar, abre el micrófono solo */
   setTimeout(()=>{if(tk===tok)voz.say(Q[0],0.9,()=>{if(tk===tok&&!started)setTimeout(go,350)})},200)}
 
@@ -307,7 +307,7 @@ function talkHome(){stopAll();view="talkhome";TQ=TQ||mix(TALK);
     el("p",{class:"qm"},"Elegí cuánto querés hablar. Un tema, tu voz, y frases simples. No importa si no es perfecto: importa no parar."),
     el("div",{class:"tiles"},...[[30,"30 segundos","Para empezar: 3 o 4 frases"],[60,"1 minuto","Para animarte a más"]].map(([s,n,d])=>
       el("button",{class:"tile",type:"button",onclick:()=>{TL=s;talkCard()}},el("span",{class:"ic","aria-hidden":"true"},s===30?"⏱️":"⏲️"),el("b",{},n),el("span",{},d)))),
-    el("button",{class:"salir",type:"button",onclick:home},"Volver a Speaking"));scrollTo(0,0)}
+    el("button",{class:"salir",type:"button",onclick:volver},volverTxt()));scrollTo(0,0)}
 function talkCard(){stopAll();view="talk";const T=fresh("talk",TALK,1,x=>x[0])[0];
   const bar=el("i"),barw=el("div",{class:"bar tm"},bar),live=el("p",{class:"live",style:"min-height:60px;text-align:left"},""),out=el("div",{class:"card fbx",role:"status"});out.hidden=true;
   const foot=el("div",{class:"col"});let t0=0,running=false,finished=false,mic;
@@ -391,7 +391,7 @@ async function checkGram(text,holder){rc(holder,el("p",{class:"mute"},"Revisando
     holder.replaceChildren(...(ms.length?ms.slice(0,6).map(m=>el("p",{class:"bad"},`✗ “${T2.substr(m.offset,m.length)}”${m.replacements.length?" → "+m.replacements.slice(0,3).map(x=>x.value).join(" / "):""}. ${m.message}`)):[el("p",{class:"ok"},"✓ No se encontraron errores de gramática.")]),
       el("p",{class:"mute",style:"font-size:12.5px"},"El texto sale de lo que entendió el micrófono, así que puede haber errores que no son tuyos. Corrector: ",el("a",{href:"https://languagetool.org",target:"_blank"},"LanguageTool"),"."));
   }catch(e){holder.replaceChildren(el("p",{class:"mute"},"No se pudo usar el corrector ahora."))}}
-{const h=(location.hash||"").slice(1);ORIGEN=(h==="charlas"||h==="entrevista")?"ehs":null;const M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:()=>guHome("all"),charlas:()=>guHome("ehs"),entrevista:intHome};(M[h]||home)()}
+{const h=(location.hash||"").slice(1);ORIGEN=({shadowing:"spk",rapido:"spk",hablar:"spk",guiones:"spk",charlas:"ehs",entrevista:"ehs"})[h]||null;const M={shadowing:shHome,rapido:fastStart,hablar:()=>talkHome(),guiones:()=>guHome("all"),charlas:()=>guHome("ehs"),entrevista:intHome};(M[h]||home)()}
 })();
 </script>
 </body>

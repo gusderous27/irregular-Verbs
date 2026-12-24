@@ -38,7 +38,7 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--on);
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
 </head>
 <body>
-<link rel="stylesheet" href="estilo.css?v=13">
+<link rel="stylesheet" href="estilo.css?v=18">
 <main id="app"></main>
 <script src="voz.js?v=13"></script>
 <script>
@@ -100,7 +100,7 @@ function card(){
   const v=S.q.shift();
   if(!v){app.replaceChildren(el("div",{class:"card"},el("h1",{},"Sesión terminada"),el("p",{},`${S.total-S.missed.size} de ${S.total} a la primera.`),
     el("p",{class:"mute"},S.missed.size?"Para repasar mañana: "+[...S.missed].join(", "):"Sin errores.")),
-    el("button",{class:"main",onclick:home},"Volver al inicio"));return}
+    el("button",{class:"main",onclick:home},"Volver a las familias"));return}
   const mk=(label,id)=>{const box=el("input",{id,autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":label});return[el("div",{class:"slot"},el("small",{},label),box),box]};
   const[s1,a]=mk("Pasado","past"),[s2,b]=mk("Participio","part");
   const actions=el("div",{class:"row"});

@@ -67,7 +67,7 @@
     a.innerHTML='<div class="ainfo"><div class="atit"><span class="aic" aria-hidden="true">'+ic+'</span><b></b></div><span class="atag"></span><p></p>'+
       '<div class="aprog"><div class="bar"><i style="width:'+r.pct+'%"></i></div><small></small></div></div><span class="acta"></span>';
     txt(a,"b",t);txt(a,".atag",tag);txt(a,"p",d);txt(a,"small",r.learned+" / "+r.total+" "+r.noun);txt(a,".acta",cta(r)+" →");
-    a.addEventListener("click",()=>store(G,k));return a}
+    a.addEventListener("click",()=>{store(G,k);try{sessionStorage.setItem("eg-desde",G.id)}catch(e){}});return a}
   /* ---- vista 1: carrusel de grupos (en bucle) ---- */
   const NG=GR.length;let idx=0;
   try{idx=Math.max(0,GR.findIndex(g=>g.id===sessionStorage.getItem(KG)))}catch(e){}

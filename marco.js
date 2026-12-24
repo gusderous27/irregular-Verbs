@@ -75,6 +75,11 @@
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
   hrow.append(panel);badge();window.addEventListener("pageshow",badge);
 
+  /* volver al listado de actividades del grupo: usa el historial si se vino desde ese listado, y si no abre el grupo */
+  const DESDE=(()=>{try{const v=sessionStorage.getItem("eg-desde");sessionStorage.removeItem("eg-desde");return v}catch(e){return null}})();
+  window.alGrupo=function(g){
+    if(DESDE===g&&history.length>1){let gone=false;addEventListener("pagehide",()=>{gone=true},{once:true});history.back();setTimeout(()=>{if(!gone)location.replace("menu.html#"+g)},800)}
+    else location.replace("menu.html#"+g)};
   /* atrás y adelante: primero responde la pantalla (actividad -> inicio de la sección), después el historial */
   const ref=document.referrer.split(/[?#]/)[0];
   const desdeLogin=!ref||ref===base||/\/index\.html$/.test(ref);

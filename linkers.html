@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Linkers · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=13">
+<link rel="stylesheet" href="estilo.css?v=18">
 <script src="dominio.js?v=13"></script>
 <style>
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -73,7 +73,7 @@ function cat(c){view="cat";C=c;A=S=null;
     el("h2",{style:"font-size:17px;margin:4px 0 0"},"Actividades"),
     el("div",{class:"tiles"},...ACTS.map(([id,n,d,ic])=>{const b=best[c.id+":"+id];
       return el("button",{class:"tile",type:"button",onclick:()=>start(id)},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},n),el("span",{},d+(b!=null?` · mejor: ${b} de ${N}`:"")))})),
-    el("button",{class:"salir",type:"button",onclick:home},"Volver a los grupos"));
+    el("button",{class:"salir",type:"button",onclick:home},"Volver a los temas"));
   scrollTo(0,0)}
 
 function list(c){view="list";
