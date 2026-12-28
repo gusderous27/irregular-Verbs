@@ -2,7 +2,7 @@
 (function(){
   const URL_SB="https://ojslewybmcayfmvuhqsc.supabase.co", KEY_SB="sb_publishable_JmENOILK3rOPz9-0IqcA1A_1or2An5-";
   const KR="ingles-racha-v1";
-  const K={verbos:"verbos-familia-v1",perfect:"have-been-v1",oraciones:"oraciones-v1",prep:"prep-v1",ehs:"ehs-v1",phr:"phr-v1",lnk:"lnk-v1",ped:"ped-v1",spk:"spk-v1",dom:"dominio-v1",tiempo:"ingles-tiempo-v1",racha:KR}, OWNER="ingles-owner", GUEST="ingles-invitado";
+  const K={verbos:"verbos-familia-v1",perfect:"have-been-v1",oraciones:"oraciones-v1",prep:"prep-v1",ehs:"ehs-v1",phr:"phr-v1",lnk:"lnk-v1",ped:"ped-v1",spk:"spk-v1",dom:"dominio-v1",tiempo:"ingles-tiempo-v1",us_est:"us_est-v1",racha:KR}, OWNER="ingles-owner", GUEST="ingles-invitado";
   const t=(k,v)=>window.I18N?window.I18N.t(k,v):k;
   const base=location.href.split(/[?#]/)[0].replace(/[^/]*$/,"");
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
