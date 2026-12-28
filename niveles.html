@@ -64,9 +64,12 @@
 <script>
 (function(){
 const app=document.getElementById("app");
-const LV={basic:{k:"b",name:"Basic",sec:"map_b",icon:"🌱",rng:"Maps 1–120",file:"mapas-b.js?v=2"},intermediate:{k:"i",name:"Intermediate",sec:"map_i",icon:"🌿",rng:"Maps 121–210",file:"mapas-i.js?v=2"},advanced:{k:"a",name:"Advanced",sec:"map_a",icon:"🌳",rng:"Maps 211–300",file:"mapas-a.js?v=2"}};
+const LV={basic:{k:"b",name:"Basic",sec:"map_b",icon:"🌱",rng:"Maps 1–120",file:"mapas-b.js?v=3"},intermediate:{k:"i",name:"Intermediate",sec:"map_i",icon:"🌿",rng:"Maps 121–210",file:"mapas-i.js?v=3"},advanced:{k:"a",name:"Advanced",sec:"map_a",icon:"🌳",rng:"Maps 211–300",file:"mapas-a.js?v=3"}};
 const TEMAS=[[1,"b","Primeros pasos y pronunciación"],[2,"b","Sonidos, lectura y escritura"],[3,"b","Cómo armar frases"],[4,"b","Pronombres"],[5,"b","Verbo To Be"],[6,"b","Vocabulario esencial I"],[7,"b","Vocabulario esencial II"],[8,"b","Gramática básica"],[9,"i","Simple Present"],[10,"i","Present Continuous"],[11,"i","Pasado"],[12,"i","Futuro"],[13,"i","Preguntas y conversación"],[14,"i","Modales y obligaciones"],[15,"a","Cantidad y comparación"],[16,"a","Present Perfect"],[17,"a","Deseos e hipótesis"],[18,"a","Condicionales y estructuras avanzadas"],[19,"a","Inglés natural"],[20,"a","Fluidez y comunicación"]];
-const ACTS=[["tr","Translate","Elegí la traducción, en los dos sentidos","🔁"],["ord","Word order","Ordená las palabras de la oración","🧱"],["dic","Listen & type","Escuchá la frase y escribila","🎧"],["spk","Say it","Leé la frase en voz alta","🎤"],["rw","Right or wrong?","Elegí la oración correcta","✅"]];
+const ACTS=[["tr","Translate","Elegí la traducción, en los dos sentidos","🔁"],["clz","Complete","Completá la palabra que falta","✍️"],["ord","Word order","Ordená las palabras de la oración","🧱"],["lis","Listen & choose","Escuchá y elegí qué significa","👂"],["dic","Listen & type","Escuchá la frase y escribila","🎧"],["spk","Say it","Leé la frase en voz alta","🎤"],["rw","Right or wrong?","Elegí la oración correcta","✅"]];
+const STOP=new Set("that this with have from your they them there their what when where would could should about which because were been being does done into only some than then very will just also more most much many such each other these those here".split(" "));
+const SHORT=new Set("the and you are was for not but his her can has had did who why how its our out she him all any may now one two get got let".split(" "));
+const blanks=en=>{const W=en.split(/\s+/).map((w,i)=>[i,w.replace(/^[^A-Za-z]+|[^A-Za-z']+$/g,"")]).filter(([i,w])=>/^[A-Za-z]+$/.test(w)&&!(i>0&&/^[A-Z]/.test(w)));const a=W.filter(([i,w])=>w.length>=4&&!STOP.has(w.toLowerCase()));return a.length?a:W.filter(([i,w])=>w.length===3&&!SHORT.has(w.toLowerCase()))};
 const KEY="niv-v1",N=8,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let L=null,M=[],BYN={},ALLX=[],view="home",ctx=null,S=null,rec=null,tok=0;
@@ -140,21 +143,21 @@ function mapa(n){stop();view="map";ctx={map:n,tema:BYN[n][1]};const m=BYN[n];
 
 function itemsFor(id){
   const ms=ctx.map?[BYN[ctx.map]]:ctx.tema?mapsOf(ctx.tema):M;
-  const ex=ms.flatMap(m=>m[7].map((e,i)=>({n:m[0],i,t:m[1],en:e[0],es:e[1]})));
-  if(id==="tr")return ex.flatMap(x=>[{...x,d:"a"},{...x,d:"b"}]);
+  const seen=new Set(),ex=ms.flatMap(m=>m[7].map((e,i)=>({n:m[0],i,t:m[1],en:e[0],es:e[1]}))).filter(x=>{const k=norm(x.en);if(seen.has(k))return false;seen.add(k);return true});
   if(id==="ord")return ex.filter(x=>x.en.split(/\s+/).length>=3);
+  if(id==="clz")return ex.filter(x=>blanks(x.en).length);
   if(id==="rw")return ms.filter(m=>m[8]).map(m=>({n:m[0],t:m[1],p:m[8]}));
   return ex}
 function pick(c){stop();view="pick";ctx=c;
-  const tiles=ACTS.map(([id,n,d,ic])=>{const k=itemsFor(id).length,off=(id==="dic"&&!voz.ok())||(id==="spk"&&!SR)||!k;
+  const tiles=ACTS.map(([id,n,d,ic])=>{const k=itemsFor(id).length,off=((id==="dic"||id==="lis")&&!voz.ok())||(id==="spk"&&!SR)||!k;
     const b=el("button",{class:"tile",type:"button",onclick:()=>start(id)},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},n),el("span",{},off?(!k?"No hay ejercicios de este tipo acá":"Tu navegador no lo permite"):d));if(off)b.disabled=true;return b});
   app.replaceChildren(el("h2",{class:"ejt"},"Practice"),el("p",{class:"qm"},scopeName()),el("div",{class:"tiles"},...tiles),
     salir(()=>ctx.map?mapa(ctx.map):ctx.tema?tema(ctx.tema):nivel(),"Volver"));
   scrollTo(0,0)}
 
 function start(id){stop();view="act";const pool=itemsFor(id),n=ctx.map?pool.length:N;
-  const key="niv_"+id+"_"+(ctx.map||ctx.tema||L.k),idf=x=>x.n+":"+(x.i??"p")+(x.d||"");
-  S={id,q:fresh(key,pool,Math.min(n,pool.length),idf),n:0,good:0};card();scrollTo(0,0)}
+  const key="niv_"+id+"_"+(ctx.map||ctx.tema||L.k),idf=x=>x.n+":"+(x.i??"p");
+  S={id,q:fresh(key,pool,Math.min(n,pool.length),idf).map(x=>({...x,d:Math.random()<.5?"a":"b"})),n:0,good:0};card();scrollTo(0,0)}
 function hit(x,ok){if(ok){S.good++;st["m"+x.n]=cnt(x.n)+1;save()}dom.hit(L.sec,x.n,ok)}
 function end(){const g=S.good,id=S.id;
   app.replaceChildren(el("h2",{class:"ejt"},ACTS.find(a=>a[0]===id)[1]),el("p",{class:"qm"},scopeName()),
@@ -178,6 +181,19 @@ function card(){const x=S.q[S.n];if(!x){end();return}
     const pickf=(o,b)=>{btns.forEach(z=>z.disabled=true);btns.forEach((z,i)=>{if(opts[i][1])z.classList.add("ok");else if(z===b)z.classList.add("no")});show(x,o[1],el("span",{},x.en+" = "+x.es),x.en)};
     opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pickf(o,b)},o[0]);btns.push(b)});
     app.replaceChildren(...wrap([el("p",{class:"qm"},a?"¿Cómo se dice en español?":"How do you say it in English?"),el("div",{class:"vrow"},el("p",{class:"qs"},a?x.en:x.es),...(a?[voz.btn(x.en,"Escuchar")]:[])),el("div",{class:"col"},...btns)],fb,foot));
+  }else if(S.id==="clz"){const B=blanks(x.en),[bi,bw]=B[Math.floor(Math.random()*B.length)],W=x.en.split(/\s+/),cap=bi===0,fm=w=>cap?w[0].toUpperCase()+w.slice(1):w.toLowerCase();
+    const cand=[];const seen=new Set([bw.toLowerCase()]);
+    for(const y of mix(ALLX.filter(y=>y.t===x.t&&y.en!==x.en)).concat(mix(ALLX.filter(y=>y.t!==x.t)))){if(cand.length>=3)break;const c=mix(blanks(y.en))[0];if(!c)continue;const w=c[1].toLowerCase();if(seen.has(w)||[...seen].some(z=>z.slice(0,3)===w.slice(0,3)))continue;seen.add(w);cand.push(w)}
+    const opts=mix(cand.map(w=>[fm(w),false]).concat([[fm(bw),true]])),btns=[];
+    const shown=W.map((w,i)=>i===bi?w.replace(bw,"_____"):w).join(" ");
+    const pickf=(o,b)=>{btns.forEach(z=>z.disabled=true);btns.forEach((z,i)=>{if(opts[i][1])z.classList.add("ok");else if(z===b)z.classList.add("no")});show(x,o[1],el("span",{},x.en+" = "+x.es),x.en)};
+    opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pickf(o,b)},o[0]);btns.push(b)});
+    app.replaceChildren(...wrap([el("p",{class:"qm"},"Completá la palabra que falta"),el("p",{class:"qs"},shown),el("p",{class:"qm"},x.es),el("div",{class:"col"},...btns)],fb,foot));
+  }else if(S.id==="lis"){const opts=mix(dist(x,"es").map(y=>[y.es,false]).concat([[x.es,true]])),btns=[];
+    const pickf=(o,b)=>{btns.forEach(z=>z.disabled=true);btns.forEach((z,i)=>{if(opts[i][1])z.classList.add("ok");else if(z===b)z.classList.add("no")});show(x,o[1],el("span",{},x.en+" = "+x.es),x.en)};
+    opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pickf(o,b)},o[0]);btns.push(b)});
+    app.replaceChildren(...wrap([el("p",{class:"qm"},"Escuchá y elegí qué significa"),el("div",{class:"vrow"},voz.btn(x.en,"Escuchar la frase"),el("button",{class:"opt",type:"button",style:"width:auto;padding:8px 14px",onclick:()=>voz.say(x.en,0.7)},"🐢 Más lento")),el("div",{class:"col"},...btns)],fb,foot));
+    setTimeout(()=>voz.say(x.en),300);
   }else if(S.id==="rw"){const opts=mix([[x.p[0],false],[x.p[1],true]]),btns=[];
     const pickf=(o,b)=>{btns.forEach(z=>z.disabled=true);btns.forEach((z,i)=>{if(opts[i][1])z.classList.add("ok");else if(z===b)z.classList.add("no")});show(x,o[1],el("span",{},"Correcta: "+x.p[1]+". Mapa "+x.n+": "+BYN[x.n][2]+"."),x.p[1])};
     opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pickf(o,b)},o[0]);btns.push(b)});
