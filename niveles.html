@@ -217,7 +217,7 @@ function card(){const x=S.q[S.n];if(!x){end();return}
       r.onresult=e=>{got="";for(let i=0;i<e.results.length;i++)got+=" "+e.results[i][0].transcript};
       r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")note.textContent="No tengo permiso para usar el micrófono. Habilitalo en los permisos del sitio."};
       r.onend=()=>{if(my!==tok)return;on=false;mic.classList.remove("on");rec=null;got=got.trim();if(!got){note.textContent="No te escuché. Probá de nuevo.";return}
-        fin=true;const c=compare(x.en,got),ok=c.pct>=70;out.replaceChildren(...c.words.map((w,i)=>el("span",{class:c.ok[i]?"":"bad"},w)));note.textContent="Dijiste: “"+got+"” ("+c.pct+"%)";show(x,ok,el("span",{},ok?"Se entiende bien. ":"Las palabras subrayadas no salieron. ")+x.es,x.en)};
+        fin=true;const c=compare(x.en,got),ok=c.pct>=70;out.replaceChildren(...c.words.map((w,i)=>el("span",{class:c.ok[i]?"":"bad"},w)));note.textContent="Dijiste: “"+got+"” ("+c.pct+"%)";show(x,ok,el("span",{},(ok?"Se entiende bien. ":"Las palabras subrayadas no salieron. ")+x.es),x.en)};
       rec=r;try{r.start()}catch(e){on=false;mic.classList.remove("on");note.textContent="No pude iniciar el micrófono."}};
     foot.append(el("button",{class:"opt",type:"button",onclick:()=>{fin=true;show(x,false,el("span",{},"Saltaste esta. "+x.es),x.en)}},"Saltear"));
     app.replaceChildren(...wrap([el("p",{class:"qm"},"Say it in English"),el("div",{class:"vrow"},el("p",{class:"qs"},x.en),voz.btn(x.en,"Escuchar")),el("p",{class:"qm"},x.es),out,mic,note],fb,foot));
