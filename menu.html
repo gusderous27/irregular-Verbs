@@ -8,6 +8,14 @@
 <link rel="stylesheet" href="estilo.css?v=18">
 <script src="dominio.js?v=16"></script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A3161"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=16" defer></script>
+<style>
+.lvls{margin:22px 0 8px;text-align:center}
+.lvt{font:700 14px var(--fd);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.lvg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:640px;margin:0 auto}
+.lvb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--sh,0 1px 3px rgba(0,0,0,.06))}
+.lvb:hover{border-color:var(--primary)}
+.lvi{font-size:28px;line-height:1}.lvb b{font:700 15px var(--fd)}.lvb small{color:var(--muted);font-size:12.5px}.lvb .bar{width:80%}
+</style>
 </head>
 <body>
 <main class="home">
@@ -105,7 +113,12 @@
       if(k<NG||k>=2*NG){k=NG+(((k%NG)+NG)%NG);tr.scrollTo({left:k*step(),behavior:"auto"})}mark(k)},90)},{passive:true});
     prev.onclick=()=>goK(cur()-1,true);next.onclick=()=>goK(cur()+1,true);
     tr.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){goK(cur()+1,true);e.preventDefault()}else if(e.key==="ArrowLeft"){goK(cur()-1,true);e.preventDefault()}});
-    vista.replaceChildren(el("h2","htit","¿Qué querés practicar hoy?"),el("p","hsub",matchMedia("(min-width:900px)").matches?"Elegí un grupo":"Deslizá para elegir un grupo"),car,dots);
+    const NV=[["basic","🌱","Basic","map_b"],["intermediate","🌿","Intermediate","map_i"],["advanced","🌳","Advanced","map_a"]];
+    const lv=el("section","lvls");lv.setAttribute("aria-label","Study by level");lv.append(el("h3","lvt","Or study by level"),el("div","lvg"));
+    NV.forEach(([h,ic,nm,k])=>{const r=R[k]||{learned:0,total:0,pct:0},a=el("a","lvb");a.href="niveles.html#"+h;
+      a.innerHTML='<span class="lvi" aria-hidden="true"></span><b></b><small></small><div class="bar"><i></i></div>';
+      a.querySelector(".lvi").textContent=ic;a.querySelector("b").textContent=nm;a.querySelector("small").textContent=r.learned+" / "+r.total+" maps";a.querySelector(".bar i").style.width=r.pct+"%";lv.lastChild.append(a)});
+    vista.replaceChildren(el("h2","htit","¿Qué querés practicar hoy?"),el("p","hsub",matchMedia("(min-width:900px)").matches?"Elegí un grupo":"Deslizá para elegir un grupo"),car,dots,lv);
     mark(NG+idx);requestAnimationFrame(()=>tr.scrollTo({left:(NG+idx)*step(),behavior:"auto"}))}
   /* ---- vista 2: actividades del grupo ---- */
   function grupo(G){

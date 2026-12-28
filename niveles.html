@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Study levels · English Gym</title>
+<script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="estilo.css?v=18">
+<script src="dominio.js?v=13"></script>
+<style>
+.stack{display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.qc{padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.qt{font:700 26px/1.2 var(--fd);text-align:center;text-transform:none;margin:0;word-break:break-word}
+.qs{font:600 20px/1.4 var(--fb);text-align:center;margin:0}
+.qm{color:var(--muted);font-size:14px;text-align:center;margin:0}
+.opt{text-align:center;width:100%}
+.opt.ok{background:var(--primary-s);border-color:var(--ok,#3FA34D);box-shadow:inset 0 0 0 1px var(--ok,#3FA34D);font-weight:700}
+.opt.no{border-color:var(--c1);box-shadow:inset 0 0 0 1px var(--c1)}
+.fb{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14.5px;line-height:1.4}
+.fb b{display:block;margin-bottom:2px}
+.big{text-align:center;font:700 44px/1 var(--fd)}
+.rl{padding:20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px var(--fb);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.shape{display:block;margin:0 auto;width:min(240px,70vw);height:auto}
+.shape path{fill:var(--primary-d)}
+.usmap{display:block;width:100%;height:auto;max-height:46vh}
+.usmap path{fill:var(--line);stroke:var(--card);stroke-width:1}
+.usmap path.hl{fill:var(--c1);stroke:var(--c1)}
+.usmap circle{fill:none;stroke:var(--c1);stroke-width:3}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font:600 13px var(--fb);color:var(--ink);cursor:pointer;text-align:center}
+.sgrid svg{width:64px;height:64px}
+.sgrid svg path{fill:var(--primary-d)}
+.sgrid small{color:var(--muted);font-weight:500}
+.dl{display:flex;flex-direction:column;gap:6px;font-size:16px}
+.dl span{color:var(--muted);font-size:13px}
+.vrow{display:flex;align-items:center;justify-content:center;gap:8px}
+@media(min-width:700px){.sgrid{grid-template-columns:repeat(5,1fr)}}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left;width:100%;color:var(--ink);cursor:pointer}
+.row b{display:block;font-size:16px}.row small{display:block;color:var(--muted);font-size:13px}.row .n{font:700 13px var(--fd);color:var(--muted);min-width:34px}.row .t{margin-left:auto;font-size:18px}
+.sec{padding:14px 16px;display:flex;flex-direction:column;gap:6px}.sec h3{margin:0;font:700 14px var(--fd);letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.sec p{margin:0;font-size:15.5px;line-height:1.45}.sec .ex{display:flex;align-items:center;gap:8px}.sec .ex span{display:block}.sec .ex small{display:block;color:var(--muted)}
+.wrongr{color:var(--c1)}.rightr{color:var(--ok,#3FA34D)}
+.bank,.ans{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:48px}
+.ans{border-bottom:2px solid var(--line);padding-bottom:10px}
+.wd{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 16px var(--fb);cursor:pointer}
+.mic{font-size:34px;border-radius:50%;width:72px;height:72px;align-self:center}
+.mic.on{background:var(--c1);color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:18px}.words .bad{color:var(--c1);text-decoration:underline}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A3161"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=13" defer></script>
+</head>
+<body>
+<main id="app"></main>
+<script src="voz.js?v=13"></script>
+<script src="frescas.js?v=13"></script>
+
+<script src="idioma.js?v=13"></script>
+<script src="marco.js?v=13"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cuenta.js?v=13"></script>
+<script>
+(function(){
+const app=document.getElementById("app");
+const LV={basic:{k:"b",name:"Basic",sec:"map_b",icon:"🌱",rng:"Maps 1–120",file:"mapas-b.js?v=2"},intermediate:{k:"i",name:"Intermediate",sec:"map_i",icon:"🌿",rng:"Maps 121–210",file:"mapas-i.js?v=2"},advanced:{k:"a",name:"Advanced",sec:"map_a",icon:"🌳",rng:"Maps 211–300",file:"mapas-a.js?v=2"}};
+const TEMAS=[[1,"b","Primeros pasos y pronunciación"],[2,"b","Sonidos, lectura y escritura"],[3,"b","Cómo armar frases"],[4,"b","Pronombres"],[5,"b","Verbo To Be"],[6,"b","Vocabulario esencial I"],[7,"b","Vocabulario esencial II"],[8,"b","Gramática básica"],[9,"i","Simple Present"],[10,"i","Present Continuous"],[11,"i","Pasado"],[12,"i","Futuro"],[13,"i","Preguntas y conversación"],[14,"i","Modales y obligaciones"],[15,"a","Cantidad y comparación"],[16,"a","Present Perfect"],[17,"a","Deseos e hipótesis"],[18,"a","Condicionales y estructuras avanzadas"],[19,"a","Inglés natural"],[20,"a","Fluidez y comunicación"]];
+const ACTS=[["tr","Translate","Elegí la traducción, en los dos sentidos","🔁"],["ord","Word order","Ordená las palabras de la oración","🧱"],["dic","Listen & type","Escuchá la frase y escribila","🎧"],["spk","Say it","Leé la frase en voz alta","🎤"],["rw","Right or wrong?","Elegí la oración correcta","✅"]];
+const KEY="niv-v1",N=8,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let L=null,M=[],BYN={},ALLX=[],view="home",ctx=null,S=null,rec=null,tok=0;
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e}
+const html=s=>{const d=el("div");d.innerHTML=s;return d.firstElementChild};
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const cnt=n=>st["m"+n]||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.cuenta?.push()}
+const stop=()=>{tok++;if(rec){try{rec.stop()}catch(e){}rec=null}try{speechSynthesis.cancel()}catch(e){}};
+const EXP={"i'm":"i am","it's":"it is","don't":"do not","can't":"can not","cannot":"can not","i'd":"i would","i'll":"i will","we're":"we are","you're":"you are","they're":"they are","isn't":"is not","didn't":"did not","doesn't":"does not","won't":"will not","that's":"that is","what's":"what is","there's":"there is","let's":"let us","i've":"i have","we've":"we have","haven't":"have not","couldn't":"could not","wouldn't":"would not","aren't":"are not","wasn't":"was not","he's":"he is","she's":"she is","how's":"how is","who's":"who is","where's":"where is","you'll":"you will","we'll":"we will","they'll":"they will"};
+const toks=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean).flatMap(w=>(EXP[w]||w).split(" "));
+function compare(target,said){
+  const words=target.split(/\s+/),T=[],own=[];
+  words.forEach((w,i)=>toks(w).forEach(t=>{T.push(t);own.push(i)}));
+  const U=toks(said),n=T.length,m=U.length,D=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=T[i-1]===U[j-1]?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
+  const hit=new Set();let i=n,j=m;while(i>0&&j>0){if(T[i-1]===U[j-1]){hit.add(i-1);i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}
+  const ok=words.map((w,k)=>{const idx=own.map((o,p)=>o===k?p:-1).filter(p=>p>=0);return idx.length?idx.every(p=>hit.has(p)):true});
+  return{pct:n?Math.round(D[n][m]/n*100):0,words,ok}}
+
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const levelOf=h=>({basic:1,intermediate:1,advanced:1})[h]?h:null;
+const temaName=t=>TEMAS.find(x=>x[0]===t)[2];
+const topicsOf=()=>TEMAS.filter(t=>t[1]===L.k);
+const mapsOf=t=>M.filter(m=>m[1]===t);
+const done=m=>cnt(m[0])>=3;
+const pctOf=ms=>ms.length?Math.round(ms.filter(done).length/ms.length*100):0;
+const bar=p=>{const f=el("i");f.style.width=p+"%";return el("div",{class:"bar"},f)};
+const salir=(fn,t)=>el("button",{class:"salir",type:"button",onclick:fn},t||"Cambiar de ejercicio");
+function scopeName(){return ctx.map?`Map ${ctx.map} · ${BYN[ctx.map][2]}`:ctx.tema?`Topic ${ctx.tema} · ${temaName(ctx.tema)}`:L.name}
+
+window.atras=()=>{stop();if(view==="act"||view==="pick"&&ctx.map){if(ctx.map)mapa(ctx.map);else if(ctx.tema)tema(ctx.tema);else nivel();return true}
+  if(view==="pick"){if(ctx.tema)tema(ctx.tema);else nivel();return true}
+  if(view==="map"){tema(BYN[ctx.map][1]);return true}if(view==="tema"){nivel();return true}};
+window.onSync=()=>{try{st=JSON.parse(localStorage.getItem(KEY))||st}catch(e){}};
+
+function load(h){
+  L=LV[h];M=[];window.MAPS=[];
+  const sc=el("script",{src:L.file});sc.onload=()=>{M=window.MAPS;BYN=Object.fromEntries(M.map(m=>[m[0],m]));ALLX=M.flatMap(m=>m[7].map(e=>({t:m[1],en:e[0],es:e[1]})));dom.setTotal(L.sec,M.length);nivel()};
+  sc.onerror=()=>app.replaceChildren(el("p",{class:"mute"},"No pude cargar los mapas. Revisá tu conexión y probá de nuevo."));
+  document.head.append(sc)}
+
+function nivel(){stop();view="home";ctx={};
+  const T=topicsOf(),p=pctOf(M);
+  app.replaceChildren(el("h1",{},L.icon+" "+L.name),el("p",{class:"mute"},`${L.rng} · ${T.length} topics · ${M.length} maps. Mapas practicados: ${M.filter(done).length} de ${M.length}.`),bar(p),
+    el("button",{class:"main",type:"button",onclick:()=>pick({})},"🎯 Practice this whole level"),
+    el("h2",{style:"font-size:17px;margin:4px 0 0"},"Topics"),
+    el("div",{class:"stack"},...T.map(t=>{const ms=mapsOf(t[0]);return el("button",{class:"card row",type:"button",onclick:()=>tema(t[0])},el("span",{class:"n"},"T"+t[0]),el("span",{},el("b",{},t[2]),el("small",{},`Maps ${ms[0][0]}–${ms[ms.length-1][0]} · ${pctOf(ms)}%`)),el("span",{class:"t","aria-hidden":"true"},"›"))})));
+  scrollTo(0,0)}
+
+function tema(t){stop();view="tema";ctx={tema:t};const ms=mapsOf(t);
+  app.replaceChildren(el("h2",{class:"ejt"},"T"+t+" · "+temaName(t)),el("p",{class:"qm"},`${ms.length} maps · ${pctOf(ms)}% practicados`),
+    el("button",{class:"main",type:"button",onclick:()=>pick({tema:t})},"🎯 Practice this topic"),
+    el("div",{class:"stack"},...ms.map(m=>el("button",{class:"card row",type:"button",onclick:()=>mapa(m[0])},el("span",{class:"n"},String(m[0]).padStart(3,"0")),el("span",{},el("b",{},m[2]),el("small",{},m[3])),el("span",{class:"t","aria-hidden":"true"},done(m)?"✅":cnt(m[0])?"🔹":"")))),
+    salir(nivel,"Volver a los temas"));
+  scrollTo(0,0)}
+
+function mapa(n){stop();view="map";ctx={map:n,tema:BYN[n][1]};const m=BYN[n];
+  const sec=(h,...k)=>el("div",{class:"card sec"},el("h3",{},h),...k);
+  const exs=m[7].map(e=>el("div",{class:"ex"},voz.btn(e[0],"Escuchar"),el("span",{},el("b",{},e[0]),el("small",{},e[1]))));
+  app.replaceChildren(el("h2",{class:"ejt"},"Map "+n+" · "+m[2]),el("p",{class:"qm"},m[3]),
+    sec("Concepto",...m[4].map(x=>el("p",{},x))),
+    sec("Regla",...m[5].map(x=>el("p",{},x))),
+    sec("Ejemplos",...exs),
+    sec("Ojo",...m[6].map(x=>el("p",{},x)),...(m[11]?[el("p",{class:"wrongr"},"✗ "+m[11][0]),el("p",{class:"rightr"},"✓ "+m[11][1])]:[])),
+    sec("Para recordar",...(m[10].length?[el("p",{},m[10].map((x,i)=>(i+1)+". "+x).join("   "))]:[]),...(m[9]?[el("p",{},"→ "+m[9])]:[])),
+    el("button",{class:"main",type:"button",onclick:()=>pick({map:n,tema:m[1]})},"🎯 Practice this map"),
+    salir(()=>tema(m[1]),"Volver al tema"));
+  scrollTo(0,0)}
+
+function itemsFor(id){
+  const ms=ctx.map?[BYN[ctx.map]]:ctx.tema?mapsOf(ctx.tema):M;
+  const ex=ms.flatMap(m=>m[7].map((e,i)=>({n:m[0],i,t:m[1],en:e[0],es:e[1]})));
+  if(id==="tr")return ex.flatMap(x=>[{...x,d:"a"},{...x,d:"b"}]);
+  if(id==="ord")return ex.filter(x=>x.en.split(/\s+/).length>=3);
+  if(id==="rw")return ms.filter(m=>m[8]).map(m=>({n:m[0],t:m[1],p:m[8]}));
+  return ex}
+function pick(c){stop();view="pick";ctx=c;
+  const tiles=ACTS.map(([id,n,d,ic])=>{const k=itemsFor(id).length,off=(id==="dic"&&!voz.ok())||(id==="spk"&&!SR)||!k;
+    const b=el("button",{class:"tile",type:"button",onclick:()=>start(id)},el("span",{class:"ic","aria-hidden":"true"},ic),el("b",{},n),el("span",{},off?(!k?"No hay ejercicios de este tipo acá":"Tu navegador no lo permite"):d));if(off)b.disabled=true;return b});
+  app.replaceChildren(el("h2",{class:"ejt"},"Practice"),el("p",{class:"qm"},scopeName()),el("div",{class:"tiles"},...tiles),
+    salir(()=>ctx.map?mapa(ctx.map):ctx.tema?tema(ctx.tema):nivel(),"Volver"));
+  scrollTo(0,0)}
+
+function start(id){stop();view="act";const pool=itemsFor(id),n=ctx.map?pool.length:N;
+  const key="niv_"+id+"_"+(ctx.map||ctx.tema||L.k),idf=x=>x.n+":"+(x.i??"p")+(x.d||"");
+  S={id,q:fresh(key,pool,Math.min(n,pool.length),idf),n:0,good:0};card();scrollTo(0,0)}
+function hit(x,ok){if(ok){S.good++;st["m"+x.n]=cnt(x.n)+1;save()}dom.hit(L.sec,x.n,ok)}
+function end(){const g=S.good,id=S.id;
+  app.replaceChildren(el("h2",{class:"ejt"},ACTS.find(a=>a[0]===id)[1]),el("p",{class:"qm"},scopeName()),
+    el("div",{class:"card rl"},el("div",{class:"big"},`${g} de ${S.q.length}`),el("p",{class:"qm"},g/S.q.length>=0.85?"Excelente.":g/S.q.length>=0.6?"Bien. Repasá el mapa y probá otra ronda.":"Repasá el mapa y volvé a intentar.")),
+    el("button",{class:"main",type:"button",onclick:()=>start(id)},"Otra ronda"),
+    ...(ctx.map?[el("button",{class:"main",type:"button",onclick:()=>mapa(ctx.map)},"Ver el mapa")]:[]),
+    salir(()=>pick(ctx)));
+  scrollTo(0,0)}
+
+function wrap(body,fb,foot){return[el("h2",{class:"ejt"},ACTS.find(a=>a[0]===S.id)[1]),el("p",{class:"ejn"},`Ejercicio ${S.n+1} de ${S.q.length}`),el("div",{class:"card qc"},...body),fb,foot,salir(()=>pick(ctx))]}
+function mk(){const fb=el("div",{class:"fb",role:"status"}),foot=el("div",{class:"col"});fb.hidden=true;
+  const next=()=>el("button",{class:"main",type:"button",onclick:()=>{S.n++;card();scrollTo(0,0)}},S.n+1>=S.q.length?"Ver resultado":"Siguiente");
+  const show=(x,ok,msg,say)=>{hit(x,ok);fb.replaceChildren(el("b",{},ok?"Correcto":"Todavía no"),msg,...(say?[" ",voz.btn(say,"Escuchar")]:[]));fb.hidden=false;foot.replaceChildren(next())};
+  return{fb,foot,show}}
+function dist(x,key){const same=mix(ALLX.filter(y=>y.t===x.t&&y[key]!==x[key]&&y.en!==x.en)),rest=mix(ALLX.filter(y=>y.t!==x.t));const out=[],seen=new Set([x[key]]);
+  for(const y of same.slice(0,2).concat(rest,same.slice(2))){if(out.length>=3)break;if(!seen.has(y[key])){seen.add(y[key]);out.push(y)}}return out}
+
+function card(){const x=S.q[S.n];if(!x){end();return}
+  const{fb,foot,show}=mk();
+  if(S.id==="tr"){const a=x.d==="a",key=a?"es":"en",opts=mix(dist(x,key).map(y=>[y[key],false]).concat([[x[key],true]])),btns=[];
+    const pickf=(o,b)=>{btns.forEach(z=>z.disabled=true);btns.forEach((z,i)=>{if(opts[i][1])z.classList.add("ok");else if(z===b)z.classList.add("no")});show(x,o[1],el("span",{},x.en+" = "+x.es),x.en)};
+    opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pickf(o,b)},o[0]);btns.push(b)});
+    app.replaceChildren(...wrap([el("p",{class:"qm"},a?"¿Cómo se dice en español?":"How do you say it in English?"),el("div",{class:"vrow"},el("p",{class:"qs"},a?x.en:x.es),...(a?[voz.btn(x.en,"Escuchar")]:[])),el("div",{class:"col"},...btns)],fb,foot));
+  }else if(S.id==="rw"){const opts=mix([[x.p[0],false],[x.p[1],true]]),btns=[];
+    const pickf=(o,b)=>{btns.forEach(z=>z.disabled=true);btns.forEach((z,i)=>{if(opts[i][1])z.classList.add("ok");else if(z===b)z.classList.add("no")});show(x,o[1],el("span",{},"Correcta: "+x.p[1]+". Mapa "+x.n+": "+BYN[x.n][2]+"."),x.p[1])};
+    opts.forEach(o=>{const b=el("button",{class:"opt",type:"button",onclick:()=>pickf(o,b)},o[0]);btns.push(b)});
+    app.replaceChildren(...wrap([el("p",{class:"qm"},"Which one is correct?"),el("p",{class:"qm"},"Mapa "+x.n+" · "+BYN[x.n][2]),el("div",{class:"col"},...btns)],fb,foot));
+  }else if(S.id==="ord"){const W=x.en.split(/\s+/);let bag=mix(W.map((w,i)=>i)),guard=0;while(guard++<20&&bag.join()===W.map((w,i)=>i).join())bag=mix(bag);
+    const ans=[],A=el("div",{class:"ans","aria-label":"Tu oración"}),B=el("div",{class:"bank"});let fin=false;
+    const draw=()=>{A.replaceChildren(...ans.map(i=>el("button",{class:"wd",type:"button",onclick:()=>{if(fin)return;ans.splice(ans.indexOf(i),1);bag.push(i);draw()}},W[i])));B.replaceChildren(...bag.map(i=>el("button",{class:"wd",type:"button",onclick:()=>{if(fin)return;bag.splice(bag.indexOf(i),1);ans.push(i);draw();if(!bag.length)check()}},W[i])))};
+    const check=()=>{fin=true;const got=ans.map(i=>W[i]).join(" "),ok=norm(got)===norm(x.en);show(x,ok,el("span",{},ok?x.en:"Era: "+x.en),x.en)};
+    draw();app.replaceChildren(...wrap([el("p",{class:"qm"},"Ordená las palabras"),el("p",{class:"qs"},x.es),A,B],fb,foot));
+  }else if(S.id==="dic"){const inp=el("input",{class:"inp",type:"text",autocomplete:"off",autocapitalize:"none",autocorrect:"off",spellcheck:"false","aria-label":"Lo que escuchaste",placeholder:"Escribí lo que escuchás"});
+    const go=()=>{const t=inp.value.trim();if(!t)return;inp.readOnly=true;const a=norm(t).replace(/'/g,""),b=norm(x.en).replace(/'/g,""),ok=a===b||lev(a,b)<=1&&b.length>=8;
+      show(x,ok,el("span",{},(ok&&a!==b?"Casi perfecto. ":"")+x.en+" = "+x.es),x.en)};
+    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!inp.readOnly)go()}};
+    foot.append(el("button",{class:"main",type:"button",onclick:go},"Comprobar"));
+    app.replaceChildren(...wrap([el("p",{class:"qm"},"Escuchá y escribí lo que dice"),el("div",{class:"vrow"},voz.btn(x.en,"Escuchar la frase"),el("button",{class:"opt",type:"button",style:"width:auto;padding:8px 14px",onclick:()=>voz.say(x.en,0.7)},"🐢 Más lento")),inp],fb,foot));
+    setTimeout(()=>{voz.say(x.en);inp.focus()},300);
+  }else if(S.id==="spk"){const out=el("div",{class:"words"}),note=el("p",{class:"ins"},"Tocá el micrófono y leé la frase."),mic=el("button",{class:"opt mic",type:"button","aria-label":"Hablar"},"🎤");let on=false,fin=false;
+    mic.onclick=()=>{if(fin)return;if(on){if(rec)rec.stop();return}
+      on=true;mic.classList.add("on");note.textContent="Escuchando…";const my=++tok;let got="";
+      const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;
+      r.onresult=e=>{got="";for(let i=0;i<e.results.length;i++)got+=" "+e.results[i][0].transcript};
+      r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")note.textContent="No tengo permiso para usar el micrófono. Habilitalo en los permisos del sitio."};
+      r.onend=()=>{if(my!==tok)return;on=false;mic.classList.remove("on");rec=null;got=got.trim();if(!got){note.textContent="No te escuché. Probá de nuevo.";return}
+        fin=true;const c=compare(x.en,got),ok=c.pct>=70;out.replaceChildren(...c.words.map((w,i)=>el("span",{class:c.ok[i]?"":"bad"},w)));note.textContent="Dijiste: “"+got+"” ("+c.pct+"%)";show(x,ok,el("span",{},ok?"Se entiende bien. ":"Las palabras subrayadas no salieron. ")+x.es,x.en)};
+      rec=r;try{r.start()}catch(e){on=false;mic.classList.remove("on");note.textContent="No pude iniciar el micrófono."}};
+    foot.append(el("button",{class:"opt",type:"button",onclick:()=>{fin=true;show(x,false,el("span",{},"Saltaste esta. "+x.es),x.en)}},"Saltear"));
+    app.replaceChildren(...wrap([el("p",{class:"qm"},"Say it in English"),el("div",{class:"vrow"},el("p",{class:"qs"},x.en),voz.btn(x.en,"Escuchar")),el("p",{class:"qm"},x.es),out,mic,note],fb,foot));
+    out.replaceChildren(...x.en.split(/\s+/).map(w=>el("span",{},w)));
+  }}
+const h=levelOf((location.hash||"").slice(1));
+if(h){load(h)}else{app.replaceChildren(el("h1",{},"Study levels"),...Object.entries(LV).map(([k,v])=>el("a",{class:"card row",href:"niveles.html#"+k,onclick:()=>setTimeout(()=>location.reload(),0)},el("span",{class:"n"},v.icon),el("span",{},el("b",{},v.name),el("small",{},v.rng)),el("span",{class:"t"},"›"))))}
+})();
+</script>
+</body>
+</html>
