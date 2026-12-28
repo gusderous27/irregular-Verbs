@@ -121,7 +121,7 @@
   /* racha y meta */
   const dia=d=>Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5);
   const d0=new Date(),hoy=d0.getFullYear()*10000+d0.getMonth()*100+100+d0.getDate();
-  function stats(){const set=new Set((rd("ingles-racha-v1").days||[]).map(dia)),h=dia(hoy);let n=0,c=set.has(h)?h:h-1;while(set.has(c)){n++;c--}
+  function stats(){const TT=rd("ingles-tiempo-v1"),T0=Object.keys(TT).sort()[0]||"",HK=String(hoy),dias=(rd("ingles-racha-v1").days||[]).filter(d=>!T0||String(d)<T0||(TT[d]||0)>=60);if((TT[HK]||0)>=60&&!dias.includes(+HK))dias.push(+HK);const set=new Set(dias.map(dia)),h=dia(hoy);let n=0,c=set.has(h)?h:h-1;while(set.has(c)){n++;c--}
     document.getElementById("st-racha").textContent=n+(n===1?" día":" días");
     const min=Math.floor(dom.segHoy()/60),meta=dom.meta(),p=Math.min(100,Math.round(min/meta*100));
     document.getElementById("st-meta").textContent=min+"/"+meta+" min ("+p+"%)";

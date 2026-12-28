@@ -35,7 +35,7 @@
   const dia=d=>Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5);
   const hoyN=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
   function estado(){
-    const days=(rd("ingles-racha-v1").days||[]).map(dia),h=dia(hoyN()),set=new Set(days);
+    const TT=rd("ingles-tiempo-v1"),T0=Object.keys(TT).sort()[0]||"",HK=String(hoyN()),dias=(rd("ingles-racha-v1").days||[]).filter(d=>!T0||String(d)<T0||(TT[d]||0)>=60);if((TT[HK]||0)>=60&&!dias.includes(+HK))dias.push(+HK);const days=dias.map(dia),h=dia(hoyN()),set=new Set(days);
     const practicoHoy=set.has(h);let n=0,c=practicoHoy?h:h-1;while(set.has(c)){n++;c--}
     const p=rd("verbos-familia-v1"),v=Object.values(p);
     const due=v.filter(x=>x.due<=hoyN()).length,afi=v.filter(x=>x.box>=3).length;

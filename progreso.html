@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Progreso · English Gym</title>
 <script>try{var t=localStorage.getItem("ingles-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=16">
+<link rel="stylesheet" href="estilo.css?v=18">
 <script src="dominio.js?v=16"></script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#012169"><link rel="apple-touch-icon" href="icons/apple-180.png"><script src="pwa.js?v=16" defer></script>
 </head>
@@ -27,7 +27,7 @@
   const dia=d=>Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5);
   const fmt=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min"};
   function draw(){
-    const T=rd("ingles-tiempo-v1"),set=new Set((rd("ingles-racha-v1").days||[]).map(dia)),h=dia(+key(new Date()));
+    const T=rd("ingles-tiempo-v1");const TT=T,T0=Object.keys(TT).sort()[0]||"",HK=String(key(new Date())),dias=(rd("ingles-racha-v1").days||[]).filter(d=>!T0||String(d)<T0||(TT[d]||0)>=60);if((TT[HK]||0)>=60&&!dias.includes(+HK))dias.push(+HK);const set=new Set(dias.map(dia)),h=dia(+key(new Date()));
     let n=0,c=set.has(h)?h:h-1;while(set.has(c)){n++;c--}
     const total=Object.values(T).reduce((a,b)=>a+b,0),R=dom.resumen(),L=R.reduce((a,r)=>a+r.learned,0),N=R.reduce((a,r)=>a+r.total,0);
     const P=(ic,lab,val,col)=>{const p=el("div","hpill");p.style.background="color-mix(in srgb,var("+col+") 12%,var(--card))";const i=el("span","pi",ic);const d=el("div");d.append(el("small","",lab),el("b","",val));p.append(i,d);return p};

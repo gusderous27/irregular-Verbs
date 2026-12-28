@@ -9,7 +9,7 @@
   const say=m=>{const s=document.getElementById("estado");if(s)s.textContent=m};
   const guest={on(){try{return localStorage.getItem(GUEST)==="1"}catch(e){return false}},set(){try{localStorage.setItem(GUEST,"1")}catch(e){}},del(){try{localStorage.removeItem(GUEST)}catch(e){}}};
   const hoy=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-  function racha(){try{const days=read(KR).days||[],h=hoy();if(days[days.length-1]!==h){days.push(h);localStorage.setItem(KR,JSON.stringify({days:days.slice(-120)}))}}catch(e){}}
+  function racha(){try{const days=read(KR).days||[],h=hoy();if((read("ingles-tiempo-v1")[h]||0)<60)return;if(days[days.length-1]!==h){days.push(h);localStorage.setItem(KR,JSON.stringify({days:days.slice(-120)}))}}catch(e){}}
   let user=null, sb=null, timer=null, chain=Promise.resolve(true), done;
   const ready=new Promise(r=>done=r);
   const inicio=()=>location.replace(base+"index.html");
