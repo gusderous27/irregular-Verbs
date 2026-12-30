@@ -71,20 +71,21 @@ window.onSync=()=>{try{prog=JSON.parse(localStorage.getItem(KEY))||prog}catch(e)
 window.atras=()=>{if(S||L){const f=L?lista:(S&&S.list?()=>start(S.list):null);home();window.adelante=f;return true}};
 function home(){S=null;L=false;
   const d=due(), next=ORDER.map(i=>FAM[i]).find(f=>f.verbs.some(v=>!prog[v.b]));
-  const learned=ALL.filter(v=>prog[v.b]&&prog[v.b].box>=3).length;
+  const known=ALL.filter(v=>prog[v.b]&&prog[v.b].box>=3),learned=known.length;
   app.replaceChildren(...[
 el("h1",{},"Irregular Verbs"),
     el("p",{class:"mute"},`${learned} de ${ALL.length} verbos afianzados`),
     d.length?el("button",{class:"main",onclick:()=>start(d)},`Repasar lo de hoy (${d.length})`):null,
     next?el("button",{class:d.length?"":"main",onclick:()=>start(next.verbs)},`Familia nueva: ${next.name}`):null,
     !d.length&&!next?el("p",{},"Hoy no queda nada pendiente. Podés practicar cualquier familia."):null,
+    known.length?el("button",{onclick:()=>start(known.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).slice(0,20).map(x=>x[1]))},`🔁 Repasar los que ya sé (${known.length})`):null,
     el("button",{onclick:()=>start(ALL)},`Mezcla de los ${ALL.length}`),
     el("button",{onclick:lista},`📖 Ver la lista de los ${ALL.length} verbos`),
     el("h2",{},"Familias"),
     el("div",{class:"tiles fams"},...ORDER.map(i=>{const f=FAM[i],pts=f.verbs.reduce((a,v)=>a+Math.min(prog[v.b]?.box||0,3),0),pct=Math.round(pts/(f.verbs.length*3)*100);
       const fill=el("i");fill.style.width=pct+"%";
       return el("button",{class:"tile",type:"button",onclick:()=>start(f.verbs)},el("b",{},f.name),el("span",{},`${f.verbs.length} verbos · ${pct}%`),el("div",{class:"bar"},fill))})),
-    el("p",{class:"mute"},"Un verbo queda afianzado cuando lo acertás en tres repasos programados. Vuelve a los 1, 3, 7, 14 y 30 días. Si fallás, vuelve mañana.")
+    el("p",{class:"mute"},"Un verbo queda afianzado cuando lo acertás en tres repasos programados. Vuelve a los 1, 3, 7, 14 y 30 días. Si fallás, vuelve mañana. «Repasar los que ya sé» te toma 20 de los afianzados al azar para que no se te olviden; si fallás uno, vuelve a repasarse mañana.")
   ].filter(x=>x!=null));
 }
 function start(list){window.adelante=null;const q=[...list];for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
